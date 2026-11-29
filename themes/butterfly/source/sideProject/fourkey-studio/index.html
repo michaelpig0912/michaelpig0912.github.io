@@ -1,7 +1,23 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fourkey Studio</title><link rel="stylesheet" href="style.css"></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fourkey Studio</title><link rel="stylesheet" href="style.css?v=0.0.6"></head>
 <body><header><div class="brand"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Fourkey<span> / Studio</span></div><button id="connect">連接鍵盤 ↗</button></header>
-<main><section class="intro"><div><div class="title-row"><h1>Fourkey Studio</h1><span class="version-badge" aria-label="軟體版本 0.0.4">ver 0.0.4</span></div></div><p class="sub">Fourkey R9</p></section>
+<main><section class="intro"><div><div class="title-row"><h1>Fourkey Studio</h1><span class="version-badge" aria-label="軟體版本 0.0.6">ver 0.0.6</span></div></div><p class="sub">Fourkey R9</p></section>
+<section class="workspace" aria-label="情境與設定總覽">
+<div class="workspace-head"><div><p class="eyebrow">先準備草稿，再寫入鍵盤</p><h2>四顆鍵，一眼看懂</h2></div><span id="draftState" role="status"></span></div>
+<div class="workspace-columns"><section id="scenarioPanel" aria-label="情境設定檔">
+<label for="scenarioSelect">瀏覽器中的情境設定檔</label><select id="scenarioSelect"></select>
+<div id="scenarioPreview" class="scenario-preview"></div><p id="scenarioNote" class="help"></p>
+<label for="scenarioName">情境名稱</label><input id="scenarioName" type="text" maxlength="40" autocomplete="off">
+<div class="scenario-actions"><button id="scenarioLoad">載入為草稿</button><button id="scenarioSave">以草稿更新此情境</button><button id="scenarioCopy">複製此情境</button><button id="scenarioDelete">移除情境</button><button id="scenarioNew">草稿另存新情境</button></div>
+<p class="help">載入情境只改本機草稿。按「寫入鍵盤」後，才更新按鍵、OLED 與四顆鍵下 RGB。樣板可自由改色；GP16 狀態燈不變。</p>
+</section><section aria-label="設定來源">
+<div class="overview-source"><label for="overviewSource">總覽來源</label><select id="overviewSource"><option value="draft">本機草稿</option><option value="board">板上設定快照</option></select></div>
+<p id="overviewStatus" role="status"></p><p id="boardState" class="help"></p>
+<div id="overviewGrid"></div><div id="idleOverview" class="idle-overview"></div>
+<div class="board-actions"><button id="backupBoard" disabled>從板上讀回並備份 JSON</button></div>
+<p class="help">板上備份包含按鍵、RGB、單色圖與待機動畫，不包含磁軸校正值。備份不覆蓋草稿；寫入設定仍保留板上原有校正。</p>
+</section></div></section>
+<p id="message" role="status" aria-live="polite"></p>
 <div class="layout"><section class="viewer"><div class="viewerhead"><div class="micro"><em></em><span id="status">模擬模式</span></div><button id="view" class="small">切換俯視</button></div>
 <div id="scene" aria-label="可互動的四鍵鍵盤 3D 模型"></div>
 <div id="fallback" hidden></div><div class="viewerfoot"><span>按住 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> 試鍵，或點鍵帽選取</span></div></section>
@@ -13,7 +29,7 @@
   <details class="oled-advanced oled-device-preview"><summary>試按鍵盤，查看螢幕切換效果</summary><p class="help">按住鍵盤上的 1～4，或點按左側模型的鍵帽。</p><div class="oledbox"><canvas id="panel" width="128" height="64" aria-label="模擬鍵盤螢幕"></canvas></div></details>
 </section></div>
 <div id="oledWriteHelp" class="oled-write-help" hidden><h3><span>3</span> 寫入鍵盤</h3><p id="oledWriteHint" class="help"></p></div>
-<div class="actions"><button id="save">儲存到此瀏覽器</button><button id="write" disabled>寫入鍵盤</button></div><p id="oledActionStatus" class="help" role="status"></p><div class="transfer"><button id="exportProfile">匯出設定</button><button id="importProfile">匯入設定</button><input id="profileFile" type="file" accept=".json,application/json" hidden></div></section></div>
+<div class="actions"><button id="save">儲存到此瀏覽器</button><button id="write" disabled>寫入鍵盤</button></div><div id="writeProgress" hidden><progress max="100" value="0" aria-label="寫入進度"></progress><span id="writePercent"></span></div><p id="oledActionStatus" class="help" role="status"></p><div class="transfer"><button id="exportProfile">匯出設定</button><button id="importProfile">匯入設定</button><input id="profileFile" type="file" accept=".json,application/json" hidden></div></section></div>
 <section class="monitor"><div class="monitorhead"><div><h2>行程監看</h2></div><div><button id="read" disabled>讀取鍵盤設定</button> <button id="cal" disabled>校正磁軸</button></div></div><div id="meters"></div><div id="calbox" hidden><span id="calhint"></span><button id="capture">記錄</button><button id="cancel">取消</button></div></section>
-<p id="message" role="status" aria-live="polite"></p></main>
-<script src="vendor/three.min.js"></script><script src="lighting.js"></script><script src="animation.js"></script><script src="editor.js"></script><script src="studio.js"></script><script src="model.js"></script></body></html>
+<dialog id="decisionDialog" aria-labelledby="decisionTitle"><h2 id="decisionTitle"></h2><p id="decisionText"></p><div class="dialog-actions"><button id="decisionCancel">取消</button><button id="decisionSave">先儲存草稿再繼續</button><button id="decisionContinue">繼續</button></div></dialog></main>
+<script src="vendor/three.min.js"></script><script src="lighting.js"></script><script src="animation.js?v=0.0.6"></script><script src="editor.js?v=0.0.6"></script><script src="studio.js?v=0.0.6"></script><script src="workspace.js?v=0.0.6"></script><script src="model.js"></script></body></html>

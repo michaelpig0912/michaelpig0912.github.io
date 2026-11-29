@@ -30,22 +30,23 @@ function makeChordEditor(i,caption){
 }
 
 const artworkCache=Array(5).fill(null);
-function artCanvas(){
-  const c=document.createElement('canvas');c.width=64;c.height=32;return c;
+function artCanvas(width=128,height=64){
+  const c=document.createElement('canvas');c.width=width;c.height=height;return c;
 }
 function unpackArt(value){
   if(!value)return null;
-  const c=artCanvas(),g=c.getContext('2d'),data=atob(value);g.fillStyle='black';g.fillRect(0,0,64,32);g.fillStyle='white';
-  for(let y=0;y<32;y++)for(let x=0;x<64;x++)if(data.charCodeAt((y>>3)*64+x)&(1<<(y%8)))g.fillRect(x,y,1,1);
+  const data=atob(value),w=data.length===1024?128:64,h=w/2,c=artCanvas(w,h),g=c.getContext('2d');
+  g.fillStyle='black';g.fillRect(0,0,w,h);g.fillStyle='white';
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data.charCodeAt((y>>3)*w+x)&(1<<(y%8)))g.fillRect(x,y,1,1);
   return c;
 }
 function packArt(c,threshold=128,invert=false,padding=null){
-  const g=c.getContext('2d'),p=g.getImageData(0,0,64,32).data,bytes=new Uint8Array(256);
-  for(let y=0;y<32;y++)for(let x=0;x<64;x++){
-    const n=4*(y*64+x);
+  const w=c.width,h=c.height,g=c.getContext('2d'),p=g.getImageData(0,0,w,h).data,bytes=new Uint8Array(w*h/8);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const n=4*(y*w+x);
     const outside=padding&&(x+.5<padding.x||x+.5>=padding.x+padding.width||y+.5<padding.y||y+.5>=padding.y+padding.height);
     const lit=outside?padding.white:(((.2126*p[n]+.7152*p[n+1]+.0722*p[n+2])*p[n+3]/255>=threshold)!==invert);
-    if(lit)bytes[(y>>3)*64+x]|=1<<(y%8);
+    if(lit)bytes[(y>>3)*w+x]|=1<<(y%8);
   }
   return btoa(String.fromCharCode(...bytes));
 }
@@ -57,15 +58,20 @@ function currentArtwork(){
 function artSlot(){return Number($('artSlot').value);}
 function artSlotLabel(){const n=artSlot();return n?'K'+n+' 按下時':'待機畫面';}
 function showEditor(){
-  const c=$('art'),g=c.getContext('2d');g.fillStyle='black';g.fillRect(0,0,64,32);
+  const c=$('art'),g=c.getContext('2d');g.fillStyle='black';g.fillRect(0,0,c.width,c.height);
   syncTimeline();
-  const frame=sequences[artSlot()][editFrame]?.canvas;if(frame)g.drawImage(frame,0,0);
+  const frame=sequences[artSlot()][editFrame]?.canvas;if(frame){g.imageSmoothingEnabled=false;g.drawImage(frame,0,0,c.width,c.height);}
   $('artState').textContent=frame?'已套用至 '+artSlotLabel():(artSlot()?'未設定圖片，會顯示待機畫面。':'未設定圖片，會顯示待機標題和行程條。');
 }
 function refreshArtwork(){for(let i=0;i<5;i++)cacheClip(i);resetImport();showEditor();}
 function setArt(slot,value){
   const list=sequences[slot].map(f=>({...f}));
   if(!value){commitClip(slot,[]);return;}
+  if(value.length===1368 && list.some(f=>f.bits.length!==1368)){
+    // Editing a legacy 64x32 frame promotes the entire slot without mixing formats.
+    if(slot!==0 && list.length>1){list.splice(0,list.length,{bits:value,ms:250});editFrame=0;}
+    else for(const f of list){const c=artCanvas(),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(unpackArt(f.bits),0,0,128,64);f.bits=packArt(c);}
+  }
   list[editFrame]={bits:value,ms:list[editFrame]?.ms || 250};commitClip(slot,list);
 }
 function initArtwork(){
@@ -74,7 +80,7 @@ function initArtwork(){
     <div class="oled-step">
       <h3><label for="artSlot"><span>1</span> 選擇要換的畫面</label></h3>
       <select id="artSlot"><option value="0">待機畫面</option><option value="1" selected>K1 按下時</option><option value="2">K2 按下時</option><option value="3">K3 按下時</option><option value="4">K4 按下時</option></select>
-      <p class="help">可以替待機和每顆按鍵各放一張圖或一段 GIF。</p>
+      <p class="help">待機支援圖片或最多 24 格 GIF；K1～K4 各用一張圖片。</p>
     </div>
     <div class="oled-step">
       <h3><span>2</span> 選圖、預覽並套用</h3>
@@ -83,7 +89,7 @@ function initArtwork(){
       <p id="artFileStatus" class="help" role="status" hidden></p>
       <div id="artCurrent" class="oled-current">
         <h4>目前設定的畫面</h4>
-        <canvas id="art" width="64" height="32" aria-label="目前的單色畫面"></canvas>
+        <canvas id="art" width="128" height="64" aria-label="目前的單色畫面"></canvas>
         <p id="artState" class="help" role="status"></p>
       </div>
       <details id="artAdvanced" class="oled-advanced"><summary>更多編輯工具</summary>
@@ -100,7 +106,7 @@ function initArtwork(){
   for(const id of ['pen','erase'])$(id).onclick=()=>{erase=id==='erase';$('pen').setAttribute('aria-pressed',String(!erase));$('erase').setAttribute('aria-pressed',String(erase));};
   $('inherit').onclick=()=>setArt(artSlot(),'');
   function stroke(e){
-    const r=c.getBoundingClientRect(),x=Math.max(0,Math.min(63,Math.floor((e.clientX-r.left)*64/r.width))),y=Math.max(0,Math.min(31,Math.floor((e.clientY-r.top)*32/r.height)));
+    const r=c.getBoundingClientRect(),x=Math.max(0,Math.min(127,Math.floor((e.clientX-r.left)*128/r.width))),y=Math.max(0,Math.min(63,Math.floor((e.clientY-r.top)*64/r.height)));
     const [a,b]=last || [x,y], count=Math.max(1,Math.abs(x-a),Math.abs(y-b));g.fillStyle=erase?'black':'white';
     for(let i=0;i<=count;i++)g.fillRect(Math.round(a+(x-a)*i/count),Math.round(b+(y-b)*i/count),1,1);
     last=[x,y];setArt(artSlot(),packArt(c));
@@ -111,8 +117,8 @@ function initArtwork(){
   $('stamp').onclick=()=>{
     const s=$('artText').value.trim();if(!s){say('請輸入畫面文字。');return;}
     const t=artCanvas(),p=t.getContext('2d');p.fillStyle='#fff';p.textAlign='center';p.textBaseline='middle';
-    let size=19;do{p.font='bold '+size+'px "Microsoft JhengHei",sans-serif';size--;}while(p.measureText(s).width>62 && size>=5);
-    p.fillText(s,32,16,62);setArt(artSlot(),packArt(t));
+    let size=38;do{p.font='bold '+size+'px "Microsoft JhengHei",sans-serif';size--;}while(p.measureText(s).width>124 && size>=5);
+    p.fillText(s,64,32,124);setArt(artSlot(),packArt(t));
   };
   initAnimationTools();
 }
