@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fourkey · 磁軸工作室</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="brand"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Fourkey<span> / Studio</span></div><button id="connect">連接鍵盤 ↗</button></header>
+<main><section class="intro"><div><h1>磁軸工作室<span>.</span></h1></div><p class="sub">Fourkey R9</p></section>
+<div class="layout"><section class="viewer"><div class="viewerhead"><div class="micro"><em></em><span id="status">模擬模式</span></div><button id="view" class="small">切換俯視</button></div>
+<div id="scene" aria-label="可互動的四鍵鍵盤 3D 模型"></div>
+<div id="fallback" hidden></div><div class="viewerfoot"><span>按住 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> 試鍵，或點鍵帽選取</span></div></section>
+<section class="editor"><fieldset class="keypicker"><legend>選擇要編輯的按鍵</legend><div id="keygrid"></div></fieldset><div class="tabs" role="group" aria-label="設定類別"><button data-tab="mapping" aria-pressed="false">按鍵</button><button data-tab="rgb" class="selected" aria-pressed="true">燈光</button><button data-tab="oled" aria-pressed="false">螢幕</button></div>
+<div class="body"><section id="mapping" hidden><h2>組合鍵</h2><div id="keylist"></div><label class="sliderlabel" for="threshold">全鍵盤觸發行程 <output id="thVal"></output></label><input id="threshold" type="range" min="15" max="90"></section>
+<section id="rgb"><label for="mode">全鍵盤燈效</label><select id="mode"><option value="reactive">隨按壓深度發光</option><option value="rainbow">柔和彩虹</option><option value="cycle">四色循環</option><option value="steady">常亮</option><option value="breath">呼吸</option><option value="off">關閉</option></select><div id="paletteStrip" aria-hidden="true" hidden></div><div id="colors"></div><label class="sliderlabel" for="brightness">全鍵盤亮度 <output id="brVal"></output></label><input id="brightness" type="range" min="0" max="70"></section>
+<section id="oled" hidden><label for="title">待機頁標題</label><input id="title" type="text" maxlength="16" autocomplete="off"><div class="oledbox"><canvas id="panel" width="128" height="64" aria-label="OLED 預覽"></canvas></div></section></div>
+<div class="actions"><button id="save">儲存到此瀏覽器</button><button id="write" disabled>寫入鍵盤</button></div><div class="transfer"><button id="exportProfile">匯出設定</button><button id="importProfile">匯入設定</button><input id="profileFile" type="file" accept=".json,application/json" hidden></div></section></div>
+<section class="monitor"><div class="monitorhead"><div><h2>行程監看</h2></div><div><button id="read" disabled>讀取鍵盤設定</button> <button id="cal" disabled>校正磁軸</button></div></div><div id="meters"></div><div id="calbox" hidden><span id="calhint"></span><button id="capture">記錄</button><button id="cancel">取消</button></div></section>
+<p id="message" role="status" aria-live="polite"></p></main>
+<script src="vendor/three.min.js"></script><script src="lighting.js"></script><script src="animation.js"></script><script src="editor.js"></script><script src="studio.js"></script><script src="model.js"></script></body></html>

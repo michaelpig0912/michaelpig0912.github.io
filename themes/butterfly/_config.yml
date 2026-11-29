@@ -23,7 +23,7 @@ menu:
      OLED點陣圖工具: /sideProject/oledPixelTool/ || fas fa-th
      數位場記板: /sideProject/digitalSlate/ || fas fa-film
      # 半導體計畫: /sideProject/semiProject/index.html || fas fa-microchip
-     NCUE107Physics: /sideProject/NCUE107Physics/ || fas fa-solid fa-book
+   Fourkey Studio: /sideProject/fourkey-studio/ || fas fa-keyboard
 
 nav:
   logo: # image

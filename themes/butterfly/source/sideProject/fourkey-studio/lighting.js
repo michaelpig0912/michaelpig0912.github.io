@@ -1,0 +1,30 @@
+'use strict';
+const rainbowStops=['#ff818c','#ffb16a','#f5df79','#8edbac','#61cdd4','#81a7ff','#b99af2','#ed91c7'];
+function rgbAt(p,i,time){
+  if(p.mode!=='cycle' && p.mode!=='rainbow')return p.colors[i];
+  const stops=p.mode==='cycle'?p.colors:rainbowStops;
+  const phase=((time%8)/8*stops.length+[0,1,3,2][i]*stops.length/8)%stops.length;
+  const k=Math.floor(phase),f=phase-k,mix=f*f*(3-2*f);
+  const a=parseInt(stops[k].slice(1),16),b=parseInt(stops[(k+1)%stops.length].slice(1),16);
+  let result=0;
+  for(const shift of [16,8,0]){
+    const left=(a>>shift)&255,right=(b>>shift)&255;
+    result=(result<<8)|Math.round(left+(right-left)*mix);
+  }
+  return '#'+result.toString(16).padStart(6,'0');
+}
+function lightGain(mode,depth,time){
+  if(mode==='off')return 0;
+  if(mode==='reactive')return .12+.88*depth/100;
+  if(mode==='breath')return .55-.45*Math.cos(time*2);
+  return 1;
+}
+function showPalette(){
+  const p=profile,custom=p.mode==='cycle',rainbow=p.mode==='rainbow',strip=$('paletteStrip');
+  strip.hidden=!custom&&!rainbow;
+  if(!strip.hidden){
+    const stops=custom?p.colors:rainbowStops;
+    strip.style.background='linear-gradient(100deg,'+[...stops,stops[0]].join(',')+')';
+  }
+  $('colors').hidden=rainbow || p.mode==='off';
+}
