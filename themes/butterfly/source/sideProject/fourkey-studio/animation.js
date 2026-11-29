@@ -97,7 +97,8 @@ async function restoreMedia(wire){
 }
 function updateBudget(){
   const used=storageBytes({...profile,bitmap});
-  $('budget').textContent=used>4096?'請將動畫檔複製到 CIRCUITPY':'設定空間 '+used+' / 4096 B';
+  $('budget').textContent='設定空間 '+used+' / 4096 B';
+  $('mediaNotice').hidden=used<=4096;
   $('mediaDownload').hidden=used<=4096;
 }
 function syncTimeline(){
@@ -115,7 +116,11 @@ function syncTimeline(){
 }
 function resetImport(){
   sourceVersion++;sourceFrames=[];previewFrames=[];
-  if($('importTools'))$('importTools').hidden=true;
+  $('importTools').hidden=true;
+  $('artCurrent').hidden=false;
+  $('artFileStatus').hidden=true;
+  $('applyImport').disabled=true;
+  $('chooseArt').textContent='選擇圖片或 GIF…';
 }
 function fitImage(image,width,height){
   const c=artCanvas(),g=c.getContext('2d',{willReadFrequently:true}),ratio=Math.min(64/width,32/height);
@@ -146,7 +151,7 @@ async function readArtFile(file,version){
   finally{URL.revokeObjectURL(url);}
 }
 function convertPreview(){
-  const cutoff=Number($('cutoff').value),invert=$('invert').checked,white=$('padColor').value==='white';
+  const cutoff=Number($('cutoff').value),invert=$('invert').checked,white=$('padWhite').checked;
   $('cutoffVal').value=cutoff;
   previewFrames=sourceFrames.map(f=>{const bits=packArt(f.source.canvas,cutoff,invert,{...f.source.edge,white});return {bits,ms:f.ms,canvas:unpackArt(bits)};});
   sourceStart=performance.now();paintPreview();
@@ -159,9 +164,11 @@ function paintPreview(){
 }
 function initAnimationTools(){
   const timeline=element('div','timeline');
-  timeline.innerHTML='<label for="frameIndex">影格</label> <select id="frameIndex"></select> <button id="addFrame">複製一格</button> <button id="dropFrame">刪除此格</button><label for="duration">此格時間（毫秒）</label><input id="duration" type="number" min="100" max="5000" step="10"><small id="budget"></small><button id="mediaDownload" hidden>下載動畫檔</button>';
-  $('art').after(timeline);
-  $('write').parentElement.after($('mediaDownload'));
+  timeline.innerHTML='<label for="frameIndex">影格</label> <select id="frameIndex"></select> <button id="addFrame">複製一格</button> <button id="dropFrame">刪除此格</button><label for="duration">此格時間（毫秒）</label><input id="duration" type="number" min="100" max="5000" step="10"><small id="budget"></small>';
+  $('timelineHost').append(timeline);
+  const notice=element('div','media-notice');notice.id='mediaNotice';notice.hidden=true;
+  notice.innerHTML='<p class="help">動畫超出鍵盤的設定空間。請先下載動畫檔並放進 CIRCUITPY，再按「寫入鍵盤」。</p><button id="mediaDownload" hidden>下載動畫檔</button>';
+  $('write').parentElement.after(notice);
   $('mediaDownload').onclick=()=>{
     const {profile:wire,bytes}=externalMedia({...profile,bitmap});
     const link=document.createElement('a');link.download='r9-'+wire.media+'.bin';
@@ -170,8 +177,21 @@ function initAnimationTools(){
     setTimeout(()=>URL.revokeObjectURL(link.href),1500);
   };
   const box=element('div','importtools');box.id='importTools';box.hidden=true;
-  box.innerHTML='<p id="sourceInfo"></p><canvas id="importPreview" width="64" height="32" aria-label="轉換預覽"></canvas><label class="sliderlabel" for="cutoff">黑白分界 <output id="cutoffVal"></output></label><input id="cutoff" type="range" min="1" max="255" value="128"><label><input type="checkbox" id="invert">反轉黑白</label><label for="padColor">留邊顏色</label><select id="padColor"><option value="black">黑色（熄滅）</option><option value="white">白色（點亮）</option></select><button id="applyImport">套用至此畫面</button> <button id="cancelImport">取消</button>';
+  box.innerHTML=`
+    <h4>轉成黑白後的預覽</h4><p id="sourceInfo"></p>
+    <canvas id="importPreview" width="64" height="32" aria-label="轉換後的黑白預覽"></canvas>
+    <fieldset class="pad-options"><legend>圖片留邊顏色</legend>
+      <label><input type="radio" name="padColor" id="padBlack" value="black" checked><span><i aria-hidden="true"></i>黑色</span></label>
+      <label><input type="radio" name="padColor" id="padWhite" value="white"><span><i aria-hidden="true"></i>白色</span></label>
+    </fieldset>
+    <p class="help">圖片不裁切、不拉伸；比例不同時才會看到留邊。</p>
+    <details class="oled-advanced"><summary>調整黑白效果</summary>
+      <label class="sliderlabel" for="cutoff">黑白分界 <output id="cutoffVal"></output></label><input id="cutoff" type="range" min="1" max="255" value="128">
+      <label><input type="checkbox" id="invert">反轉圖片黑白</label>
+    </details>
+    <div class="oled-import-actions"><button id="applyImport" disabled>套用圖片</button><button id="cancelImport">取消預覽</button></div>`;
   $('artFile').after(box);
+  $('chooseArt').onclick=()=>$('artFile').click();
   $('frameIndex').onchange=()=>{editFrame=Number($('frameIndex').value);showEditor();};
   $('addFrame').onclick=()=>{
     const slot=artSlot(),seq=sequences[slot].slice();if(seq.length>=MAX_FRAMES)return;
@@ -185,14 +205,25 @@ function initAnimationTools(){
   };
   $('artFile').onchange=async e=>{
     const file=e.target.files[0];e.target.value='';if(!file)return;
-    resetImport();const version=sourceVersion;
+    resetImport();const version=sourceVersion, status=$('artFileStatus');
+    status.hidden=false;status.textContent='正在讀取圖片…';
     try{
-      const {frames,count}=await readArtFile(file,version);if(version!==sourceVersion || !frames.length)return;
-      sourceFrames=frames;$('sourceInfo').textContent=file.name+' · '+(count>MAX_FRAMES?'前 '+MAX_FRAMES+' / '+count+' 格':frames.length+' 格');
-      $('importTools').hidden=false;$('cutoff').value=128;$('invert').checked=false;$('padColor').value='black';convertPreview();
-    }catch(e){if(version===sourceVersion)say(e.message || '圖片解碼失敗');}
+      const {frames,count}=await readArtFile(file,version);if(version!==sourceVersion)return;
+      if(!frames.length)throw Error('圖片沒有可用的影格。');
+      sourceFrames=frames;$('sourceInfo').textContent=file.name+' · '+(count>MAX_FRAMES?'取前 '+MAX_FRAMES+' / '+count+' 格':frames.length+' 格');
+      $('cutoff').value=128;$('invert').checked=false;$('padBlack').checked=true;
+      convertPreview();
+      status.hidden=true;$('importTools').hidden=false;$('artCurrent').hidden=true;
+      $('chooseArt').textContent='換一張圖片或 GIF…';
+      $('applyImport').textContent='套用到 '+artSlotLabel();$('applyImport').disabled=false;
+      paintPreview();
+    }catch(e){if(version===sourceVersion){resetImport();status.hidden=false;status.textContent='無法讀取圖片：'+(e.message || '圖片解碼失敗');}}
   };
-  $('cutoff').oninput=$('invert').onchange=$('padColor').onchange=convertPreview;
-  $('cancelImport').onclick=resetImport;
-  $('applyImport').onclick=()=>{const seq=previewFrames.slice();if(seq.length){editFrame=0;commitClip(artSlot(),seq);}resetImport();};
+  $('cutoff').oninput=$('invert').onchange=$('padBlack').onchange=$('padWhite').onchange=convertPreview;
+  $('cancelImport').onclick=()=>{resetImport();$('chooseArt').focus();};
+  $('applyImport').onclick=()=>{
+    const seq=previewFrames.slice();if(!seq.length)return;
+    editFrame=0;commitClip(artSlot(),seq);resetImport();
+    $('artFileStatus').textContent='已套用，尚未寫入鍵盤。';$('artFileStatus').hidden=false;$('chooseArt').focus();
+  };
 }

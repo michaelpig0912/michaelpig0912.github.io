@@ -27,7 +27,10 @@ try {
   }
   if(usable(p))profile=p;
 }catch{}
-const say = msg => {$('message').textContent=msg;};
+const say = msg => {
+  $('message').textContent=msg;
+  $('oledActionStatus').textContent=msg==='尚未儲存'?'有尚未儲存的變更。':msg;
+};
 const sim=[new Set(),new Set(),new Set(),new Set()];
 const depth=[0,0,0,0], live=[0,0,0,0], raw=[0,0,0,0], pressed=[false,false,false,false];
 let connected=false, activePort=null, reader=null, writer=null, sequence=0, step=-1, busy=false;
@@ -75,8 +78,7 @@ function selectKey(i,editArtwork=true){
     $('key'+n).closest('.binding').hidden=n!==i;
     pickers[n].parentElement.hidden=n!==i;
   });
-  $('artSlot').options[0].textContent='按住 K'+(i+1);
-  if(editArtwork)$('artSlot').value='key';
+  if(editArtwork)$('artSlot').value=String(i+1);
   showEditor();
 }
 for(let i=0;i<4;i++){
@@ -106,6 +108,7 @@ function sync(){
   $('thVal').value=profile.threshold+'%';$('brVal').value=profile.brightness+'%';drawTitle();drawPanel();updateBudget();showPalette();
 }
 function dirty(){showPalette();updateBudget();say('尚未儲存');}
+initArtwork();
 for(const field of ['mode','threshold','brightness','title']){
   $(field).oninput=()=>{profile[field]=['threshold','brightness'].includes(field)?Number($(field).value):$(field).value;
     if(field==='title')drawTitle();
@@ -114,6 +117,7 @@ for(const field of ['mode','threshold','brightness','title']){
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-tab]').forEach(t=>{const on=t===b;t.classList.toggle('selected',on);t.setAttribute('aria-pressed',String(on));$(t.dataset.tab).hidden=!on;});
+  $('oledWriteHelp').hidden=b.dataset.tab!=='oled';
 });
 $('save').onclick=()=>{try{localStorage.setItem('fourkey-r9-v4',JSON.stringify({...profile,bitmap:''}));say('設定已儲存至此瀏覽器。');}catch{say('此瀏覽器無法儲存設定。');}};
 $('exportProfile').onclick=()=>{
@@ -166,6 +170,11 @@ function buttons(){
   $('connect').textContent=connected?'中斷連線':'連接鍵盤 ↗';
   $('status').textContent=connected?'實機連線':'模擬模式';
   $('write').disabled=!connected || busy || step>=0;
+  $('oledWriteHint').textContent=!connected
+    ?'還沒連接鍵盤。可先儲存到此瀏覽器，或按頁首「連接鍵盤」後再寫入。'
+    :busy?'正在與鍵盤通訊，請稍候。'
+    :step>=0?'請先完成或取消磁軸校正，再寫入。'
+    :'「寫入鍵盤」會一起更新按鍵、燈光與螢幕；「儲存到此瀏覽器」只保留本機草稿。';
   $('cal').disabled=!connected || busy || step>=0;
   $('read').disabled=!connected || busy || step>=0;
   $('capture').disabled=$('cancel').disabled=busy;
@@ -217,7 +226,7 @@ $('capture').onclick=()=>action(async()=>{
   else{await request('full',{key:step-1});if(step===4){calibrated=true;step=-1;say('四鍵校正已儲存在鍵盤，現在可以試按。');}else step++;}
 });
 $('cancel').onclick=()=>action(async()=>{await request('cancel');step=-1;say('已取消本次校正。');});
-initArtwork();sync();buttons();
+sync();buttons();
 let last=performance.now();
 function update(now){
   const dt=Math.min(.08,(now-last)/1000);last=now;

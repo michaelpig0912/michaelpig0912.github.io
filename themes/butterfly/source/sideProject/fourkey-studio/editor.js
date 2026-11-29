@@ -54,13 +54,13 @@ function currentArtwork(){
   for(let i=3;i>=0;i--)if(pressed[i] && artworkCache[i+1]){slot=i+1;break;}
   return playback(slot);
 }
-function artSlot(){return $('artSlot').value==='idle'?0:selectedKey+1;}
+function artSlot(){return Number($('artSlot').value);}
+function artSlotLabel(){const n=artSlot();return n?'K'+n+' 按下時':'待機畫面';}
 function showEditor(){
   const c=$('art'),g=c.getContext('2d');g.fillStyle='black';g.fillRect(0,0,64,32);
   syncTimeline();
   const frame=sequences[artSlot()][editFrame]?.canvas;if(frame)g.drawImage(frame,0,0);
-  $('artState').textContent=frame?'已設定自訂圖':'沿用待機畫面';
-  if(!frame && artSlot()===0)$('artState').textContent='使用標題與行程條';
+  $('artState').textContent=frame?'已套用至 '+artSlotLabel():(artSlot()?'未設定圖片，會顯示待機畫面。':'未設定圖片，會顯示待機標題和行程條。');
 }
 function refreshArtwork(){for(let i=0;i<5;i++)cacheClip(i);resetImport();showEditor();}
 function setArt(slot,value){
@@ -70,10 +70,33 @@ function setArt(slot,value){
 }
 function initArtwork(){
   const wrap=element('section','artwork');
-  wrap.innerHTML='<label for="artSlot">編輯畫面</label><select id="artSlot"><option value="key">按住所選鍵</option><option value="idle">待機畫面（全鍵盤）</option></select><canvas id="art" width="64" height="32" aria-label="單色像素編輯區"></canvas><p id="artState" class="help"></p><div class="arttools"><button id="pen" aria-pressed="true">畫筆</button><button id="erase" aria-pressed="false">橡皮擦</button><button id="inherit">還原預設</button></div><label for="artFile">匯入圖片</label><input id="artFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><label for="artText">以文字產生畫面</label><div class="arttools"><input id="artText" maxlength="16" placeholder="例如：複製"><button id="stamp">套用文字</button></div>';
-  $('oled').append(wrap);
+  wrap.innerHTML=`
+    <div class="oled-step">
+      <h3><label for="artSlot"><span>1</span> 選擇要換的畫面</label></h3>
+      <select id="artSlot"><option value="0">待機畫面</option><option value="1" selected>K1 按下時</option><option value="2">K2 按下時</option><option value="3">K3 按下時</option><option value="4">K4 按下時</option></select>
+      <p class="help">可以替待機和每顆按鍵各放一張圖或一段 GIF。</p>
+    </div>
+    <div class="oled-step">
+      <h3><span>2</span> 選圖、預覽並套用</h3>
+      <button id="chooseArt" type="button">選擇圖片或 GIF…</button>
+      <input id="artFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif" hidden>
+      <p id="artFileStatus" class="help" role="status" hidden></p>
+      <div id="artCurrent" class="oled-current">
+        <h4>目前設定的畫面</h4>
+        <canvas id="art" width="64" height="32" aria-label="目前的單色畫面"></canvas>
+        <p id="artState" class="help" role="status"></p>
+      </div>
+      <details id="artAdvanced" class="oled-advanced"><summary>更多編輯工具</summary>
+        <p class="help">展開時可以在上方畫面直接畫圖。</p>
+        <div class="arttools"><button id="pen" aria-pressed="true">畫筆</button><button id="erase" aria-pressed="false">橡皮擦</button><button id="inherit">還原這個畫面</button></div>
+        <label for="artText">用文字產生畫面</label><div class="arttools"><input id="artText" maxlength="16" placeholder="例如：複製"><button id="stamp">套用文字</button></div>
+        <div id="timelineHost"></div><label for="title">預設待機標題</label><input id="title" type="text" maxlength="16" autocomplete="off">
+      </details>
+    </div>`;
+  $('oled').prepend(wrap);
   const c=$('art'),g=c.getContext('2d',{willReadFrequently:true});let erase=false,last=null,active=null;
-  $('artSlot').onchange=showEditor;
+  $('artSlot').onchange=()=>{const slot=artSlot();if(slot)selectKey(slot-1);else showEditor();};
+  $('artAdvanced').ontoggle=()=>$('artCurrent').classList.toggle('is-editing',$('artAdvanced').open);
   for(const id of ['pen','erase'])$(id).onclick=()=>{erase=id==='erase';$('pen').setAttribute('aria-pressed',String(!erase));$('erase').setAttribute('aria-pressed',String(erase));};
   $('inherit').onclick=()=>setArt(artSlot(),'');
   function stroke(e){
@@ -82,7 +105,7 @@ function initArtwork(){
     for(let i=0;i<=count;i++)g.fillRect(Math.round(a+(x-a)*i/count),Math.round(b+(y-b)*i/count),1,1);
     last=[x,y];setArt(artSlot(),packArt(c));
   }
-  c.onpointerdown=e=>{if(active!==null)return;active=e.pointerId;last=null;c.setPointerCapture(active);stroke(e);};
+  c.onpointerdown=e=>{if(active!==null || !$("artAdvanced").open)return;active=e.pointerId;last=null;c.setPointerCapture(active);stroke(e);};
   c.onpointermove=e=>{if(active===e.pointerId)stroke(e);};
   c.onlostpointercapture=()=>{last=null;active=null;};
   $('stamp').onclick=()=>{

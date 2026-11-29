@@ -8,3 +8,39 @@
 #paletteStrip{height:18px;border-radius:5px;margin:8px 0 12px}#oled #title{margin-bottom:10px}#rgb{padding-top:8px}
 
 .title-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.version-badge{display:inline-block;padding:4px 8px;border:1px solid #b4c2b3;border-radius:6px;background:#e4efdb;color:#205842;font:700 13px/1.2 system-ui;white-space:nowrap}
+
+/* OLED controls follow the same order as the on-device setup. */
+#oled h2{margin:0 0 12px}
+#oled .artwork{margin:0;padding:0;border:0}
+.oled-step{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;min-width:0}
+.oled-step h3,.oled-write-help h3{font-size:15px;margin:0 0 7px;line-height:1.55}
+.oled-step h3 span,.oled-write-help h3 span{display:inline-grid;place-items:center;width:23px;height:23px;margin-right:4px;border-radius:50%;background:#e4efdb;color:#205842;font-size:12px}
+#artSlot,#chooseArt{display:block;width:100%;min-height:40px;margin:6px 0}
+#chooseArt{border-style:dashed;background:#f1f4eb}
+.oled-current{margin-top:14px}
+.oled-current h4,.importtools h4{font-size:13px;margin:0 0 6px}
+#oled canvas#art{cursor:default;touch-action:auto}
+#oled .is-editing canvas#art{cursor:crosshair;touch-action:none}
+.oled-advanced{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;font-size:13px}
+.oled-advanced summary{cursor:pointer;font-weight:650;padding:4px 0;color:#35564b}
+.oled-device-preview{margin-bottom:12px}
+.oled-write-help,.media-notice,#oledActionStatus{padding:0 23px}
+.oled-write-help .help{margin-bottom:0}
+.oled-write-help:not([hidden])+.actions{padding-bottom:9px;flex-wrap:wrap}
+.oled-write-help:not([hidden])+.actions #write{order:-1}
+#oledActionStatus{display:none;margin:0 0 8px}
+.oled-write-help:not([hidden])~#oledActionStatus:not(:empty){display:block}
+main:has(#oled:not([hidden])) #message{visibility:hidden}
+.oled-import-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.oled-import-actions button{min-height:36px}
+#applyImport{background:var(--green);border-color:var(--green);color:white}
+.pad-options{padding:0;margin:10px 0 0;border:0;display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.pad-options legend{font-size:13px;font-weight:650}
+.importtools .pad-options label{position:relative;margin:4px 0 0;cursor:pointer}
+.pad-options input{position:absolute;opacity:0}
+.pad-options span{display:flex;align-items:center;gap:6px;padding:7px 10px;min-height:36px;border:1px solid #a6b2a5;border-radius:7px}
+.pad-options i{width:13px;height:13px;border-radius:3px;border:1px solid #9da89f;background:#131917}
+#padWhite+span i{background:#fff}
+.pad-options input:checked+span{box-shadow:inset 0 0 0 1px #205842;border-color:#205842;background:#e4efdb}
+.pad-options input:focus-visible+span{outline:3px solid #428876;outline-offset:2px}
+.media-notice{padding-bottom:8px}
