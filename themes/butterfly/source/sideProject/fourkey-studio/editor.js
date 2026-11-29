@@ -39,11 +39,13 @@ function unpackArt(value){
   for(let y=0;y<32;y++)for(let x=0;x<64;x++)if(data.charCodeAt((y>>3)*64+x)&(1<<(y%8)))g.fillRect(x,y,1,1);
   return c;
 }
-function packArt(c,threshold=128,invert=false){
+function packArt(c,threshold=128,invert=false,padding=null){
   const g=c.getContext('2d'),p=g.getImageData(0,0,64,32).data,bytes=new Uint8Array(256);
   for(let y=0;y<32;y++)for(let x=0;x<64;x++){
     const n=4*(y*64+x);
-    if(((.2126*p[n]+.7152*p[n+1]+.0722*p[n+2])*p[n+3]/255>=threshold)!==invert)bytes[(y>>3)*64+x]|=1<<(y%8);
+    const outside=padding&&(x+.5<padding.x||x+.5>=padding.x+padding.width||y+.5<padding.y||y+.5>=padding.y+padding.height);
+    const lit=outside?padding.white:(((.2126*p[n]+.7152*p[n+1]+.0722*p[n+2])*p[n+3]/255>=threshold)!==invert);
+    if(lit)bytes[(y>>3)*64+x]|=1<<(y%8);
   }
   return btoa(String.fromCharCode(...bytes));
 }

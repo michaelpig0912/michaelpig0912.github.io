@@ -120,7 +120,10 @@ function resetImport(){
 function fitImage(image,width,height){
   const c=artCanvas(),g=c.getContext('2d',{willReadFrequently:true}),ratio=Math.min(64/width,32/height);
   g.fillStyle='black';g.fillRect(0,0,64,32);
-  g.drawImage(image,(64-width*ratio)/2,(32-height*ratio)/2,width*ratio,height*ratio);return c;
+  const fitWidth=width*ratio,fitHeight=height*ratio;
+  const x=(64-fitWidth)/2,y=(32-fitHeight)/2;
+  g.drawImage(image,x,y,fitWidth,fitHeight);
+  return {canvas:c,edge:{x,y,width:fitWidth,height:fitHeight}};
 }
 async function readArtFile(file,version){
   if(file.type==='image/gif' || /\.gif$/i.test(file.name)){
@@ -143,9 +146,9 @@ async function readArtFile(file,version){
   finally{URL.revokeObjectURL(url);}
 }
 function convertPreview(){
-  const cutoff=Number($('cutoff').value),invert=$('invert').checked;
+  const cutoff=Number($('cutoff').value),invert=$('invert').checked,white=$('padColor').value==='white';
   $('cutoffVal').value=cutoff;
-  previewFrames=sourceFrames.map(f=>{const bits=packArt(f.source,cutoff,invert);return {bits,ms:f.ms,canvas:unpackArt(bits)};});
+  previewFrames=sourceFrames.map(f=>{const bits=packArt(f.source.canvas,cutoff,invert,{...f.source.edge,white});return {bits,ms:f.ms,canvas:unpackArt(bits)};});
   sourceStart=performance.now();paintPreview();
 }
 function paintPreview(){
@@ -167,7 +170,7 @@ function initAnimationTools(){
     setTimeout(()=>URL.revokeObjectURL(link.href),1500);
   };
   const box=element('div','importtools');box.id='importTools';box.hidden=true;
-  box.innerHTML='<p id="sourceInfo"></p><canvas id="importPreview" width="64" height="32" aria-label="轉換預覽"></canvas><label class="sliderlabel" for="cutoff">黑白分界 <output id="cutoffVal"></output></label><input id="cutoff" type="range" min="1" max="255" value="128"><label><input type="checkbox" id="invert">反轉黑白</label><button id="applyImport">套用至此畫面</button> <button id="cancelImport">取消</button>';
+  box.innerHTML='<p id="sourceInfo"></p><canvas id="importPreview" width="64" height="32" aria-label="轉換預覽"></canvas><label class="sliderlabel" for="cutoff">黑白分界 <output id="cutoffVal"></output></label><input id="cutoff" type="range" min="1" max="255" value="128"><label><input type="checkbox" id="invert">反轉黑白</label><label for="padColor">留邊顏色</label><select id="padColor"><option value="black">黑色（熄滅）</option><option value="white">白色（點亮）</option></select><button id="applyImport">套用至此畫面</button> <button id="cancelImport">取消</button>';
   $('artFile').after(box);
   $('frameIndex').onchange=()=>{editFrame=Number($('frameIndex').value);showEditor();};
   $('addFrame').onclick=()=>{
@@ -186,10 +189,10 @@ function initAnimationTools(){
     try{
       const {frames,count}=await readArtFile(file,version);if(version!==sourceVersion || !frames.length)return;
       sourceFrames=frames;$('sourceInfo').textContent=file.name+' · '+(count>MAX_FRAMES?'前 '+MAX_FRAMES+' / '+count+' 格':frames.length+' 格');
-      $('importTools').hidden=false;$('cutoff').value=128;$('invert').checked=false;convertPreview();
+      $('importTools').hidden=false;$('cutoff').value=128;$('invert').checked=false;$('padColor').value='black';convertPreview();
     }catch(e){if(version===sourceVersion)say(e.message || '圖片解碼失敗');}
   };
-  $('cutoff').oninput=$('invert').onchange=convertPreview;
+  $('cutoff').oninput=$('invert').onchange=$('padColor').onchange=convertPreview;
   $('cancelImport').onclick=resetImport;
   $('applyImport').onclick=()=>{const seq=previewFrames.slice();if(seq.length){editFrame=0;commitClip(artSlot(),seq);}resetImport();};
 }
