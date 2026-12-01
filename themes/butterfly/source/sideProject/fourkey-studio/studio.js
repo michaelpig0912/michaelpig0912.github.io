@@ -77,7 +77,6 @@ function selectKey(i,editArtwork=true){
   keyRadios[i].checked=true;
   chordEditors.forEach((_,n)=>{
     $('key'+n).closest('.binding').hidden=n!==i;
-    pickers[n].parentElement.hidden=n!==i;
   });
   if(editArtwork)$('artSlot').value=String(i+1);
   showEditor();
@@ -96,7 +95,7 @@ for(let i=0;i<4;i++){
   };
   chordEditors.push(makeChordEditor(i,caption));swatches.push(swatch);
   const color=element('label','colorrow'),picker=element('input');picker.type='color';
-  color.append(key+' 燈色',picker);$('colors').append(color);pickers.push(picker);
+  color.append(key+' · '+['左上','右上','左下','右下'][i],picker);$('colors').append(color);pickers.push(picker);
   picker.oninput=()=>{profile.colors[i]=picker.value;swatch.style.background=picker.value;dirty();};
   const m=element('div','meter'), ml=element('label'), value=element('span'), t=element('div','track'),bar=element('i');
   ml.append(key,value);t.append(bar);m.append(ml,t);$('meters').append(m);meters.push([m,value,bar]);
@@ -116,6 +115,7 @@ for(const field of ['mode','threshold','brightness','title']){
     $('thVal').value=profile.threshold+'%';$('brVal').value=profile.brightness+'%';dirty();
   };
 }
+$('perKeyColors').onclick=()=>{$('mode').value='steady';$('mode').dispatchEvent(new Event('input'));pickers[0].focus();};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-tab]').forEach(t=>{const on=t===b;t.classList.toggle('selected',on);t.setAttribute('aria-pressed',String(on));$(t.dataset.tab).hidden=!on;});
   $('oledWriteHelp').hidden=b.dataset.tab!=='oled';

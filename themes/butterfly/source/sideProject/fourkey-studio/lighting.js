@@ -26,5 +26,11 @@ function showPalette(){
     const stops=custom?p.colors:rainbowStops;
     strip.style.background='linear-gradient(100deg,'+[...stops,stops[0]].join(',')+')';
   }
-  $('colors').hidden=rainbow || p.mode==='off';
+  const fixed=p.mode==='steady', disabled=rainbow || p.mode==='off';
+  $('colors').hidden=disabled;
+  $('perKeyColors').hidden=fixed;
+  $('colorModeHelp').textContent=rainbow?'柔和彩虹使用內建色盤。要分別選四顆燈色，請切換到各鍵固定色。':
+    p.mode==='off'?'燈光已關閉。切換到各鍵固定色即可設定。':
+    custom?'四色在每顆燈之間循環，不是每鍵固定色。顏色先存為草稿，寫入後生效。':
+    'K1～K4 可各自選色；亮度和燈效是四鍵共用。按「寫入鍵盤」後生效。';
 }
