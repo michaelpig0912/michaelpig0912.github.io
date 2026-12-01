@@ -5,56 +5,19 @@
   const DRAFT='fourkey-r9-draft-006';
   const clean=p=>Object.fromEntries(Object.keys(defaults).map(k=>[k,k==='bitmap'?'':structuredClone(p[k])]));
   const fingerprint=p=>JSON.stringify(clean(p));
-  let persistedDraft=false;
-  let savedDraft=fingerprint(profile), boardSnapshot=null, boardLabel='', boardTime='', boardUncertain=false;
-  try{
-    const saved=JSON.parse(localStorage.getItem(DRAFT));
-    persistedDraft=!!((saved && usable(saved.profile)) || localStorage.getItem('fourkey-r9-v4') || localStorage.getItem('fourkey-r9-v3') || localStorage.getItem('fourkey-r9-v2') || localStorage.getItem('fourkey-r9-v1'));
-  }catch{}
+  let savedDraft=fingerprint(profile);
   const pending=()=>previewFrames.length>0 || importLoading;
   const unsaved=()=>fingerprint(profile)!==savedDraft || pending();
-  const modeName={steady:'常亮',rainbow:'柔和彩虹',cycle:'四色循環',reactive:'隨按壓',breath:'呼吸',off:'關閉'};
-  function drawThumb(bits,label){
-    const c=artCanvas();c.className='overview-oled';c.setAttribute('role','img');c.setAttribute('aria-label',label);
-    const g=c.getContext('2d');g.fillStyle='#0b1b18';g.fillRect(0,0,128,64);g.imageSmoothingEnabled=false;
-    if(bits)g.drawImage(unpackArt(bits),0,0,128,64);
-    else{g.fillStyle='#b6c8b7';g.font='12px sans-serif';g.textAlign='center';g.fillText('預設畫面',64,35);}
-    return c;
-  }
-  function render(){
-    $('draftState').textContent=unsaved()?'草稿有未儲存變更':persistedDraft?'草稿與本機儲存一致':'尚未儲存本機草稿';
-    $('draftState').className=unsaved()?'state pending':'state';
-    $('boardState').textContent=boardUncertain?'上次寫入結果未確認；請重連後讀回。':boardSnapshot
-      ?(connected?'':'已離線；板上資料僅保留歷史快照。')+boardLabel+' · '+boardTime
-      :connected?'已連線，尚未完整讀回板上設定。':'尚未取得板上資料；請連接後讀回或備份。';
-    const isBoard=$('overviewSource').value==='board', data=isBoard?boardSnapshot:profile;
-    $('overviewStatus').textContent=isBoard?(data?'板上設定快照':'板上設定尚未取得'):'本機草稿'+(boardSnapshot?' · '+(fingerprint(profile)===fingerprint(boardSnapshot)?'與上次板上快照一致':'與上次板上快照不同'):'')+(pending()?' · 圖片預覽尚未套用':'');
-    $('overviewGrid').replaceChildren();$('idleOverview').replaceChildren();
-    const positions=['左上','右上','左下','右下'];
-    for(let i=0;i<4;i++){
-      const card=element('article','overview-card'), head=element('strong'), chord=element('p'), color=element('span','overview-color');
-      head.textContent='K'+(i+1)+' · '+positions[i];chord.textContent=data?chordName(data.keys[i]):'尚無資料';
-      if(data){color.style.background=data.colors[i];color.title='鍵下 RGB '+data.colors[i];}
-      card.append(head,color,chord);
-      if(data)card.append(drawThumb(data.frames[i+1],'K'+(i+1)+' OLED 首格縮圖'));
-      $('overviewGrid').append(card);
-    }
-    if(data){
-      const info=element('p');info.textContent='待機 '+(data.frames[0]?Math.max(1,data.clips[0].length)+' 格':'預設畫面')+' · '+modeName[data.mode]+' · 亮度 '+data.brightness+'%';
-      $('idleOverview').append(drawThumb(data.frames[0],'待機首格縮圖'),info);
-    }
-  }
   function controls(){
     const locked=busy || step>=0 || importLoading;
     $('backupBoard').disabled=!connected || locked;
     for(const selector of ['.editor .body','.editor .tabs','.keypicker'])document.querySelector(selector).inert=busy || step>=0;
     for(const id of ['save','exportProfile','importProfile'])$(id).disabled=locked;
-    render();
   }
   function saveDraft(){
     if(importLoading){say('圖片仍在讀取，請稍候。');return false;}
     if(previewFrames.length)applyImportPreview();
-    try{localStorage.setItem(DRAFT,JSON.stringify({profile:clean(profile)}));savedDraft=fingerprint(profile);persistedDraft=true;render();say('草稿已儲存至此瀏覽器；尚未寫入鍵盤。');return true;}
+    try{localStorage.setItem(DRAFT,JSON.stringify({profile:clean(profile)}));savedDraft=fingerprint(profile);say('草稿已儲存至此瀏覽器；尚未寫入鍵盤。');return true;}
     catch{say('瀏覽器儲存空間不足或無法使用；草稿仍保留在畫面中，請匯出 JSON 備份。');return false;}
   }
   function decide(title,text,{save=false,accept='繼續'}={}){
@@ -70,12 +33,11 @@
   async function replaceAllowed(action){
     return !unsaved() || await decide(action+'會取代目前草稿','有尚未儲存的本機變更或圖片預覽。可先儲存到此瀏覽器，或捨棄這些變更後繼續。',{save:true,accept:'捨棄變更並繼續'});
   }
-  function loadDraft(p){resetImport();profile=clean(p);sync();render();}
+  function loadDraft(p){resetImport();profile=clean(p);sync();}
   function download(record,filename){
     const blob=new Blob([JSON.stringify(record,null,2)],{type:'application/json'}),link=document.createElement('a');
     link.href=URL.createObjectURL(blob);link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
   }
-  function recordBoard(p,label){boardSnapshot=clean(p);boardLabel=label;boardTime=new Date().toLocaleString();boardUncertain=false;render();}
   async function fetchBoard(){
     if(!connected)throw Error('請先連接鍵盤，才能讀回板上設定。');
     const port=activePort,m=await request('hello');
@@ -83,10 +45,9 @@
     const data=m.profile.media?await restoreMedia(m.profile):structuredClone(m.profile);
     if(activePort!==port || !connected)throw Error('讀回期間連線中斷，未建立新的備份。');
     if(!usable(data))throw Error('板上設定或動畫不完整，未建立備份。');
-    onDevice=m.profile;recordBoard(data,'已從板上讀回');return clean(data);
+    onDevice=m.profile;return clean(data);
   }
   $('save').onclick=saveDraft;
-  $('overviewSource').onchange=render;
   $('read').textContent='讀回板上設定至草稿';
   $('read').onclick=async()=>{
     if(!connected || busy || !await replaceAllowed('讀回板上設定'))return;
@@ -96,7 +57,7 @@
     if(!connected || busy)return;
     return action(async()=>{
       const data=await fetchBoard(),date=new Date().toISOString();
-      download({format:'Fourkey-R9-v4',profile:data,backup:{source:'board',createdAt:date,studioVersion:'0.0.9',calibrationIncluded:false}},'Fourkey-R9-board-'+date.replace(/[:.]/g,'-')+'.json');
+      download({format:'Fourkey-R9-v4',profile:data,backup:{source:'board',createdAt:date,studioVersion:'0.0.10',calibrationIncluded:false}},'Fourkey-R9-board-'+date.replace(/[:.]/g,'-')+'.json');
       say('板上設定與媒體已讀回並下載；不含磁軸校正值，目前草稿未變更。');
     });
   };
@@ -123,6 +84,6 @@
     }
   };
   window.addEventListener('beforeunload',e=>{if(unsaved()){e.preventDefault();e.returnValue='';}});
-  window.r9Workspace={render,controls,recordBoard,connected(){boardSnapshot=null;boardUncertain=false;render();},uncertain(){boardUncertain=true;render();}};
-  render();
+  window.r9Workspace={controls};
+  controls();
 })();

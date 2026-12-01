@@ -105,9 +105,9 @@ function sync(){
   refreshArtwork();
   selectKey(selectedKey,false);
   for(const field of ['mode','threshold','brightness','title'])$(field).value=profile[field];
-  $('thVal').value=profile.threshold+'%';$('brVal').value=profile.brightness+'%';drawTitle();drawPanel();updateBudget();showPalette();window.r9Workspace?.render();
+  $('thVal').value=profile.threshold+'%';$('brVal').value=profile.brightness+'%';drawTitle();drawPanel();updateBudget();showPalette();
 }
-function dirty(){showPalette();updateBudget();say('尚未儲存');window.r9Workspace?.render();}
+function dirty(){showPalette();updateBudget();say('尚未儲存');}
 initArtwork();
 for(const field of ['mode','threshold','brightness','title']){
   $(field).oninput=()=>{profile[field]=['threshold','brightness'].includes(field)?Number($(field).value):$(field).value;
@@ -223,7 +223,7 @@ $('connect').onclick=async()=>{
     if(m.device==='FOURKEY-R9' && m.version<4)throw Error('請更新 CIRCUITPY 中的五個 .py 檔並重啟，才能將動畫寫入鍵盤。');
     if(m.device!=='FOURKEY-R9' || m.version!==4)throw Error('裝置或韌體版本不符');
     onDevice=m.profile;if(!onDevice.media && !usable(onDevice))throw Error('鍵盤設定無法辨識');
-    connected=true;window.r9Workspace?.connected();calibrated=m.calibrated;oledPresent=m.oled;
+    connected=true;calibrated=m.calibrated;oledPresent=m.oled;
     newStorageMode='media_upload' in m;nativeOLED=m.native_oled===1;
     automaticMedia=m.media_upload===1 && m.media_chunk===768 && Number.isSafeInteger(m.media_max) && m.media_max>=0;
     mediaLimit=automaticMedia?m.media_max:0;uploadChunk=automaticMedia?m.media_chunk:0;updateBudget();
@@ -267,7 +267,7 @@ $('write').onclick=()=>action(async()=>{
     }
     progress(95,'驗證並儲存設定');
     sentSave=true;
-    await request('save',{profile:wire},15000);onDevice=data;window.r9Workspace?.recordBoard(data,'已確認寫入');
+    await request('save',{profile:wire},15000);onDevice=data;
     progress(100,'寫入完成');
     say('鍵盤已確認儲存按鍵、燈光與 OLED 設定。');
   }catch(e){
@@ -276,7 +276,7 @@ $('write').onclick=()=>action(async()=>{
     }
     $('writeProgress').hidden=true;
     if(external&&!direct&&!newStorageMode)throw new Error('舊版韌體：'+e.message+' 請先升級，或使用下方的手動下載方式。');
-    if(sentSave && /未回應|中斷/.test(e.message)){window.r9Workspace?.uncertain();throw new Error(e.message+'。可能已寫入但未收到確認，請重連後讀取設定，或再按一次寫入。');}
+    if(sentSave && /未回應|中斷/.test(e.message)){throw new Error(e.message+'。可能已寫入但未收到確認，請重連後讀取設定，或再按一次寫入。');}
     throw new Error(e.message+' 可重新連線後重試。');
   }
 });
