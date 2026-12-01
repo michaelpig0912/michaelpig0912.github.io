@@ -32,6 +32,7 @@ function paintCorners(now){
 }
 function showPalette(){
   const p=profile,custom=p.mode==='cycle',rainbow=p.mode==='rainbow',strip=$('paletteStrip');
+  $('cyclePreset').hidden=!custom;
   strip.hidden=!custom&&!rainbow;
   $('cornerLights').hidden=strip.hidden;lastCornerPaint=-Infinity;
   if(!strip.hidden){
