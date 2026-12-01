@@ -95,7 +95,7 @@ function initArtwork(){
       <details id="artAdvanced" class="oled-advanced"><summary>更多編輯工具</summary>
         <p class="help">展開時可以在上方畫面直接畫圖。</p>
         <div class="arttools"><button id="pen" aria-pressed="true">畫筆</button><button id="erase" aria-pressed="false">橡皮擦</button><button id="inherit">還原這個畫面</button></div>
-        <label for="artText">用文字產生畫面</label><div class="arttools"><input id="artText" maxlength="16" placeholder="例如：複製"><button id="stamp">套用文字</button></div>
+        <div class="arttools"><button id="catPreset" type="button">套用貓咪預設</button><span class="help">以待機動畫和四張靜態圖取代 OLED 草稿。</span></div><label for="artText">用文字產生畫面</label><div class="arttools"><input id="artText" maxlength="16" placeholder="例如：複製"><button id="stamp">套用文字</button></div>
         <div id="timelineHost"></div><label for="title">預設待機標題</label><input id="title" type="text" maxlength="16" autocomplete="off">
       </details>
     </div>`;
@@ -114,6 +114,14 @@ function initArtwork(){
   c.onpointerdown=e=>{if(active!==null || !$("artAdvanced").open)return;active=e.pointerId;last=null;c.setPointerCapture(active);stroke(e);};
   c.onpointermove=e=>{if(active===e.pointerId)stroke(e);};
   c.onlostpointercapture=()=>{last=null;active=null;};
+  $('catPreset').onclick=()=>{
+    if(busy || step>=0 || importLoading)return;
+
+    const used=profile.frames.some((f,i)=>f && (f!==catArtwork.frames[i] || JSON.stringify(profile.clips[i])!==JSON.stringify(catArtwork.clips[i])));
+    if((used || previewFrames.length) && !window.confirm('用貓咪預設取代目前五個 OLED 畫面草稿？按鍵和燈光不會改變。'))return;
+    profile.frames=catArtwork.frames.slice();profile.clips=structuredClone(catArtwork.clips);
+    refreshArtwork();dirty();say('已套用貓咪畫面草稿，尚未寫入鍵盤。');
+  };
   $('stamp').onclick=()=>{
     const s=$('artText').value.trim();if(!s){say('請輸入畫面文字。');return;}
     const t=artCanvas(),p=t.getContext('2d');p.fillStyle='#fff';p.textAlign='center';p.textBaseline='middle';

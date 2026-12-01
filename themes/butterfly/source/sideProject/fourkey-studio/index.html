@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fourkey Studio</title><link rel="stylesheet" href="style.css?v=0.0.12"></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fourkey Studio</title><link rel="stylesheet" href="style.css?v=0.0.14"></head>
 <body><header><div class="brand"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Fourkey<span> / Studio</span></div><button id="connect">連接鍵盤 ↗</button></header>
-<main><section class="intro"><div><div class="title-row"><h1>Fourkey Studio</h1><span class="version-badge" aria-label="軟體版本 0.0.12">ver 0.0.12</span></div></div><p class="sub">Fourkey R9</p></section>
+<main><section class="intro"><div><div class="title-row"><h1>Fourkey Studio</h1><span class="version-badge" aria-label="軟體版本 0.0.14">ver 0.0.14</span></div></div><p class="sub">Fourkey R9</p></section>
 <p id="message" role="status" aria-live="polite"></p>
 <div class="layout"><section class="viewer"><div class="viewerhead"><div class="micro"><em></em><span id="status">模擬模式</span></div><button id="view" class="small">切換俯視</button></div>
 <div id="scene" aria-label="可互動的四鍵鍵盤 3D 模型"></div>
@@ -17,4 +17,4 @@
 <div class="actions"><button id="save">儲存到此瀏覽器</button><button id="write" disabled>寫入鍵盤</button></div><div id="writeProgress" hidden><progress max="100" value="0" aria-label="寫入進度"></progress><span id="writePercent"></span></div><p id="oledActionStatus" class="help" role="status"></p><div class="transfer"><button id="exportProfile">匯出設定</button><button id="importProfile">匯入設定</button><input id="profileFile" type="file" accept=".json,application/json" hidden></div></section></div>
 <section class="monitor"><div class="monitorhead"><div><h2>行程監看</h2></div><div><button id="read" disabled>讀取鍵盤設定</button> <button id="backupBoard" disabled title="備份不包含磁軸校正值">備份板上設定</button> <button id="cal" disabled>校正磁軸</button></div></div><div id="meters"></div><div id="calbox" hidden><span id="calhint"></span><button id="capture">記錄</button><button id="cancel">取消</button></div></section>
 <dialog id="decisionDialog" aria-labelledby="decisionTitle"><h2 id="decisionTitle"></h2><p id="decisionText"></p><div class="dialog-actions"><button id="decisionCancel">取消</button><button id="decisionSave">先儲存草稿再繼續</button><button id="decisionContinue">繼續</button></div></dialog></main>
-<script src="vendor/three.min.js?v=0.0.12"></script><script src="lighting.js?v=0.0.12"></script><script src="animation.js?v=0.0.12"></script><script src="editor.js?v=0.0.12"></script><script src="studio.js?v=0.0.12"></script><script src="workspace.js?v=0.0.12"></script><script src="model.js?v=0.0.12"></script></body></html>
+<script src="vendor/three.min.js?v=0.0.14"></script><script src="lighting.js?v=0.0.14"></script><script src="animation.js?v=0.0.14"></script><script src="editor.js?v=0.0.14"></script><script src="cat-preset.js?v=0.0.14"></script><script src="studio.js?v=0.0.14"></script><script src="workspace.js?v=0.0.14"></script><script src="model.js?v=0.0.14"></script></body></html>

@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const defaults = {keys:[[4],[22],[7],[9]],frames:Array(5).fill(''),clips:Array.from({length:5},()=>[]),colors:['#ad9bff','#8bdac0','#ffad91','#a4c8f6'], mode:'rainbow',brightness:35,threshold:45,title:'FOUR KEY',bitmap:''};
+const defaults = {keys:[[4],[22],[7],[9]],frames:catArtwork.frames,clips:catArtwork.clips,colors:['#ad9bff','#8bdac0','#ffad91','#a4c8f6'], mode:'rainbow',brightness:35,threshold:45,title:'FOUR KEY',bitmap:''};
 const names = new Map();
 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((s,i)=>names.set(4+i,s));
 '1234567890'.split('').forEach((s,i)=>names.set(30+i,s));
