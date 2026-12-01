@@ -19,9 +19,21 @@ function lightGain(mode,depth,time){
   if(mode==='breath')return .55-.45*Math.cos(time*2);
   return 1;
 }
+let lastCornerPaint=-Infinity;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function paintCorners(now){
+  const corners=$('cornerLights');
+  if(corners.hidden || now-lastCornerPaint<1/30)return;
+  lastCornerPaint=now;
+  for(let i=0;i<4;i++){
+    const c=rgbAt(profile,i,reducedMotion.matches?0:now);
+    corners.children[i].style.setProperty('--corner-tint',c);
+  }
+}
 function showPalette(){
   const p=profile,custom=p.mode==='cycle',rainbow=p.mode==='rainbow',strip=$('paletteStrip');
   strip.hidden=!custom&&!rainbow;
+  $('cornerLights').hidden=strip.hidden;lastCornerPaint=-Infinity;
   if(!strip.hidden){
     const stops=custom?p.colors:rainbowStops;
     strip.style.background='linear-gradient(100deg,'+[...stops,stops[0]].join(',')+')';

@@ -115,6 +115,13 @@ for(const field of ['mode','threshold','brightness','title']){
     $('thVal').value=profile.threshold+'%';$('brVal').value=profile.brightness+'%';dirty();
   };
 }
+$('richRainbow').onclick=()=>{
+  if(busy || step>=0 || importLoading)return;
+  Object.assign(profile,{mode:'cycle',brightness:12,colors:['#ed6c03','#099a35','#1f51fa','#de1ab6']});
+  pickers.forEach((picker,i)=>{picker.value=profile.colors[i];swatches[i].style.background=profile.colors[i];});
+  $('mode').value=profile.mode;$('brightness').value=String(profile.brightness);$('brVal').value='12%';
+  dirty();say('已套用晚霞彩虹至目前草稿；尚未寫入鍵盤。');
+};
 $('perKeyColors').onclick=()=>{$('mode').value='steady';$('mode').dispatchEvent(new Event('input'));pickers[0].focus();};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-tab]').forEach(t=>{const on=t===b;t.classList.toggle('selected',on);t.setAttribute('aria-pressed',String(on));$(t.dataset.tab).hidden=!on;});
@@ -298,6 +305,6 @@ function update(now){
     }
     const pct=Math.round(depth[i]);meters[i][1].textContent=(connected?raw[i]+' · ':'')+pct+'%';
     meters[i][2].style.width=pct+'%';meters[i][2].style.background=profile.colors[i];
-  });paintPreview();drawPanel();if(window.renderKeyboard)window.renderKeyboard(now/1000);requestAnimationFrame(update);
+  });paintPreview();drawPanel();if(window.renderKeyboard)window.renderKeyboard(now/1000);paintCorners(now/1000);requestAnimationFrame(update);
 }
 requestAnimationFrame(update);

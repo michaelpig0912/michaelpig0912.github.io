@@ -57,7 +57,7 @@
     if(!connected || busy)return;
     return action(async()=>{
       const data=await fetchBoard(),date=new Date().toISOString();
-      download({format:'Fourkey-R9-v4',profile:data,backup:{source:'board',createdAt:date,studioVersion:'0.0.10',calibrationIncluded:false}},'Fourkey-R9-board-'+date.replace(/[:.]/g,'-')+'.json');
+      download({format:'Fourkey-R9-v4',profile:data,backup:{source:'board',createdAt:date,studioVersion:'0.0.12',calibrationIncluded:false}},'Fourkey-R9-board-'+date.replace(/[:.]/g,'-')+'.json');
       say('板上設定與媒體已讀回並下載；不含磁軸校正值，目前草稿未變更。');
     });
   };
