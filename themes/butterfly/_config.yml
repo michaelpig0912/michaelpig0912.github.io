@@ -24,6 +24,7 @@ menu:
      數位場記板: /sideProject/digitalSlate/ || fas fa-film
      # 半導體計畫: /sideProject/semiProject/index.html || fas fa-microchip
      Fourkey Studio: /sideProject/fourkey-studio/ || fas fa-keyboard
+     摩斯密碼練習台: /sideProject/fourkey-studio/morse.html || fas fa-signal
 
 nav:
   logo: # image
