@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>摩斯密碼練習台 · Fourkey Studio</title>
+<style>
+:root{color-scheme:light;font-family:"DM Sans","Microsoft JhengHei",system-ui,sans-serif;color:#193b37;background:#f5f5ee;--line:#c9d4c6;--green:#174b41;--lime:#caf085;--mono:"IBM Plex Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0}header,main{width:min(100% - 2rem,1050px);margin:auto}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);min-height:68px}.brand{display:flex;align-items:center;gap:9px;font:bold 1.45rem Arial,sans-serif;letter-spacing:-1px}.brand span{color:#63776c;font-weight:400}.brand i{background:#234e43;width:30px;height:30px;border-radius:8px;display:grid;grid-template-columns:repeat(2,6px);gap:3px;place-content:center;transform:rotate(-6deg)}i b{height:6px;background:var(--lime);border-radius:1px}
+main{padding:clamp(18px,4vw,42px) 0 44px}h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.055em;line-height:1.2;margin:0}h1 span{color:#81a751}h2{margin:0;font-size:1.125rem}p{margin:.55rem 0;color:#486358;line-height:1.65}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr);gap:16px;margin-top:24px}.stack{display:grid;align-content:start;gap:16px}.card{background:#fafbf5;border:1px solid var(--line);border-radius:16px;padding:20px}.panel{padding:0;overflow:hidden}.display{color:#e9f6dc;background-color:#183d34;background-image:radial-gradient(#4a6758 1px,transparent 1px);background-size:12px 12px;padding:20px 24px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.screen{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:110px}.symbols{color:var(--lime);font:bold clamp(1.8rem,5vw,3.8rem)/1 var(--mono);letter-spacing:.045em;overflow-wrap:anywhere}.preview{font:600 2rem var(--mono);color:#e2f0db}.display small{font-size:.875rem;color:#d1dece}.controls{padding:18px}.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}button,select{border-radius:8px;border:1px solid #aabbac;background:#f5f7ef;padding:7px 12px}button:hover{background:#e6eddc}button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #44866b;outline-offset:3px}button:disabled{opacity:.48;cursor:default}.pad{padding:14px 16px 12px;border-radius:12px;border-bottom-width:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;background:#e6efda}.pad[data-mark="-"]{background:#d8e8db}.pad.active,.pad:active{background:var(--lime);transform:translateY(2px)}kbd{background:#fff9;border:1px solid #abbca8;border-radius:5px;min-width:27px;padding:2px 5px;font:600 .95rem var(--mono);text-align:center;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{font-size:.9rem}.output{font:600 clamp(1.5rem,3vw,2.3rem)/1.45 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;color:#193b37;margin:12px 0 0;min-height:1.45em}.output:empty::before{content:"等待第一個字元";font:normal 1rem system-ui;color:#66796c}.task{background:#eaf1df}.target{font:bold 2.4rem var(--mono);letter-spacing:.12em;margin-top:18px}.done{color:#407339;text-decoration:underline}.status{font-size:.94rem;min-height:1.5em}.status:empty{display:none}.setting{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.setting button{min-width:78px}.guide{margin-top:16px}summary{font-weight:700}.codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:6px 15px;margin-top:15px}.code{display:flex;gap:9px;align-items:center;border-top:1px solid var(--line);padding:7px 0;font-family:var(--mono)}.code b{width:1.1em}.note{font-size:.92rem}.line{display:block;margin:12px 0;border:0;border-top:1px solid var(--line)}[hidden]{display:none!important}@media(max-width:720px){.layout{grid-template-columns:1fr}.card{padding:16px}.panel{padding:0}.display{padding:16px}.screen{min-height:85px}}
+
+.practice-modes{display:flex;gap:8px;margin-top:20px}.practice-modes button{padding:11px 18px;font-weight:700}.practice-modes [aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}.listen-layout{margin-top:24px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:16px}.listen-screen{background:#183d34;color:#e9f6dc;border-radius:12px;padding:24px;margin:16px 0}.listen-screen p{color:#d1dece}.listen-screen strong{display:block;color:var(--lime);font-size:1.7rem;margin:12px 0}.listen-actions{display:flex;flex-wrap:wrap;gap:8px}.listen-actions button{min-height:42px}#listenPlay{background:var(--green);color:#fff;font-weight:700}#listenAnswer{display:block;width:100%;min-width:0;margin:8px 0 12px;border:1px solid #aabbac;border-radius:8px;background:#fff;color:#193b37;padding:12px;font:600 1.35rem var(--mono)}#listenAnswer:focus-visible{outline:3px solid #44866b;outline-offset:3px}#listenFeedback{min-height:1.65em}#listenHint{font:600 1.2rem/1.8 var(--mono);overflow-wrap:anywhere}#listenReveal{font-weight:700;overflow-wrap:anywhere}.listen-form{margin-top:22px}.listen-form label{font-weight:700}.listen-form button{background:#e6efda;font-weight:700}#listenPractice .setting select{max-width:65%}@media(max-width:720px){.listen-layout{grid-template-columns:1fr}.practice-modes button{flex:1;padding:11px 8px}}
+</style>
+<header><div class="brand"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Fourkey <span>/ Studio</span></div><button id="audio" aria-pressed="true">聲音開啟</button></header>
+<main>
+<h1>摩斯密碼練習台<span>.</span></h1>
+<p id="practiceIntro">一鍵短音，一鍵長音。打完一個字元後稍停，譯文就會出現。</p>
+<div class="practice-modes" role="group" aria-label="練習模式"><button id="sendMode" aria-pressed="true">按鍵發報</button><button id="listenMode" aria-pressed="false">聽音猜字</button></div>
+<div id="sendPractice" class="layout"><div class="stack">
+<section class="card panel" aria-label="發報台"><div class="display"><div class="row"><h2>目前訊號</h2><small>即時解碼</small></div><div class="screen"><span class="symbols" id="symbols">＿</span><span class="preview" id="preview"></span></div></div>
+<div class="controls"><div class="pads"><button class="pad" data-mark="."><span>· 短音</span><kbd id="dotKey">A</kbd></button><button class="pad" data-mark="-"><span>− 長音</span><kbd id="dashKey">S</kbd></button></div>
+<div class="actions"><button id="commit">確認字元</button><button id="undo">退一碼</button><button id="space">詞間空格</button></div><p class="status" id="notice" role="status"></p></div></section>
+<section class="card"><div class="row"><h2>我的譯文</h2><button id="clear">清除譯文</button></div><div class="output" id="output" aria-live="polite"></div></section>
+</div><div class="stack">
+<section class="card task"><div class="row"><h2>跟著打</h2><button id="next">隨機換題</button></div>
+<label class="setting">題型<select id="category"><option value="all">綜合隨機</option><option value="word">英文單字</option><option value="number">數字</option><option value="mixed">英數混合</option><option value="symbol">標點符號</option></select></label>
+<div class="target" id="goal"></div><p id="hint" aria-live="polite"></p><p class="note">答對整題會自動換題，直接接著打就好。綜合隨機也包含標點符號。</p></section>
+<section class="card"><h2>按鍵設定</h2><p class="note">點選鍵位，再按一下你要使用的實體鍵。</p><div class="setting"><span>短音 ·</span><button id="bindDot" aria-label="設定短音鍵">A</button></div><div class="setting"><span>長音 −</span><button id="bindDash" aria-label="設定長音鍵">S</button></div><p id="binding" class="status" role="status"></p><hr class="line"><label class="setting">字元停頓<select id="delay"><option value="600">0.6 秒</option><option value="1000" selected>1 秒</option><option value="1800">1.8 秒</option><option value="0">手動確認</option></select></label></section>
+</div></div>
+<section id="listenPractice" class="listen-layout" aria-label="聽音猜字練習" hidden>
+<div class="card"><h2>這段逼逼聲，是什麼？</h2>
+<div class="listen-screen"><span id="listenQuestion">第 1 題</span><strong>先聽，再作答</strong><p id="listenPlayback" role="status">按「播放題目」開始，不會先顯示答案。</p></div>
+<div class="listen-actions"><button id="listenPlay">▶ 播放題目</button><button id="listenStop" disabled>停止播放</button><button id="listenNext">換題並播放</button></div>
+<form id="listenForm" class="listen-form"><label for="listenAnswer">你聽到的答案</label><input id="listenAnswer" type="text" maxlength="12" placeholder="輸入字母、數字或符號" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="listenAnswerHelp"><p id="listenAnswerHelp" class="note">英文不分大小寫。聽完後按 Enter 或「確認答案」。</p><button id="listenSubmit" type="submit" disabled>確認答案</button></form>
+<p id="listenFeedback" role="status" aria-live="polite"></p>
+</div>
+<div class="card"><h2>聽力設定</h2>
+<label class="setting">聽力題型<select id="listenCategory"><option value="letter">單一字母</option><option value="digit">單一數字</option><option value="symbol">標點符號</option><option value="word">英文單字</option><option value="mixed">英數混合</option><option value="all">綜合隨機</option></select></label>
+<label class="setting">播放速度<select id="listenSpeed"><option value="160" selected>慢速入門</option><option value="100">一般速度</option><option value="70">快速挑戰</option></select></label>
+<p class="note">短音是一拍，長音是三拍；字元之間會停三拍。可隨時重播，答錯會保留同一題，答對就自動播放下一題。</p><hr class="line">
+<div class="listen-actions"><button id="listenShowHint">顯示長短碼提示</button><button id="listenShowAnswer">看答案</button></div>
+<p id="listenHint" hidden></p><p id="listenReveal" hidden></p>
+<p class="note">剛開始可以先練單一字母；需要幫忙時，再看提示或下方對照表。</p>
+</div></section>
+<details class="card guide"><summary>摩斯密碼對照表 · A–Z / 0–9 / 標點符號</summary><div id="codes" class="codes"></div></details>
+</main>
+<script>
+'use strict';
+const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const patterns = '.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --.. ----- .---- ..--- ...-- ....- ..... -.... --... ---.. ----.'.split(' ');
+const encode = new Map([...letters].map((letter,i) => [letter,patterns[i]]));
+// ITU-R M.1677-1, Annex 1 section 1.1.3. ASCII quote/hyphen forms.
+const punctuation = new Map([
+  ['.', '.-.-.-'], [',', '--..--'], ['?', '..--..'], ['/', '-..-.'],
+  ['@', '.--.-.'], ['+', '.-.-.'], ['-', '-....-'], ['=', '-...-'],
+  ['(', '-.--.'], [')', '-.--.-'], [':', '---...'], ["'", '.----.'], ['"', '.-..-.']
+]);
+for(const [symbol,pattern] of punctuation) encode.set(symbol,pattern);
+const maxCodeLength = Math.max(...[...encode.values()].map(pattern=>pattern.length));
+const decode = new Map([...encode].map(([letter,pattern]) => [pattern,letter]));
+const $ = id => document.getElementById(id);
+const pretty = pattern => pattern.replaceAll('.', '·').replaceAll('-', '−');
+const keyName = code => code.replace(/^Key(?=[A-Z]$)|^Digit(?=\d$)/,'');
+const defaults = {dot:'KeyA', dash:'KeyS', delay:1000, sound:true};
+const prefs = {...defaults};
+const reserved = new Set(['Escape','Tab','Enter','NumpadEnter','Backspace','Space','Unidentified']);
+const usable = code => typeof code === 'string' && /^[A-Za-z0-9]+$/.test(code) && !reserved.has(code) && !/^(Control|Alt|Meta|Shift|F(?:[1-9]|1[0-2])$)/.test(code);
+try {
+  const saved = JSON.parse(localStorage.getItem('fourkey.morse.v1') || '{}');
+  if (usable(saved.dot) && usable(saved.dash) && saved.dot !== saved.dash) Object.assign(prefs,{dot:saved.dot,dash:saved.dash});
+  if ([0,600,1000,1800].includes(saved.delay)) prefs.delay = saved.delay;
+  if (typeof saved.sound === 'boolean') prefs.sound = saved.sound;
+} catch {}
+function save(){try {localStorage.setItem('fourkey.morse.v1',JSON.stringify(prefs));} catch {}}
+let practiceMode = 'send';
+let pending = '', transcript = '', timer, capturing = null, audioContext, soundEnd = 0;
+const words = ('ANT ARC ASH BAT BAY BEE BIRD BLUE BOAT CAMP CAT CLAY CLOUD CODE COIN CORAL '+
+  'DAWN DEER DOVE DRUM DUNE DUSK ECHO FERN FIRE FISH FLAG FOX FROG GLOW GOLD HAWK '+
+  'HILL HOME JADE JAZZ JUMP KITE KIWI LAKE LAMP LEAF LION LYNX MINT MOON MOSS NEST '+
+  'NOVA OAK OCEAN OLIVE ORBIT OTTER OWL PATH PEAR PINE POND QUAY QUIZ RADIO RAIN '+
+  'REED ROCK ROSE SAGE SEAL SHIP SKY SNOW SPARK STAR SUN SURF SWAN TIDE TREE TUNE '+
+  'UNIT VALE VINE WAVE WAX WOLF WREN YAK YARN ZEBRA ZINC').split(' ');
+const digits='0123456789', alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const pick = pool => pool[Math.floor(Math.random()*pool.length)];
+function shuffle(items){
+  for(let i=items.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [items[i],items[j]]=[items[j],items[i]];
+  }
+  return items;
+}
+let wordBag=[], lastWord='', target='', progress=0;
+function drawTarget(category,previous=target){
+  const type=category==='all' ? pick(['word','number','mixed','symbol']) : category;
+  if(type==='symbol') return pick([...punctuation.keys()].filter(symbol=>symbol!==previous));
+  if(type==='word'){
+    if(!wordBag.length){
+      wordBag=shuffle([...words]);
+      const end=wordBag.length-1;
+      if(wordBag[end]===lastWord) [wordBag[0],wordBag[end]]=[wordBag[end],wordBag[0]];
+    }
+    lastWord=wordBag.pop();
+    return lastWord;
+  }
+  const length=2+Math.floor(Math.random()*4);
+  const chars=type==='mixed' ? [pick(alphabet),pick(digits)] : [pick(digits),pick(digits)];
+  while(chars.length<length) chars.push(pick(type==='mixed' ? alphabet+digits : digits));
+  shuffle(chars);
+  if(chars.join('')===previous){
+    const alternatives=(digits.includes(chars[0]) ? digits : alphabet).replace(chars[0],'');
+    chars[0]=pick(alternatives);
+  }
+  return chars.join('');
+}
+function showTask(message=''){
+  const word = target, done = document.createElement('span');
+  done.className = 'done'; done.textContent = word.slice(0,progress);
+  $('goal').replaceChildren(done,word.slice(progress));
+  $('hint').textContent = message || (progress === word.length ? '完成！準備下一題。' : '下一個字元　'+word[progress]+'　'+pretty(encode.get(word[progress])));
+}
+function render(){
+  $('symbols').textContent = pending ? pretty(pending) : '＿';
+  $('preview').textContent = pending ? decode.get(pending) || '?' : '';
+  $('output').textContent = transcript;
+  $('commit').disabled = !pending; $('undo').disabled = !pending && !transcript;
+  $('space').disabled = !pending && (!transcript || transcript.endsWith(' '));
+  $('clear').disabled = !pending && !transcript;
+}
+function sync(){
+  for(const [kind,label,button] of [['dot','dotKey','bindDot'],['dash','dashKey','bindDash']]){
+    $(label).textContent = keyName(prefs[kind]);
+    $(button).textContent = capturing === kind ? '等候按鍵…' : keyName(prefs[kind]);
+  }
+  $('delay').value = String(prefs.delay);
+  $('audio').setAttribute('aria-pressed',String(prefs.sound));
+  $('audio').textContent = prefs.sound ? '聲音開啟' : '聲音關閉';
+}
+function tone(mark){
+  if (!prefs.sound) return;
+  try {
+    audioContext ||= new AudioContext();
+    if(audioContext.state === 'suspended') audioContext.resume().catch(()=>{});
+    const start = Math.max(audioContext.currentTime,soundEnd);
+    const end = start + (mark === '.' ? .075 : .225);
+    const osc = audioContext.createOscillator(), gain = audioContext.createGain();
+    osc.frequency.value = 620; gain.gain.setValueAtTime(0,start);
+    gain.gain.linearRampToValueAtTime(.12,start+.005);
+    gain.gain.setValueAtTime(.12,end-.006); gain.gain.linearRampToValueAtTime(0,end);
+    osc.connect(gain); gain.connect(audioContext.destination); osc.start(start); osc.stop(end);
+    soundEnd = end+.075;
+  } catch {}
+}
+function arm(){clearTimeout(timer); if(pending && prefs.delay && !capturing) timer=setTimeout(commit,prefs.delay);}
+function commit(){
+  clearTimeout(timer);
+  if (!pending) return;
+  const letter = decode.get(pending);
+  if (!letter){$('notice').textContent = '這組訊號沒有對應字元，請按「退一碼」修正。';return;}
+  transcript += letter; pending = ''; $('notice').textContent = '';
+  updateProgress();
+  if(progress === target.length){
+    const completed = target;
+    transcript += ' ';
+    newTask();
+    $('notice').textContent = '答對「'+completed+'」！已換下一題，繼續輸入即可。';
+  }
+  render();
+}
+let taskStart = 0;
+function updateProgress(){
+  const word = target;
+  const typed = transcript.slice(taskStart);
+  if(typed.endsWith(word)){progress = word.length;} else {
+    progress = 0;
+    for(let i=1;i<word.length;i++) if(typed.endsWith(word.slice(0,i))) progress=i;
+  }
+  showTask();
+}
+function append(mark){
+  if(capturing) return;
+  if(pending.length >= maxCodeLength){$('notice').textContent = '每個字元最多六碼（含標點符號），請先確認或退一碼。';return;}
+  pending += mark; $('notice').textContent = ''; tone(mark); arm(); render();
+  const pad = document.querySelector('[data-mark="'+mark+'"]');
+  pad.classList.add('active');clearTimeout(pad.flash);pad.flash=setTimeout(()=>pad.classList.remove('active'),100);
+}
+function undo(){
+  if(pending) pending=pending.slice(0,-1);
+  else { transcript=transcript.slice(0,-1); taskStart=Math.min(taskStart,transcript.length); updateProgress(); }
+  $('notice').textContent='';arm();render();
+}
+function space(){commit();if(!pending && transcript && !transcript.endsWith(' ')){transcript+=' ';updateProgress();render();}}
+function capture(kind){
+  clearTimeout(timer);capturing=kind;sync();$('binding').textContent=kind ? '按下新鍵位，或按 Esc 取消。' : '';arm();
+}
+for(const pad of document.querySelectorAll('.pad')) pad.onclick=()=>append(pad.dataset.mark);
+$('bindDot').onclick=()=>capture(capturing==='dot'?null:'dot');
+$('bindDash').onclick=()=>capture(capturing==='dash'?null:'dash');
+$('commit').onclick=commit; $('undo').onclick=undo; $('space').onclick=space;
+$('clear').onclick=()=>{clearTimeout(timer);pending='';transcript='';taskStart=0;updateProgress();$('notice').textContent='';render();};
+function newTask(){
+  clearTimeout(timer);pending='';$('notice').textContent='';
+  target=drawTarget($('category').value);taskStart=transcript.length;
+  updateProgress();render();
+}
+$('next').onclick=newTask;
+$('category').onchange=()=>{newTask();$('next').focus();};
+$('delay').onchange=()=>{prefs.delay=Number($('delay').value);save();arm();};
+$('audio').onclick=()=>{
+  prefs.sound=!prefs.sound;
+  if(!prefs.sound){stopListening();closeAudio();}
+  save();sync();updateListeningControls();
+  if(practiceMode==='listen') $('listenPlayback').textContent=prefs.sound?'聲音已開啟，按播放題目開始。':'聲音已關閉，請在右上角開啟聲音。';
+};
+window.addEventListener('keydown',e=>{
+  if(practiceMode==='listen') return;
+  if(capturing){
+    if(e.code==='Tab'){capture(null);return;}
+    if(e.code==='Escape'){e.preventDefault();capture(null);return;}
+    if(e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    e.preventDefault();
+    if(e.repeat) return;
+    if(!usable(e.code) || e.shiftKey){$('binding').textContent='請選單一字母、數字或其他一般鍵。';return;}
+    if(e.code===prefs[capturing==='dot'?'dash':'dot']){$('binding').textContent='長短音需要兩個不同鍵位，請換一鍵。';return;}
+    prefs[capturing]=e.code;save();capture(null);$('binding').textContent='已套用新鍵位。';return;
+  }
+  if(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing || e.target.closest?.('select,input,textarea,[contenteditable="true"]')) return;
+  const mark = e.code===prefs.dot ? '.' : e.code===prefs.dash ? '-' : '';
+  if(mark){e.preventDefault();if(!e.repeat)append(mark);return;}
+  if(e.target.closest?.('button,summary,a')) return;
+  const action = {Enter:commit,NumpadEnter:commit,Backspace:undo,Space:space}[e.code];
+  if(action){e.preventDefault();if(!e.repeat)action();}
+});
+window.addEventListener('blur',()=>{if(capturing)capture(null);});
+for(const [letter,pattern] of encode){
+  const cell=document.createElement('div'), label=document.createElement('b');
+  cell.className='code';label.textContent=letter;cell.append(label,pretty(pattern));$('codes').append(cell);
+}
+sync();newTask();
+</script>
+<script src="morse-listening.js"></script>
+</html>
