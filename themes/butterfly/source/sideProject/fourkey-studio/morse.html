@@ -19,7 +19,9 @@ button,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}bu
 <div class="actions"><button id="commit">確認字元</button><button id="undo">退一碼</button><button id="space">詞間空格</button></div><p class="status" id="notice" role="status"></p></div></section>
 <section class="card"><div class="row"><h2>我的譯文</h2><button id="clear">清除譯文</button></div><div class="output" id="output" aria-live="polite"></div></section>
 </div><div class="stack">
-<section class="card task"><div class="row"><h2>跟著打</h2><button id="next">換題</button></div><div class="target" id="goal"></div><p id="hint" aria-live="polite"></p></section>
+<section class="card task"><div class="row"><h2>跟著打</h2><button id="next">隨機換題</button></div>
+<label class="setting">題型<select id="category"><option value="all">綜合隨機</option><option value="word">英文單字</option><option value="number">數字</option><option value="mixed">英數混合</option></select></label>
+<div class="target" id="goal"></div><p id="hint" aria-live="polite"></p></section>
 <section class="card"><h2>按鍵設定</h2><p class="note">點選鍵位，再按一下你要使用的實體鍵。</p><div class="setting"><span>短音 ·</span><button id="bindDot" aria-label="設定短音鍵">A</button></div><div class="setting"><span>長音 −</span><button id="bindDash" aria-label="設定長音鍵">S</button></div><p id="binding" class="status" role="status"></p><hr class="line"><label class="setting">字元停頓<select id="delay"><option value="600">0.6 秒</option><option value="1000" selected>1 秒</option><option value="1800">1.8 秒</option><option value="0">手動確認</option></select></label></section>
 </div></div><details class="card guide"><summary>摩斯密碼對照表 · A–Z / 0–9</summary><div id="codes" class="codes"></div></details>
 </main>
@@ -44,10 +46,45 @@ try {
 } catch {}
 function save(){try {localStorage.setItem('fourkey.morse.v1',JSON.stringify(prefs));} catch {}}
 let pending = '', transcript = '', timer, capturing = null, audioContext, soundEnd = 0;
-const goals = ['SOS','HI','RADIO','CQ','73','KEY','R9'];
-let task = 0, progress = 0;
+const words = ('ANT ARC ASH BAT BAY BEE BIRD BLUE BOAT CAMP CAT CLAY CLOUD CODE COIN CORAL '+
+  'DAWN DEER DOVE DRUM DUNE DUSK ECHO FERN FIRE FISH FLAG FOX FROG GLOW GOLD HAWK '+
+  'HILL HOME JADE JAZZ JUMP KITE KIWI LAKE LAMP LEAF LION LYNX MINT MOON MOSS NEST '+
+  'NOVA OAK OCEAN OLIVE ORBIT OTTER OWL PATH PEAR PINE POND QUAY QUIZ RADIO RAIN '+
+  'REED ROCK ROSE SAGE SEAL SHIP SKY SNOW SPARK STAR SUN SURF SWAN TIDE TREE TUNE '+
+  'UNIT VALE VINE WAVE WAX WOLF WREN YAK YARN ZEBRA ZINC').split(' ');
+const digits='0123456789', alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const pick = pool => pool[Math.floor(Math.random()*pool.length)];
+function shuffle(items){
+  for(let i=items.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [items[i],items[j]]=[items[j],items[i]];
+  }
+  return items;
+}
+let wordBag=[], lastWord='', target='', progress=0;
+function drawTarget(category){
+  const type=category==='all' ? pick(['word','number','mixed']) : category;
+  if(type==='word'){
+    if(!wordBag.length){
+      wordBag=shuffle([...words]);
+      const end=wordBag.length-1;
+      if(wordBag[end]===lastWord) [wordBag[0],wordBag[end]]=[wordBag[end],wordBag[0]];
+    }
+    lastWord=wordBag.pop();
+    return lastWord;
+  }
+  const length=2+Math.floor(Math.random()*4);
+  const chars=type==='mixed' ? [pick(alphabet),pick(digits)] : [pick(digits),pick(digits)];
+  while(chars.length<length) chars.push(pick(type==='mixed' ? alphabet+digits : digits));
+  shuffle(chars);
+  if(chars.join('')===target){
+    const alternatives=(digits.includes(chars[0]) ? digits : alphabet).replace(chars[0],'');
+    chars[0]=pick(alternatives);
+  }
+  return chars.join('');
+}
 function showTask(message=''){
-  const word = goals[task], done = document.createElement('span');
+  const word = target, done = document.createElement('span');
   done.className = 'done'; done.textContent = word.slice(0,progress);
   $('goal').replaceChildren(done,word.slice(progress));
   $('hint').textContent = message || (progress === word.length ? '完成！可以換題，或繼續自由輸入。' : '下一個字元　'+word[progress]+'　'+pretty(encode.get(word[progress])));
@@ -95,7 +132,7 @@ function commit(){
 }
 let taskStart = 0;
 function updateProgress(){
-  const word = goals[task];
+  const word = target;
   const typed = transcript.slice(taskStart);
   if(typed.includes(word)){progress = word.length;} else {
     progress = 0;
@@ -124,7 +161,13 @@ $('bindDot').onclick=()=>capture(capturing==='dot'?null:'dot');
 $('bindDash').onclick=()=>capture(capturing==='dash'?null:'dash');
 $('commit').onclick=commit; $('undo').onclick=undo; $('space').onclick=space;
 $('clear').onclick=()=>{clearTimeout(timer);pending='';transcript='';taskStart=0;updateProgress();$('notice').textContent='';render();};
-$('next').onclick=()=>{task=(task+1)%goals.length;taskStart=transcript.length;updateProgress();};
+function newTask(){
+  clearTimeout(timer);pending='';$('notice').textContent='';
+  target=drawTarget($('category').value);taskStart=transcript.length;
+  updateProgress();render();
+}
+$('next').onclick=newTask;
+$('category').onchange=()=>{newTask();$('next').focus();};
 $('delay').onchange=()=>{prefs.delay=Number($('delay').value);save();arm();};
 $('audio').onclick=()=>{prefs.sound=!prefs.sound;if(!prefs.sound && audioContext){audioContext.close().catch(()=>{});audioContext=null;soundEnd=0;}save();sync();};
 window.addEventListener('keydown',e=>{
@@ -150,6 +193,6 @@ for(const [letter,pattern] of encode){
   const cell=document.createElement('div'), label=document.createElement('b');
   cell.className='code';label.textContent=letter;cell.append(label,pretty(pattern));$('codes').append(cell);
 }
-sync();render();showTask();
+sync();newTask();
 </script>
 </html>
