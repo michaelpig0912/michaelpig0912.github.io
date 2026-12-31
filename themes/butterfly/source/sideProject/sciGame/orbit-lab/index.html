@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070f1e">
+  <meta name="arcade-entry" content="orbit">
+  <meta name="description" content="用手移動桌上的日、地、月卡片，或在螢幕上拖曳天體，觀察月相、晝夜與日月食。">
+  <title>日地月實驗室</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/three.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/><path d="M17 3v6m-3-3h6"/></symbol>
+  <symbol id="eclipse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4M9 6q9 6 0 12"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3q-1 0-1-1V10q0-2 2-2h16q2 0 2 2v6q0 1-1 1h-3M6 14h12v7H6zm12-3h1"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.5Q12 12.4 12 14m0 3h.01"/></symbol>
+  <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.4 7M4 4v6h6"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="hand" viewBox="0 0 24 24"><path d="M7.5 13V4.3a1.5 1.5 0 0 1 3 0V11 9a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v3q0 7-7 7-3 0-5-2.5L3 13q-.5-2 1.5-2.2 1 0 3 2.2Z"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="path" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="1.5"/><circle cx="17" cy="4" r="1.8"/></symbol>
+  <symbol id="enlarge" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+  <symbol id="restore" viewBox="0 0 24 24"><path d="M3 9h6V3m12 6h-6V3M9 21v-6H3m12 6v-6h6"/></symbol>
+  <symbol id="inset" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor" stroke="none"/></symbol>
+</svg>
+<header>
+  <h1><img src="logo.svg" width="42" height="42" alt="">日地月實驗室</h1>
+  <nav aria-label="實驗模式">
+    <button data-mode="phase" aria-pressed="true"><svg><use href="#moon"/></svg>月相觀察</button>
+    <button data-mode="eclipse" aria-pressed="false"><svg><use href="#eclipse"/></svg>日月食實驗</button>
+  </nav>
+  <section class="actions" aria-label="工具">
+    <button id="guide" title="操作說明" aria-label="操作說明"><svg><use href="#help"/></svg></button>
+    <a class="print" href="cards/orbit-cards.pdf" target="_blank" rel="noopener" title="開啟 A4 列印卡片" aria-label="列印卡片"><svg><use href="#printer"/></svg><span>列印卡片</span></a>
+    <button id="camera" aria-pressed="false"><svg><use href="#cam"/></svg><span>開啟相機</span></button>
+  </section>
+</header>
+<main>
+  <section class="simulation" aria-label="天體位置和即時光影">
+    <div class="toolbar">
+      <div id="hint"><svg><use href="#hand"/></svg><span id="hintText">拖曳天體，轉動地球上的紅點</span></div>
+      <div class="switches">
+        <button id="rays" aria-label="光線" title="顯示或隱藏光線" aria-pressed="true"><svg><use href="#sun"/></svg><span>光線</span></button>
+        <button id="orbit" aria-label="軌道" title="顯示或隱藏軌道" aria-pressed="true"><svg><use href="#path"/></svg><span>軌道</span></button>
+        <button id="reset" title="回到初始位置" aria-label="重設"><svg><use href="#resetIcon"/></svg><span>重設</span></button>
+        <button id="peek" aria-pressed="true" aria-controls="observation" title="隱藏觀測小窗" hidden><svg><use href="#inset"/></svg><span>小窗</span></button>
+        <button id="expand" aria-pressed="false" aria-controls="stage" title="放大相機畫面" hidden><svg><use href="#enlarge"/></svg><span>放大</span></button>
+      </div>
+    </div>
+    <div id="stage">
+      <video muted playsinline id="feed" hidden></video>
+      <canvas id="ruler" aria-hidden="true"></canvas>
+      <canvas id="world" aria-hidden="true"></canvas>
+      <canvas id="marks" aria-hidden="true"></canvas>
+      <div id="points" aria-label="天體控制"></div>
+      <div id="notice" role="status" hidden></div>
+    </div>
+  </section>
+  <aside id="observation" aria-label="紅色觀測點的視角">
+    <div class="window">
+      <div class="local"><h2><svg><use href="#pin"/></svg>當地天空</h2><span id="day"></span></div>
+      <div class="horizon">
+        <canvas id="sky" role="img" aria-label="紅點所在地的天空"></canvas>
+        <div id="below" hidden>月亮目前在地平線下</div>
+      </div>
+      <div class="readout">
+        <div class="lunar"><canvas id="icon" width="70" height="70" aria-label="月相圖示"></canvas>
+          <div><div class="overline">目前月相</div><strong id="phaseName"></strong></div>
+          <div class="percent"><div class="overline">月面受光比</div><strong id="fraction"></strong></div>
+        </div>
+        <div class="angles">
+          <div><svg><use href="#sun"/></svg>太陽仰角<b id="sunAlt"></b></div>
+          <div><svg><use href="#moon"/></svg>月球仰角<b id="moonAlt"></b></div>
+        </div>
+      </div>
+    </div>
+    <div id="eventBox" hidden><span id="eventTitle"></span><span id="eventText"></span></div>
+  </aside>
+  <section id="dock" aria-label="快速調整天體位置">
+    <div id="phaseDock"></div>
+    <div id="eclipseDock" hidden>
+      <button data-align="solar"><svg><use href="#eclipse"/></svg>日食</button>
+      <button data-align="partial"><svg><use href="#sun"/></svg>日偏食</button>
+      <button data-align="lunar"><svg><use href="#moon"/></svg>月食</button>
+    </div>
+    <div id="cameraDock" hidden>
+      <div id="tracking" aria-live="polite"></div>
+      <p id="scanTip"></p>
+    </div>
+  </section>
+  <footer><span id="inputMode">模擬操作</span><span>尺寸與距離為教學示意</span></footer>
+</main>
+<dialog id="guideBox">
+  <div class="dialogHead"><h2>操作說明</h2><button aria-label="關閉" class="dismiss"><svg><use href="#close"/></svg></button></div>
+  <div class="helpContent">
+    <h3>先用螢幕試玩</h3>
+    <p>拖曳太陽、地球和月球。拖動地球邊緣的紅點，讓觀測點轉入白天或黑夜。也能選取天體後按方向鍵微調。</p>
+    <p>在「月相觀察」選一個月相，月球會移到對應的位置。試試把紅點轉到背向滿月的方向，觀察當地天空和月相圖示的差異。</p>
+    <p>在「日月食實驗」選擇一種排列，再移動月球讓影子掃過地球或讓月球進入地影。切換模式會保留位置。</p>
+    <h3>用桌上的卡片操作</h3>
+    <div class="mini"><img src="cards/sun.svg" alt="太陽卡"><img src="cards/earth.svg" alt="地球卡"><img src="cards/moon.svg" alt="月球卡"></div>
+    <ol><li><a href="cards/orbit-cards.pdf" target="_blank" rel="noopener">開啟 A4 卡片 PDF</a>，以原尺寸列印、沿線裁剪。把三張卡平放在光線均勻的桌面上。</li>
+    <li>固定手機或平板，後鏡頭垂直向下，讓三張卡完整入鏡。按「開啟相機」並允許存取。影像只在這台裝置上處理。</li>
+    <li>抓住白邊移動卡片。地球卡的紅色箭頭指向觀測點。圖碼被擋住時，天體會停在上次的位置，露出圖碼就會接回。</li></ol>
+    <p>按「放大」讓相機畫面占滿視窗。按「小窗」可暫時收起觀測結果，先猜再打開驗證。按「還原」或 Esc 回到一般畫面。</p>
+    <h3>兩人挑戰｜滿月怎麼不見了？</h3>
+    <p>選「月相觀察」，把太陽、地球、月球依序排成一直線，地球箭頭朝向月球。看到滿月後，先把小窗收起來。</p>
+    <p>一個人只把地球卡原地轉半圈，另一個人先猜猜看。當地還看得到月亮嗎？月面受光比會變嗎？打開小窗，比較月球仰角和受光比，再交換角色。</p>
+    <h3>為什麼分成兩種實驗？</h3>
+    <p>月球的公轉軌道有傾角，多數新月與滿月都不會發生食。月相模式只看受光方向，日月食模式才模擬三顆天體對齊時的投影。</p>
+    <p>模型簡化成同一平面，採用示意尺寸和距離。仰角以紅點所在地的地平線為準，負值表示天體在地平線下。月面受光比表示從地球看見的月面有多少比例朝向太陽，月食陰影另計。</p>
+    <details><summary>素材與技術</summary>
+    <p>天體與銀河貼圖來自 <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>，採 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權。顯示時經球面投影、色調和光照調整。</p>
+    <p><a href="vendor/three-LICENSE.txt" target="_blank" rel="noopener">Three.js</a> · <a href="vendor/zxing/NOTICE.txt" target="_blank" rel="noopener">ZXing-WASM</a> · <a href="https://science.nasa.gov/moon/moon-phases/" target="_blank" rel="noopener">NASA 月相圖解</a></p></details>
+  </div>
+</dialog>
+<dialog id="warning"><div class="dialogHead"><h2>相機暫時無法使用</h2><button aria-label="關閉" class="dismiss"><svg><use href="#close"/></svg></button></div><p id="fault"></p><button id="back" class="dismiss">回到模擬操作</button></dialog>
+</body>
+</html>

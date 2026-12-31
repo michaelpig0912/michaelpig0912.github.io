@@ -14,6 +14,7 @@ menu:
   # Link: /link/ || fas fa-link
    關於: /about/ || fas fa-heart
    小小測試||fas fa-book-bookmark:
+     放學遊戲社: /sideProject/sciGame/ || fas fa-gamepad
      AR測試: /sideProject/ar/ || fas fa-camera
      時鐘: /sideProject/clock/clock.html || fas fa-clock
      圖片轉WebP: /sideProject/image2WebP/image2WebP.html || fa-sharp fa-solid fa-images
