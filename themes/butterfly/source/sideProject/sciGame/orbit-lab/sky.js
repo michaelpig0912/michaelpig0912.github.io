@@ -11,8 +11,9 @@ function smooth(a, b, v) {
 
 function surface(canvas) {
   const dpr = window.devicePixelRatio || 1
-  const width = Math.round(canvas.clientWidth * dpr)
-  const height = Math.round(canvas.clientHeight * dpr)
+  const bounds = canvas.getBoundingClientRect()
+  const width = Math.round(bounds.width * dpr)
+  const height = Math.round(bounds.height * dpr)
   if (!width || !height) return null
   if (canvas.width !== width) canvas.width = width
   if (canvas.height !== height) canvas.height = height
@@ -60,7 +61,7 @@ function moonDisc(size) {
     if (!edge) continue
     const z = Math.sqrt(Math.max(0, 1 - radius * radius))
     const u = Math.floor(256 + Math.atan2(x, z) / tau * 512)
-    const v = Math.floor(128 + Math.asin(y) / pi * 256)
+    const v = Math.min(255,Math.floor(128 + Math.asin(y) / pi * 256))
     const grey = texture ? texture[(v * 512 + u) * 4] : 169
     pixels[4*i] = x
     pixels[4*i+1] = z
@@ -115,7 +116,10 @@ export function drawMoon(canvas, phase) {
   const { width, height } = canvas
   const d = Math.min(width, height)
   ctx.clearRect(0, 0, width, height)
-  ctx.drawImage(moonImage(d, phase, null), (width-d)/2, (height-d)/2, d, d)
+  // Small crescent icons need more than one sample across their thinnest edge.
+  ctx.imageSmoothingEnabled=true
+  ctx.imageSmoothingQuality='high'
+  ctx.drawImage(moonImage(2*d, phase, null), (width-d)/2, (height-d)/2, d, d)
 }
 
 function randomSource(seed) {

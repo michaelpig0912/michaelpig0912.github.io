@@ -19,7 +19,7 @@ function software(){
   $('world').replaceWith(canvas)
   return makeFallback(canvas,request)
 }
-starfield()
+const paintStars=starfield()
 const targets={}
 for(const [key,name] of Object.entries({...names,observer:'轉動地球上的觀測點'})){
   const el=document.createElement('button')
@@ -338,4 +338,15 @@ window.addEventListener('pagehide',()=>{if(active)stopCamera()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stopCamera()})
 const watcher=new ResizeObserver(request)
 watcher.observe(stage);watcher.observe($('sky'))
+// Changing screens or browser zoom may leave the logical stage unchanged.
+function watchDensity(){
+  const screen=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)')
+  screen.addEventListener('change',()=>{
+    paintStars()
+    if(!opts.live && mode==='phase')moonIcons()
+    request()
+    watchDensity()
+  },{once:true})
+}
+watchDensity()
 changeControls()

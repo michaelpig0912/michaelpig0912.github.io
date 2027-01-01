@@ -1,14 +1,19 @@
 import {at,tau,distance,clamp,solarSlope,names} from './model.js'
 import {resource} from './resources.js'
 const font='-apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif'
+// High-density phones benefit from 3x. Keep at least the old Retina
+// resolution on larger screens, budgeting 3 MP for the extra samples.
+export function displayScale(w,h,base=2){
+  return Math.min(window.devicePixelRatio||1,Math.max(base,Math.sqrt(3000000/Math.max(1,w*h))))
+}
 export function layer(el,w,h) {
-  const d=Math.min(2,devicePixelRatio||1)
+  const d=displayScale(w,h)
   if (el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){
     el.width=Math.round(w*d)
     el.height=Math.round(h*d)
   }
   const c=el.getContext('2d')
-  c.setTransform(d,0,0,d,0,0)
+  c.setTransform(w?el.width/w:1,0,0,h?el.height/h:1,0,0)
   c.clearRect(0,0,w,h)
   return c
 }
@@ -44,6 +49,7 @@ export function starfield() {
   stars.onload=paint
   stars.src=resource('assets/2k_stars_milky_way.jpg')
   new ResizeObserver(paint).observe(canvas)
+  return paint
 }
 function aura(c,p,stops,reach) {
   const outer=p.r*reach

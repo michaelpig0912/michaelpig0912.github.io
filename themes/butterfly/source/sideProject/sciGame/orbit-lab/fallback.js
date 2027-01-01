@@ -1,5 +1,6 @@
 import {clamp, cover, solarSlope, tau} from './model.js'
 import {resource} from './resources.js'
+import {displayScale} from './overlay.js'
 
 // The fallback only paints the three discs. Cap the texture and sprite sizes
 // independently of the camera resolution on devices without WebGL.
@@ -9,13 +10,17 @@ const smooth = (a,b,x) => {
   const t=clamp((x-a)/(b-a),0,1)
   return t*t*(3-2*t)
 }
-const texel = (u,v) => 4*((Math.floor(u*W)&(W-1))+W*clamp(Math.floor((1-v)*H),0,H-1))
+
 
 function raster(sprite, n, id, spin, p, axis, caster, maps) {
   const ctx=sprite.getContext('2d')
   const image=ctx.createImageData(n,n), dst=image.data
   const sun=id==='sun', earth=id==='earth'
-  const base=maps[id], cloud=maps.earth_clouds, night=maps.earth_nightmap
+  // Prefilter the photographic maps, especially for a small rotating Earth.
+  // Taking every sample from a 1024px map made coastlines sparkle while dragging.
+  const w=n<=48?128:n<=96?256:n<=192?512:W, h=w/2
+  const texel=(u,v)=>4*((Math.floor(u*w)&(w-1))+w*clamp(Math.floor((1-v)*h),0,h-1))
+  const base=maps[id][w], cloud=maps.earth_clouds?.[w], night=maps.earth_nightmap?.[w]
   const c=Math.cos(spin), s=Math.sin(spin)
   const lx=-axis.x, ly=axis.y
   for(let j=0; j<n; j++){
@@ -92,17 +97,22 @@ export function makeFallback(canvas,request) {
   for(const name of [...layers,'earth_clouds','earth_nightmap']){
     const img=new Image()
     img.onload=()=>{
-      source.drawImage(img,0,0,W,H)
-      maps[name]=source.getImageData(0,0,W,H).data
+      const levels={}
+      source.imageSmoothingQuality='high'
+      for(const w of [128,256,512,W]){
+        source.drawImage(img,0,0,w,w/2)
+        levels[w]=source.getImageData(0,0,w,w/2).data
+      }
+      maps[name]=levels
       request()
     }
     img.src=resource('assets/2k_'+(name==='earth'?'earth_daymap':name)+'.jpg')
   }
   return function paint(w,h,bodies,state){
-    const dpr=Math.min(window.devicePixelRatio||1,1.5)
+    const dpr=displayScale(w,h,1.5)
     if(canvas.width!==Math.round(w*dpr)) canvas.width=Math.round(w*dpr)
     if(canvas.height!==Math.round(h*dpr)) canvas.height=Math.round(h*dpr)
-    ctx.setTransform(dpr,0,0,dpr,0,0)
+    ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
     ctx.clearRect(0,0,w,h)
     for(const id of layers){
       const p=bodies[id]
@@ -111,7 +121,7 @@ export function makeFallback(canvas,request) {
       const {sprite}=cache[id]
       const spin=id==='earth'?bodies.angle+Math.PI/4:0
       const caster=p===state.target ? state.caster : null
-      const n=clamp(8*Math.ceil(p.r*dpr/4),24,id==='sun'?384:288)
+      const n=clamp(8*Math.ceil(p.r*dpr/4),32,id==='sun'?512:384)
       // Translation alone needs only a blit. Repaint the affected surfaces
       // when the illumination, spin, or shadow geometry changes.
       const key=[n,spin]

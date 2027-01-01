@@ -268,7 +268,9 @@ function cpuJourneyRenderer() {
     previousCost = 0
   const setSize = (width, height) => {
     if (!(width > 0 && height > 0)) return
-    const scale = Math.min(ratio, Math.sqrt(660000 / (width * height)))
+    // A 1280 × 720 lesson should not be rescaled before presentation.
+    // Bound the colour and depth buffers together on older machines.
+    const scale = Math.min(ratio, Math.sqrt(1048576 / (width * height)))
     canvas.style.width = width + 'px'
     canvas.style.height = height + 'px'
     const W = Math.max(1, Math.round(width * scale)),
@@ -352,13 +354,35 @@ function cpuJourneyRenderer() {
           const wa = 1 - wb - wc
           const sx = (wa * v[a + 6] + wb * v[b + 6] + wc * v[c + 6]) / q,
             sy = (wa * v[a + 7] + wb * v[b + 7] + wc * v[c + 7]) / q
-          const u = Math.min(tex.width - 1, Math.max(0, Math.floor(sx * tex.width)))
-          const t = Math.min(tex.height - 1, Math.max(0, Math.floor((tex.flip ? 1 - sy : sy) * tex.height)))
-          const k = (t * tex.width + u) * 4
-          r *= tex.data[k] / 255
-          g *= tex.data[k + 1] / 255
-          blue *= tex.data[k + 2] / 255
-          alpha *= tex.data[k + 3] / 255
+          // The journey maps are diagrams, text and continuous colour
+          // fields. Sample between texel centres instead of flickering
+          // between neighbours when the camera or an object moves.
+          const u = Math.min(tex.width - 1, Math.max(0, sx * tex.width - 0.5))
+          const t = Math.min(tex.height - 1, Math.max(0, (tex.flip ? 1 - sy : sy) * tex.height - 0.5))
+          const x = Math.floor(u),
+            y = Math.floor(t),
+            du = u - x,
+            dv = t - y
+          const i0 = (y * tex.width + x) * 4
+          const i1 = i0 + (x + 1 < tex.width ? 4 : 0)
+          const down = y + 1 < tex.height ? tex.width * 4 : 0
+          const i2 = i0 + down,
+            i3 = i1 + down,
+            pixels = tex.data
+          // Interpolate premultiplied colour, so transparent stencil
+          // pixels can't introduce dark seams on the edges of a mask.
+          const w0 = (1 - du) * (1 - dv) * pixels[i0 + 3],
+            w1 = du * (1 - dv) * pixels[i1 + 3]
+          const w2 = (1 - du) * dv * pixels[i2 + 3],
+            w3 = du * dv * pixels[i3 + 3]
+          const coverage = w0 + w1 + w2 + w3
+          if (!coverage) continue
+          const inv = 1 / (255 * coverage)
+          r *= (w0 * pixels[i0] + w1 * pixels[i1] + w2 * pixels[i2] + w3 * pixels[i3]) * inv
+          g *= (w0 * pixels[i0 + 1] + w1 * pixels[i1 + 1] + w2 * pixels[i2 + 1] + w3 * pixels[i3 + 1]) * inv
+          blue *=
+            (w0 * pixels[i0 + 2] + w1 * pixels[i1 + 2] + w2 * pixels[i2 + 2] + w3 * pixels[i3 + 2]) * inv
+          alpha *= coverage / 255
           if (alpha <= 0 || alpha < material.alphaTest) continue
         }
         if (material.depthWrite) depth[j] = q
@@ -389,7 +413,12 @@ function cpuJourneyRenderer() {
     const m = clip.multiplyMatrices(viewProjection, matrix).elements
     const lit = material.isMeshStandardMaterial && normalAttr
     const nm = lit ? normal.getNormalMatrix(matrix).elements : null
-    const c = material.color
+    // Match WebGL's linear → sRGB encoding for calibrated samples. Their
+    // colours are independent of scene lighting. Canvas maps are already sRGB.
+    const c =
+      !tex && material.toneMapped === false && material.isMeshBasicMaterial
+        ? material.color.clone().convertLinearToSRGB()
+        : material.color
     const baseR = c.r * tint.r * 255,
       baseG = c.g * tint.g * 255,
       baseB = c.b * tint.b * 255
@@ -1923,8 +1952,8 @@ G.stages[2].warm = {
   limit: '家裡的開關要用手扳。繼電器是用電流吸動的，所以一個電路的輸出可以去扳下一個電路的開關，一層接一層就能做出加法器。Shannon 1937 年的論文，就是說這種電路可以用布林代數來設計和化簡。',
   init() {
     newScene(0xe6e1d6); scene.fog = null;
-    snapOrb({ x: 0, y: 1.6, z: 0, r: innerWidth < 820 ? 27 : 18, th: 0, ph: 1.3, min: 8, max: 32 }); orbT.lock = 1;
-    mesh(new THREE.BoxGeometry(16, 7, 0.3), M(0xf3efe6, { roughness: 0.9 }), 0, 2, -1);
+    snapOrb({ x: 0, y: 1.6, z: 0, r: innerWidth < 820 ? 22 : 19.8, th: 0, ph: 1.3, min: 8, max: 32 }); orbT.lock = 1;
+    mesh(new THREE.BoxGeometry(16, 7, 0.3), M(0xe6e0cf, { roughness: 0.9 }), 0, 2, -1);
     mesh(new THREE.BoxGeometry(16, 0.3, 6), M(0x9b7a5a, { roughness: 0.8 }), 0, -1.5, 1.8);
     const grp = new THREE.Group(); scene.add(grp);
     const JOBS = [
@@ -1944,46 +1973,73 @@ G.stages[2].warm = {
     $('#wA').onclick = () => { S.a ^= 1; beep(S.a ? 700 : 450, 0.04, 'square', 0.03); paint(); };
     $('#wB').onclick = () => { S.b ^= 1; beep(S.b ? 700 : 450, 0.04, 'square', 0.03); paint(); };
     const V3 = (x, y) => new THREE.Vector3(x, y, -0.75);
-    const wireM = () => new THREE.MeshStandardMaterial({ color: 0x6d6a64, emissive: 0x000000 });
-    function bar(a, b, m) { const d = b.clone().sub(a), len = d.length(); const o = mesh(new THREE.BoxGeometry(len + 0.12, 0.12, 0.12), m, (a.x + b.x) / 2, (a.y + b.y) / 2, a.z, grp); o.rotation.z = Math.atan2(d.y, d.x); return o; }
+    const wireM = () => new THREE.MeshStandardMaterial({ color: 0x142035, roughness: .92, emissive: 0x000000 });
+    function bar(a, b, m) { const d = b.clone().sub(a), len = d.length(); const o = mesh(new THREE.BoxGeometry(len + 0.15, 0.15, 0.15), m, (a.x + b.x) / 2, (a.y + b.y) / 2, a.z, grp); o.rotation.z = Math.atan2(d.y, d.x); return o; }
     function swObj(x, y, name) {
-      const plate = mesh(new THREE.BoxGeometry(0.9, 1.3, 0.12), M(0xffffff), x, y, -0.78, grp);
-      const lever = mesh(new THREE.BoxGeometry(0.28, 0.5, 0.2), M(0xd9d4c7), 0, 0, 0.12, plate);
-      label(name, plate, [0, -1, 0]); return lever;
+      const rim = M(0x101e32, { roughness: .92 });
+      const plate = mesh(new THREE.BoxGeometry(1.04, 1.46, .18), rim, x, y, -.64, grp);
+      mesh(new THREE.BoxGeometry(.88, 1.3, .08), M(0xf5e7c8), 0, 0, .1, plate);
+      mesh(new THREE.BoxGeometry(.54, .9, .09), rim, 0, 0, .15, plate);
+      const lever = mesh(new THREE.BoxGeometry(.41, .49, .19), M(0x70818b), 0, 0, .26, plate);
+      mesh(new THREE.BoxGeometry(.24, .055, .04), rim, 0, 0, .11, lever);
+      for (const y of [-.54,.54]) mesh(new THREE.SphereGeometry(.055, 8, 6), rim, 0, y, .14, plate);
+      label(name, plate, [0, -1.14, 0]);
+      return lever;
     }
     function build() {
       grp.clear(); labels.length = 0; labelsEl.innerHTML = '';
       const J = JOBS[ji]; S.wm = [];
       const src = V3(-6.5, 2), dev = V3(6, 2);
       mesh(new THREE.BoxGeometry(0.9, 1.4, 0.3), M(0x2f3e46), src.x, src.y, -0.8, grp); label('電源', grp.children[0], [0, 1.1, 0]);
-      const m1 = wireM(), m2 = wireM(); S.wm = [m1, m2];
+      const m1 = wireM(), m2 = wireM(), common = wireM(); S.wm = [m1, m2, common];
       if (S.w === 'ser') {
         S.la = swObj(-2.2, 2, J.names[0]); S.lb = swObj(1.8, 2, J.names[1]);
         bar(src, V3(-2.6, 2), m1); bar(V3(-1.8, 2), V3(1.4, 2), m1); bar(V3(2.2, 2), dev, m1);
       } else if (S.w === 'par') {
         S.la = swObj(0, 3.6, J.names[0]); S.lb = swObj(0, 0.4, J.names[1]);
-        bar(src, V3(-3, 2), m1); bar(V3(-3, 3.6), V3(-3, 0.4), m1); bar(V3(-3, 3.6), V3(-0.4, 3.6), m1); bar(V3(-3, 0.4), V3(-0.4, 0.4), m2);
-        bar(V3(0.4, 3.6), V3(3, 3.6), m1); bar(V3(0.4, 0.4), V3(3, 0.4), m2); bar(V3(3, 3.6), V3(3, 0.4), m1); bar(V3(3, 2), dev, m1);
+        bar(src, V3(-3, 2), common); bar(V3(-3, 3.6), V3(-3, 2), m1); bar(V3(-3, 2), V3(-3, .4), m2); bar(V3(-3, 3.6), V3(-0.4, 3.6), m1); bar(V3(-3, 0.4), V3(-0.4, 0.4), m2);
+        bar(V3(0.4, 3.6), V3(3, 3.6), m1); bar(V3(0.4, 0.4), V3(3, 0.4), m2); bar(V3(3, 3.6), V3(3, 2), m1); bar(V3(3, 2), V3(3, .4), m2); bar(V3(3, 2), dev, common);
       } else {
         S.la = swObj(-3, 2, J.names[0]); S.lb = swObj(2.6, 2, J.names[1]);
-        bar(src, V3(-3.4, 2), m1); bar(V3(-2.6, 2.3), V3(2.2, 2.3), m1); bar(V3(-2.6, 1.7), V3(2.2, 1.7), m2); bar(V3(3, 2), dev, m1);
+        bar(src, V3(-3.4, 2), common); bar(V3(-2.6, 2.3), V3(2.2, 2.3), m1); bar(V3(-2.6, 1.7), V3(2.2, 1.7), m2); bar(V3(3, 2), dev, common);
       }
       const dm = J.dev === 'bell' ? M(0xc9a227, { metalness: 0.8 }) : J.dev === 'lock' ? M(0x5d646b, { metalness: 0.7 }) : M(0xfff3c4, { emissive: 0xffc23a, emissiveIntensity: 0 });
       S.dev = J.dev === 'bell' ? mesh(new THREE.SphereGeometry(0.7, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), dm, dev.x + 0.6, dev.y - 0.3, -0.7, grp)
         : J.dev === 'lock' ? mesh(new THREE.BoxGeometry(1.4, 1.6, 0.6), dm, dev.x + 0.6, dev.y, -0.6, grp)
         : mesh(new THREE.SphereGeometry(0.6, 24, 16), dm, dev.x + 0.6, dev.y, -0.5, grp);
       if (J.dev !== 'lamp') S.led = mesh(new THREE.SphereGeometry(0.18, 12, 8), M(0x331111, { emissive: 0xff3b30, emissiveIntensity: 0 }), dev.x + 0.6, dev.y + 1.1, -0.5, grp);
-      label(J.t, S.dev, [0, -1.2, 0]);
+      const edge = M(0x101e32, { roughness: .92 });
+      if (J.dev === 'bell') {
+        mesh(new THREE.CylinderGeometry(.78,.8,.14,24), edge,0,-.03,0,S.dev);
+        mesh(new THREE.SphereGeometry(.13,12,8), edge,0,.73,0,S.dev);
+      } else if(J.dev === 'lock') {
+        S.shackle = mesh(new THREE.TorusGeometry(.42,.095,8,24,Math.PI), edge,0,.8,0,S.dev);
+        mesh(new THREE.SphereGeometry(.14,14,8),edge,0,.12,.31,S.dev);
+        mesh(new THREE.BoxGeometry(.14,.32,.04),edge,0,-.1,.31,S.dev);
+        S.led.position.set(dev.x+1.1,dev.y+.48,-.25);
+      } else {
+        mesh(new THREE.CylinderGeometry(.37,.28,.42,20),edge,0,-.62,0,S.dev);
+        mesh(new THREE.BoxGeometry(.59,.07,.56),M(0xdca74b),0,-.68,0,S.dev);
+      }
+      label(J.t, S.dev, [0, -1.23, 0]);
       paint();
     }
     function paint() {
       const J = JOBS[ji], on = WIRE[S.w].f(S.a, S.b);
-      S.la.rotation.x = S.a ? 0.5 : -0.5; S.lb.rotation.x = S.b ? 0.5 : -0.5;
+      for (const [lever,bit] of [[S.la,S.a],[S.lb,S.b]]) {
+        lever.position.y=bit?.17:-.17;
+        lever.rotation.x=bit?.22:-.22;
+        lever.material.color.setHex(bit?0x17a575:0x8392a7);
+      }
+      if(J.dev==='lock'){ S.shackle.position.y=on?1.05:.8; S.shackle.position.x=on?-.16:0; }
       $('#wA').textContent = `${J.names[0]}：${S.a ? '開' : '關'}`; $('#wB').textContent = `${J.names[1]}：${S.b ? '開' : '關'}`;
       // 電流走的那條線亮起來
-      const live = S.w === 'ser' ? [on, on] : S.w === 'par' ? [S.a | S.b, S.b] : [on, on];
+      const live = S.w === 'ser' ? [on,0,on] : S.w === 'par' ? [S.a,S.b,on] : [on && S.a,on && S.b,on];
       S.wm.forEach((m, k) => { m.emissive.setHex(live[k] ? 0xff8a2a : 0); m.emissiveIntensity = live[k] ? 1 : 0; });
-      if (J.dev === 'lamp') S.dev.material.emissiveIntensity = on ? 2.2 : 0; else S.led.material.emissiveIntensity = on ? 2.2 : 0;
+      if (J.dev === 'lamp') {
+        S.dev.material.color.setHex(on?0xffc23a:0x647183);
+        S.dev.material.emissiveIntensity = on ? 1.45 : 0;
+      } else S.led.material.emissiveIntensity = on ? 2.2 : 0;
       setT('wOut', J.dev === 'bell' ? (on ? '鈴在響' : '安靜') : J.dev === 'lock' ? (on ? '鎖開了' : '鎖著') : (on ? '燈亮' : '燈暗'));
       S.ring = on && J.dev === 'bell';
     }
@@ -2036,7 +2092,8 @@ G.stages[3].warm = {
     snapOrb({ x: 0, y: 2.4, z: 0, r: 23, th: 0, ph: 1.38, min: 10, max: 30 }); orbT.lock = 1;
     mesh(new THREE.BoxGeometry(24, 0.3, 8), M(0x26323f, { roughness: 0.9 }), 0, -1, 0);
     const grp = new THREE.Group(); scene.add(grp);
-    const bulbG = new THREE.SphereGeometry(0.15, 10, 8), wireM = new THREE.MeshBasicMaterial({ color: 0x2a3a2a });
+    const bulbG = new THREE.SphereGeometry(0.15, 10, 8), wireM = new THREE.MeshBasicMaterial({ color: 0x465b72, toneMapped:false });
+    wireM.color.convertSRGBToLinear();
     const hue = [0xff5252, 0xffd740, 0x69f0ae, 0x40c4ff, 0xff80ab];
     const NB = 20;
     const NIGHTS = [
@@ -2058,12 +2115,12 @@ G.stages[3].warm = {
       for (let s = 0; s < N.k; s++) {
         const cx = (s % cols - (cols - 1) / 2) * W, cy = 4.5 - Math.floor(s / cols) * H;
         const g = new THREE.Group(); g.position.set(cx, cy, 0); grp.add(g);
-        const bulbs = [];
+        const bulbs = [], spacing=(W-.8)/(NB-1), radius=Math.min(.15,spacing*.425);
         for (let i = 0; i < NB; i++) {
           const u = i / (NB - 1), x = (u - 0.5) * (W - 0.8), y = -Math.sin(u * Math.PI) * 0.6;
-          const m = new THREE.Mesh(bulbG, new THREE.MeshBasicMaterial({ color: 0x333333 })); m.userData.hue = hue[(i + s) % hue.length];
-          m.position.set(x, y, 0); g.add(m); bulbs.push({ m, dead: 0 });
-          if (i) { const p = bulbs[i - 1].m.position; const w = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(x - p.x, y - p.y), 0.03, 0.03), wireM); w.position.set((x + p.x) / 2, (y + p.y) / 2 + 0.05, -0.02); w.rotation.z = Math.atan2(y - p.y, x - p.x); g.add(w); }
+          const m = new THREE.Mesh(bulbG, new THREE.MeshBasicMaterial({ color: 0x333333, toneMapped:false })); m.userData.hue = hue[(i + s) % hue.length];
+          m.position.set(x, y, 0); g.add(m); bulbs.push({ m, radius, dead: 0 });
+          if (i) { const p = bulbs[i - 1].m.position; const w = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(x - p.x, y - p.y), 0.055, 0.055), wireM); w.position.set((x + p.x) / 2, (y + p.y) / 2 + radius*.4, -0.02); w.rotation.z = Math.atan2(y - p.y, x - p.x); g.add(w); }
         }
         const hit = new THREE.Mesh(new THREE.BoxGeometry(W - 0.4, 1.4, 0.6), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = -0.3; g.add(hit);
         const st = { g, bulbs, hit }; S.strs.push(st);
@@ -2091,7 +2148,7 @@ G.stages[3].warm = {
       let lit = 0;
       S.strs.forEach(st => {
         const off = !S.power || dark(st); if (!off) lit++;
-        st.bulbs.forEach((b, i) => { b.m.material.color.setHex(b.dead ? 0x111111 : off ? 0x3a3f46 : b.m.userData.hue); b.m.scale.setScalar(b.dead && S.rep && S.rep.st === st ? 1.6 : 1); });
+        st.bulbs.forEach((b, i) => { b.m.material.color.setHex(b.dead ? 0x8d3847 : off ? 0x7086a2 : b.m.userData.hue).convertSRGBToLinear(); b.m.scale.setScalar(b.radius/.15*(b.dead && S.rep?.st===st ? 1.15 : 1)); });
       });
       const states = S.strs.map(st=>S.rep?.st===st?'維修':!S.power?'關':dark(st)?'暗':'亮');
       const key=states.join();
@@ -2291,7 +2348,7 @@ G.stages[5].warm = {
       <div class="ctl"><label>扳拉桿</label><div class="seg" id="wLv"></div></div>
       ${readouts([['wLvl', '水塔'], ['wBill', '流掉的自來水']])}
       <button class="go" id="wGo">交給屋主</button>`;
-    const pipeM = M(0x9aa4ad, { metalness: 0.6, roughness: 0.4 });
+    const pipeM = M(0x475c74, { metalness: 0.32, roughness: 0.55 });
     function bar(a, b, r = 0.16) { const d = b.clone().sub(a), len = d.length(); const o = mesh(new THREE.BoxGeometry(len + r * 2, r * 2, r * 2), pipeM, (a.x + b.x) / 2, (a.y + b.y) / 2, 0, grp); o.rotation.z = Math.atan2(d.y, d.x); return o; }
     const V = (x, y) => new THREE.Vector3(x, y, 0);
     function vpos(side, k, n, ser) { const s = side === 'top' ? 1 : -1; if (n === 1) return [-4, 2.4 * s]; return ser ? [-4, (k ? 1.6 : 3.2) * s] : [k ? -2.8 : -5.2, 2.4 * s]; }
@@ -2310,13 +2367,25 @@ G.stages[5].warm = {
           const w = mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.3, 24), M(ty === 'N' ? 0x1e63d6 : ty === 'P' ? 0xe04f8f : 0xb7bdc3, { metalness: 0.3 }), x, y, 0.3, grp);
           w.rotation.x = Math.PI / 2; w.userData.pick = () => { const o = ['?', 'N', 'P']; S.ty[sd][k] = o[(o.indexOf(S.ty[sd][k]) + 1) % 3]; beep(600, 0.04); build(); };
           pickables.push(w); label(`${ty === '?' ? '?' : ty === 'N' ? '藍' : '粉紅'}・${R.ins[k]}`, w, [1.2, 0, 0]);
-          S.valves.push({ w, sd, k });
+          // Handle parallel to the pipe means open. The valve remains
+          // readable without relying on the blue and pink paint alone.
+          const dial = new THREE.Group();
+          w.add(dial); dial.rotation.x = -Math.PI/2;
+          const handle = mesh(new THREE.BoxGeometry(.85,.17,.1), M(0x101b2a), 0,0,.23,dial);
+          mesh(new THREE.SphereGeometry(.1,12,6), M(0xffcd69),0,0,.09,handle);
+          S.valves.push({ w, sd, k, handle });
         });
       }
       bar(V(-4, 0), V(1.2, 0));
-      mesh(new THREE.CylinderGeometry(1.6, 1.6, 4, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0xdfe8ee, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide }), 3, 0, 0, grp);
+      const tank=mesh(new THREE.CylinderGeometry(1.6, 1.6, 4, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0xdfe8ee, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide }), 3, 0, 0, grp);
       S.water = mesh(new THREE.CylinderGeometry(1.52, 1.52, 1, 32), M(0x1e6fd9, { roughness: 0.3 }), 3, 0, 0, grp);
-      label('水塔', S.water, [0, 2.6, 0]);
+      const rim = M(0x2a3f57, {metalness:.22});
+      for (const side of [-1,1]) {
+        mesh(new THREE.TorusGeometry(1.6,.075,6,40),rim,3,2*side,0,grp).rotation.x=Math.PI/2;
+        mesh(new THREE.BoxGeometry(.09,4,.1),rim,3+1.6*side,0,0,grp);
+      }
+      for (let i=-3;i<=3;i++) mesh(new THREE.BoxGeometry(i%2?.19:.34,.05,.09),rim,3.92,i*.475,1.36,grp);
+      label('水塔', tank, [0, 2.53, 0]);
       touchPanel('#wLv','valves','換閥門',S.R.n===1?2:S.R.n,S.valves.map(({w,sd,k})=>{
         const v=S.ty[sd][k];
         return [(sd==='top'?'上':'下')+'閥 '+R.ins[k]+' · '+(v==='?'?'？':v==='N'?'藍':'粉紅'),
@@ -2328,7 +2397,7 @@ G.stages[5].warm = {
     function net(sd, inp) { const R = S.R, c = S.ty[sd].map((ty, k) => opn(ty, inp[R.ins[k]])); return c.length === 1 ? c[0] : S.ser[sd] ? c.every(x => x) : c.some(x => x); }
     function outOf(inp) { const u = net('top', inp), d = net('bot', inp); return u && d ? 'S' : u ? 1 : d ? 0 : 'F'; }
     function paint() {
-      S.valves.forEach(({ w, sd, k }) => { const o = opn(S.ty[sd][k], S.inp[S.R.ins[k]]); w.material.emissive.setHex(o ? 0x1b5e20 : 0); w.material.emissiveIntensity = o ? 0.6 : 0; });
+      S.valves.forEach(({ w, sd, k, handle }) => { const o = opn(S.ty[sd][k], S.inp[S.R.ins[k]]); handle.rotation.z=o?Math.PI/2:0; w.material.emissive.setHex(o ? 0x1b5e20 : 0); w.material.emissiveIntensity = o ? 0.6 : 0; });
       $('#wLv').innerHTML = S.R.ins.map(n => `<button data-n="${n}">拉桿 ${n}：${S.inp[n] ? '上' : '下'}</button>`).join('');
       $('#wLv').querySelectorAll('button').forEach(b => b.onclick = () => { S.inp[b.dataset.n] ^= 1; beep(S.inp[b.dataset.n] ? 700 : 450, 0.04, 'square', 0.03); paint(); });
     }
@@ -2528,8 +2597,12 @@ const _ini = n => /[A-Za-z]/.test(n) ? n.split(/[\s.]+/).filter(w => /^[A-Z]/.te
   function frame(now) {
     if (!STORY.on) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-    const pw = Math.round(r.width * dpr), ph = Math.round(r.height * dpr);
+    const r = cv.getBoundingClientRect();
+    // Respect phone density even on DPR 3 displays. Keep the buffer bounded
+    // for large desktop windows at extreme zoom.
+    const dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3200000 / Math.max(1, r.width*r.height)));
+    const pw = Math.round(r.right*dpr)-Math.round(r.left*dpr);
+    const ph = Math.round(r.bottom*dpr)-Math.round(r.top*dpr);
     if (pw && (cv.width !== pw || cv.height !== ph)) { cv.width = pw; cv.height = ph; }
     const c = V.c; c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
     c.fillStyle = '#1d2024'; c.fillRect(0, 0, W, H);
@@ -2797,7 +2870,9 @@ story({
         if (w[2]) V.line([x, y + CS, x + CS, y + CS], '#2b3327', 4); if (w[3]) V.line([x, y, x, y + CS], '#2b3327', 4);
       }
       const gx = X0 + (S.goal % N) * CS + CS / 2, gy = Y0 + ((S.goal / N) | 0) * CS + CS / 2;
-      V.poly([gx - 14, gy + 10, gx + 14, gy + 10, gx + 10, gy - 10], '#ffca28', '#c79100', 1.5);
+      V.poly([gx-16,gy-2,gx+8,gy-13,gx+16,gy-3,gx+16,gy+10,gx-16,gy+10], '#f4a323', '#7d4c15', 2);
+      V.poly([gx-16,gy-2,gx+8,gy-13,gx+16,gy-3], '#ffe889', '#7d4c15', 1.7);
+      for(const [x,y,r] of [[-8,4,2.3],[8,3,3],[5,-8,2]]) V.circ(gx+x,gy+y,r,'#aa5818');
       // 走一步
       if (S.plan.length) {
         S.pt += dt;
@@ -2815,7 +2890,21 @@ story({
         }
       }
       const mx = X0 + (S.pos % N) * CS + CS / 2, my = Y0 + ((S.pos / N) | 0) * CS + CS / 2;
-      V.circ(mx - 8, my - 9, 6, '#9e9e9e'); V.circ(mx + 8, my - 9, 6, '#9e9e9e'); V.circ(mx, my, 12, '#757575', '#424242', 1.5); V.circ(mx - 4, my - 2, 2, '#111'); V.circ(mx + 4, my - 2, 2, '#111');
+      const next=S.plan[0]?.[0], ink='#22323d';
+      c.save(); c.translate(mx,my);
+      if (Number.isInteger(next)) c.rotate(Math.atan2(Math.floor(next/N)-Math.floor(S.pos/N),next%N-S.pos%N));
+      c.beginPath(); c.moveTo(-8,0); c.bezierCurveTo(-28,0,-14,-16,-3,-15);
+      c.strokeStyle=ink; c.lineWidth=2.7; c.stroke();
+      V.rr(-13,-9,23,19,8,'#71869c',ink,2);
+      V.poly([-1,-9,10,-8,18,0,10,8,-1,9], '#e0ac6a',ink,1.8);
+      for(const d of [-1,1]){
+        V.circ(0,9*d,5.2,'#d28977',ink,2);
+        V.circ(9,4*d,2.3,ink);
+      }
+      V.circ(18,0,3,ink);
+      V.circ(-7,0,3,'#f2ca64',ink,1.2);
+      V.line([-8,1,-6,-1],ink,1.3);
+      c.restore();
       V.txt(`步數 ${S.steps}`, 520, 60, 14, '#e8e6e1');
       V.txt('起點', X0 - 10, Y0 + CS / 2, 12, '#cdd5c0', 'right');
     };
@@ -3065,7 +3154,11 @@ story({
       V.rect(BX, BY1, 34, BY0 - BY1, '#232a33');
       V.rect(BX, ly(l), 34, BY0 - ly(l), l > 50 ? '#e53935' : l > 23 ? '#ff7043' : '#ffca28');
       if (S.q) { const lq = Math.log10(S.n); V.rect(BX + 40, ly(lq), 24, BY0 - ly(lq), '#4fc3f7'); V.txt('量子位元', BX + 52, BY0 + 14, 11, '#4fc3f7', 'center'); }
-      MARK.forEach(([v, t]) => { V.line([BX - 6, ly(v), BX + 40, ly(v)], '#78909c', 1); V.txt(t, BX - 10, ly(v), 11, '#b0bec5', 'right'); });
+      MARK.forEach(([v,t]) => {
+        const y=ly(v), caption=y+(v===11.4?-4:v===9?4:0);
+        V.line([BX-11,caption,BX-5,y,BX+40,y], '#78909c', 1);
+        V.txt(t, BX-14, caption, 13, '#c4d7de', 'right');
+      });
       V.txt('對數刻度', BX + 17, BY1 - 12, 11, '#78909c', 'center');
       // 滑桿
       V.line([60, 315, 420, 315], '#455a64', 6); V.circ(SX(S.n), 315, 11, '#ffca28', '#fff', 2);

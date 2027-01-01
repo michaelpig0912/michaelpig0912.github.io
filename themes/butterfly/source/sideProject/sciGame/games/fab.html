@@ -302,7 +302,9 @@ function cpuJourneyRenderer() {
     previousCost = 0
   const setSize = (width, height) => {
     if (!(width > 0 && height > 0)) return
-    const scale = Math.min(ratio, Math.sqrt(660000 / (width * height)))
+    // A 1280 × 720 lesson should not be rescaled before presentation.
+    // Bound the colour and depth buffers together on older machines.
+    const scale = Math.min(ratio, Math.sqrt(1048576 / (width * height)))
     canvas.style.width = width + 'px'
     canvas.style.height = height + 'px'
     const W = Math.max(1, Math.round(width * scale)),
@@ -386,13 +388,35 @@ function cpuJourneyRenderer() {
           const wa = 1 - wb - wc
           const sx = (wa * v[a + 6] + wb * v[b + 6] + wc * v[c + 6]) / q,
             sy = (wa * v[a + 7] + wb * v[b + 7] + wc * v[c + 7]) / q
-          const u = Math.min(tex.width - 1, Math.max(0, Math.floor(sx * tex.width)))
-          const t = Math.min(tex.height - 1, Math.max(0, Math.floor((tex.flip ? 1 - sy : sy) * tex.height)))
-          const k = (t * tex.width + u) * 4
-          r *= tex.data[k] / 255
-          g *= tex.data[k + 1] / 255
-          blue *= tex.data[k + 2] / 255
-          alpha *= tex.data[k + 3] / 255
+          // The journey maps are diagrams, text and continuous colour
+          // fields. Sample between texel centres instead of flickering
+          // between neighbours when the camera or an object moves.
+          const u = Math.min(tex.width - 1, Math.max(0, sx * tex.width - 0.5))
+          const t = Math.min(tex.height - 1, Math.max(0, (tex.flip ? 1 - sy : sy) * tex.height - 0.5))
+          const x = Math.floor(u),
+            y = Math.floor(t),
+            du = u - x,
+            dv = t - y
+          const i0 = (y * tex.width + x) * 4
+          const i1 = i0 + (x + 1 < tex.width ? 4 : 0)
+          const down = y + 1 < tex.height ? tex.width * 4 : 0
+          const i2 = i0 + down,
+            i3 = i1 + down,
+            pixels = tex.data
+          // Interpolate premultiplied colour, so transparent stencil
+          // pixels can't introduce dark seams on the edges of a mask.
+          const w0 = (1 - du) * (1 - dv) * pixels[i0 + 3],
+            w1 = du * (1 - dv) * pixels[i1 + 3]
+          const w2 = (1 - du) * dv * pixels[i2 + 3],
+            w3 = du * dv * pixels[i3 + 3]
+          const coverage = w0 + w1 + w2 + w3
+          if (!coverage) continue
+          const inv = 1 / (255 * coverage)
+          r *= (w0 * pixels[i0] + w1 * pixels[i1] + w2 * pixels[i2] + w3 * pixels[i3]) * inv
+          g *= (w0 * pixels[i0 + 1] + w1 * pixels[i1 + 1] + w2 * pixels[i2 + 1] + w3 * pixels[i3 + 1]) * inv
+          blue *=
+            (w0 * pixels[i0 + 2] + w1 * pixels[i1 + 2] + w2 * pixels[i2 + 2] + w3 * pixels[i3 + 2]) * inv
+          alpha *= coverage / 255
           if (alpha <= 0 || alpha < material.alphaTest) continue
         }
         if (material.depthWrite) depth[j] = q
@@ -423,7 +447,12 @@ function cpuJourneyRenderer() {
     const m = clip.multiplyMatrices(viewProjection, matrix).elements
     const lit = material.isMeshStandardMaterial && normalAttr
     const nm = lit ? normal.getNormalMatrix(matrix).elements : null
-    const c = material.color
+    // Match WebGL's linear → sRGB encoding for calibrated samples. Their
+    // colours are independent of scene lighting. Canvas maps are already sRGB.
+    const c =
+      !tex && material.toneMapped === false && material.isMeshBasicMaterial
+        ? material.color.clone().convertLinearToSRGB()
+        : material.color
     const baseR = c.r * tint.r * 255,
       baseG = c.g * tint.g * 255,
       baseB = c.b * tint.b * 255
@@ -968,7 +997,7 @@ G.stages.push({
   ],
   init() {
     newScene(0xdfe3e6);
-    snapOrb({ x: 0.3, y: 0.6, z: 1.2, r: 19, th: 0.12, ph: 1.3, min: 7, max: 30 });
+    snapOrb({ x: -2.35, y: -0.65, z: 1.1, r: 26.5, th: 0.19, ph: 1.26, min: 7, max: 35 });
     const rounds = [
       { name: '閘極氧化層', target: 100, limit: 5, need: 'dry', year: '1975', why: '閘極氧化層要做電晶體的「開關介面」，越緻密、缺陷越少越好。' },
       { name: '場氧化層（LOCOS）', target: 450, limit: 3, need: 'wet', year: '1978', why: '場氧化層用來隔開相鄰的電晶體，需要很厚，品質要求較低。' },
@@ -977,29 +1006,42 @@ G.stages.push({
     // 爐管
     const tubeMat = M(0xf7f2e8, { transparent: true, opacity: 0.32, roughness: 0.1, side: THREE.DoubleSide, emissive: 0xff5a10, emissiveIntensity: 0 });
     const tube = mesh(new THREE.CylinderGeometry(1.5, 1.5, 12, 48, 1, true), tubeMat, 0, 0, 0); tube.rotation.z = Math.PI / 2;
-    label('石英爐管', tube, [4.5, 1.7, 0]);
+    label('石英爐管', tube, [-3.8, 2.4, 0]);
     const jMat = M(0xc9cdd1, { metalness: 0.4, roughness: 0.4, side: THREE.DoubleSide });
     const jacket = mesh(new THREE.CylinderGeometry(2.3, 2.3, 9, 48, 1, true, Math.PI * 0.5, Math.PI * 1.1), jMat, 1.2, 0, 0); jacket.rotation.z = Math.PI / 2;
     const coils = [];
     for (let i = 0; i < 14; i++) { const c = mesh(new THREE.TorusGeometry(1.95, 0.06, 6, 40), M(0x331100, { emissive: 0xff4a10, emissiveIntensity: 0 }), -3.2 + i * 0.6 + 1.2, 0, 0); c.rotation.y = Math.PI / 2; coils.push(c); }
-    label('加熱線圈', coils[10], [0, -2.2, 0]);
+    label('加熱線圈', coils[10], [0, 2.8, 0]);
     mesh(new THREE.BoxGeometry(14, 0.3, 4), M(0x9aa1a8, { metalness: 0.5 }), 0, -2.6, 0);
+    for(const z of [-.5,.5]) {
+      mesh(new THREE.BoxGeometry(7.35,.12,.17),M(0x617387),-8.95,-1.2,z);
+      for(const x of [-11.7,-6.5])mesh(new THREE.BoxGeometry(.17,1.35,.17),M(0x617387),x,-1.91,z);
+    }
+    mesh(new THREE.BoxGeometry(5.6,.3,2), M(0x9aa1a8), -9.8, -2.6, 0);
     const gas = label('', new THREE.Vector3(6.4, 0.2, 0));
     // 晶舟與晶圓
     const boat = new THREE.Group(); scene.add(boat);
     mesh(new THREE.BoxGeometry(4.6, 0.12, 1.1), M(0xf4efe6, { roughness: 0.2 }), 0, -1.05, 0, boat);
+    for (const z of [-.38,.38]) mesh(new THREE.BoxGeometry(4.66,.105,.11), M(0x344967), 0,-1.02,z,boat);
     const wMats = [], wafers = [];
     for (let i = 0; i < 9; i++) { const mt = M(0xffffff, { metalness: 0.35, roughness: 0.18 }); wMats.push(mt); const w = mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.04, 48), mt, -2 + i * 0.5, 0, 0, boat); w.rotation.z = Math.PI / 2; wafers.push(w); }
-    label('晶舟上的晶圓', wafers[4], [0, 1.4, 0]);
+    label('晶舟上的晶圓', wafers[4], [0, 3.5, 0]);
     // 監控片（放大示意）
-    const stand = new THREE.Group(); stand.position.set(-1.5, 0.3, 4.2); scene.add(stand);
-    const heroMat = M(0xffffff, { metalness: 0.35, roughness: 0.15, envMapIntensity: 1 });
-    const hero = mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.05, 64), heroMat, 0, 0, 0, stand); hero.rotation.x = Math.PI / 2 - 0.35;
-    mesh(new THREE.BoxGeometry(0.15, 2.4, 0.15), M(0x6b7178, { metalness: 0.6 }), 0, -1.6, -0.3, stand);
-    label('監控片（放大示意）', hero, [0, 1.9, 0]);
-    const tgtMat = M(0xffffff, { metalness: 0.35, roughness: 0.15 });
-    const tgt = mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.05, 48), tgtMat, 2.6, -0.2, 4.4); tgt.rotation.x = Math.PI / 2 - 0.35;
-    const tgtLab = label('比色卡：目標顏色', tgt, [0, 1.1, 0]);
+    const stand = new THREE.Group(); stand.position.set(-4.7, -2.7, 5); scene.add(stand);
+    // Reference discs must use the same colours as the interference chart.
+    const heroMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+    const hero = mesh(new THREE.CylinderGeometry(1.23, 1.23, 0.05, 64), heroMat, 0, 0, 0, stand); hero.rotation.x = Math.PI / 2 - 0.35;
+    const rim = M(0x1b2d40, {metalness:.35});
+    function bezel(disc) {
+      mesh(new THREE.TorusGeometry(1.265,.078,8,56),rim,0,0,0,disc).rotation.x=Math.PI/2;
+    }
+    bezel(hero);
+    label('監控片（放大示意）', hero, [0, -1.74, 0]);
+    const tgtMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+    const tgt = mesh(new THREE.CylinderGeometry(1.23, 1.23, 0.05, 64), tgtMat, 0.25, -2.7, 5); tgt.rotation.x = Math.PI / 2 - 0.35;
+    bezel(tgt);
+    mesh(new THREE.BoxGeometry(9.1,.23,2.25),rim,-2.225,-4.05,5);
+    label('比色卡：目標顏色', tgt, [0, -1.74, 0]);
     const lamp = new THREE.SpotLight(0xffffff, 0.9, 20, 0.6, 0.6); lamp.position.set(0, 6, 9); lamp.target = hero; scene.add(lamp);
 
     let S;
@@ -1064,7 +1106,7 @@ G.stages.push({
       const hot = inF ? (S.T - 800) / 400 : 0;
       tubeMat.emissiveIntensity = lerp(tubeMat.emissiveIntensity, hot * 0.6, dt * 2);
       coils.forEach(c => c.material.emissiveIntensity = tubeMat.emissiveIntensity * 2.4);
-      gas.el.textContent = inF ? (S.wet ? 'H₂O 水氣 →' : 'O₂ 乾氧 →') : '待機'; gas.obj.set(-6.6, 0.3, 0);
+      gas.el.textContent = inF ? (S.wet ? 'H₂O 水氣 →' : 'O₂ 乾氧 →') : '待機'; gas.obj.set(-6.6, -1.85, 0);
       if (inF) {
         S.t += dt * S.speed / 15; // 1 秒 = 4 分鐘
         S.x = PHYS.dg(S.wet, S.T + S.off).x(S.t);
@@ -1075,7 +1117,6 @@ G.stages.push({
       }
       const col = PHYS.filmLinear(S.x * 1000);
       heroMat.color.setRGB(...col); wMats.forEach(m => m.color.setRGB(...col));
-      heroMat.emissive.setRGB(hot * 0.25, hot * 0.06, 0);
       stand.rotation.y = Math.sin(tt * 0.5) * 0.15;
     };
     const end = () => {
@@ -2268,9 +2309,9 @@ G.stages[1].warm = {
     const ring = mesh(new THREE.TorusGeometry(2.6, 0.08, 12, 80), M(0xb8bec6, { metalness: 0.9, roughness: 0.25 }), 0, 0, 0);
     mesh(new THREE.CylinderGeometry(0.07, 0.07, 3, 10), M(0xb8bec6, { metalness: 0.9, roughness: 0.25 }), 0, -4.1, 0);
     label('鐵圈上的肥皂膜', ring, [2.6, 2.4, 0]);
-    const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const cx = cv.getContext('2d'); const img = cx.createImageData(N, N);
+    const N = 192, cv = document.createElement('canvas'); cv.width = cv.height = N; const cx = cv.getContext('2d'); const img = cx.createImageData(N, N);
     const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
-    const film = mesh(new THREE.CircleGeometry(2.55, 64), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.96, side: THREE.DoubleSide }), 0, 0, 0);
+    const film = mesh(new THREE.CircleGeometry(2.55, 64), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }), 0, 0, 0);
     const cross = mesh(new THREE.RingGeometry(0.22, 0.27, 40), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0, 0, 0.02);
     // 顏色查表：0–1200 nm
     const LUT = []; for (let d = 0; d <= 1200; d += 5) LUT.push(PHYS.soap(d).map(v => Math.round(PHYS.enc(v) * 255)));
@@ -2321,9 +2362,11 @@ G.stages[1].warm = {
       // 膜上下厚度不同：水往下流，下方較厚；再加一點漩渦
       const d = img.data;
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-        const u = i / N * 2 - 1, v = 1 - j / N * 2;
+        const u = (i+.5) / N * 2 - 1, v = 1 - (j+.5) / N * 2;
         const sw = 0.05 * Math.sin(u * 5 + t * 1.3 + v * 3) + 0.03 * Math.sin(v * 9 - t * 2);
-        const th = S.d * (1 - 0.75 * v + 0.25 * v * v) * (1 + sw * (1 - Math.abs(v)));
+        // The centre of the reticle is the sampled thickness shown beside the view.
+        const mix = clamp((u*u+v*v-.003)*40,0,1);
+        const th = S.d * (1 + mix * ((1 - .75*v + .25*v*v) * (1 + sw*(1-Math.abs(v))) - 1));
         const c = col(th), k = (j * N + i) * 4; d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255;
       }
       cx.putImageData(img, 0, 0); tex.needsUpdate = true;
@@ -3232,8 +3275,12 @@ const _ini = n => /[A-Za-z]/.test(n) ? n.split(/[\s.]+/).filter(w => /^[A-Z]/.te
   function frame(now) {
     if (!STORY.on) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-    const pw = Math.round(r.width * dpr), ph = Math.round(r.height * dpr);
+    const r = cv.getBoundingClientRect();
+    // Respect phone density even on DPR 3 displays. Keep the buffer bounded
+    // for large desktop windows at extreme zoom.
+    const dpr = Math.min(devicePixelRatio || 1, Math.sqrt(3200000 / Math.max(1, r.width*r.height)));
+    const pw = Math.round(r.right*dpr)-Math.round(r.left*dpr);
+    const ph = Math.round(r.bottom*dpr)-Math.round(r.top*dpr);
     if (pw && (cv.width !== pw || cv.height !== ph)) { cv.width = pw; cv.height = ph; }
     const c = V.c; c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
     c.fillStyle = '#1d2024'; c.fillRect(0, 0, W, H);
@@ -3499,6 +3546,29 @@ story({
     V.move = (x, y) => { if (S.drag) { S.sy = _cl(y, LY + 20, 340); const ok = Math.abs(S.sy - FY) <= 4; if (ok !== lastOK) { lastOK = ok; btns(); if (ok) beep(760, .05); } } };
     V.up = () => { S.drag = 0; };
     const T = (c, cx, cy, s) => { c.fillRect(cx - 40 * s, cy - 30 * s, 80 * s, 16 * s); c.fillRect(cx - 8 * s, cy - 14 * s, 16 * s, 50 * s); };
+    // Smooth the two mask rectangles in a cached coordinate grid. Stamping
+    // a dozen displaced copies produces steps and phantom edges on phones.
+    const preview=document.createElement('canvas'), n=412;
+    preview.width=preview.height=n;
+    const ctx=preview.getContext('2d'), image=ctx.createImageData(n,n);
+    let previousY;
+    function defocus(){
+      if(previousY===S.sy)return;
+      previousY=S.sy;
+      const scale=1.75*(1+(S.sy-FY)/540), sigma=Math.abs(S.sy-FY)*.31;
+      const edge=x=>.5+.5*Math.tanh(x*.82/sigma);
+      const band=(l,r)=>Float32Array.from({length:n},(_,i)=>{
+        const x=(i+.5)/2-103;
+        return edge(x-l*scale)-edge(x-r*scale);
+      });
+      const bar=band(-40,40), stem=band(-8,8), top=band(14,30), bottom=band(-36,14);
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+        const p=4*(x+y*n),a=bar[x]*top[y]+stem[x]*bottom[y];
+        image.data[p]=255; image.data[p+1]=236; image.data[p+2]=140;
+        image.data[p+3]=255*a;
+      }
+      ctx.putImageData(image,0,0);
+    }
     V.draw = (c, dt) => {
       V.rect(0, 0, 640, 360, '#1b1f24');
       const cx = 240;
@@ -3529,10 +3599,14 @@ story({
       c.save(); c.beginPath(); c.rect(402, 52, 206, 206); c.clip();
       if (S.ph === 0) { V.txt('物鏡朝下會把影像放大', 505, 155, 13, '#9e9aa6', 'center'); }
       else {
-        const b = blur * 0.55, s = 1.9 * (1 + (S.sy - FY) / 300);
-        const n = b < 0.5 ? 1 : 12;
-        c.fillStyle = S.exp ? `rgba(${Math.round(255 - 200 * Math.min(1, S.exp))},${Math.round(236 - 180 * Math.min(1, S.exp))},140,${n === 1 ? 1 : 0.14})` : `rgba(255,236,140,${n === 1 ? 1 : 0.14})`;
-        for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; T(c, 505 + Math.cos(a) * b, 145 + Math.sin(a) * b, -s); }
+        if(blur<=4){
+          const t=Math.min(1,S.exp);
+          c.fillStyle='rgb('+Math.round(255-200*t)+','+Math.round(236-180*t)+',140)';
+          T(c,505,155,-1.75);
+        }else{
+          defocus();
+          c.drawImage(preview,402,52,206,206);
+        }
       }
       c.restore();
       V.txt(S.ph === 0 ? '' : blur <= 4 ? '對焦了' : `離焦 ${Math.round(blur)}`, 505, 280, 13, blur <= 4 ? '#9ccc65' : '#ffb74d', 'center');

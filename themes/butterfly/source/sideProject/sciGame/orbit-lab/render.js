@@ -1,5 +1,6 @@
 import {solarSlope, names} from './model.js'
 import {resource} from './resources.js'
+import {displayScale} from './overlay.js'
 
 // Orthographic, top-down table. World-space rays and the local observer use
 // the same 2D axis. Positive Z points out of the table toward the camera.
@@ -104,7 +105,7 @@ export function makeRenderer(canvas,request) {
   canvas.addEventListener('webglcontextrestored',request)
   let old=''
   return function paint(w,h,bodies,state){
-    const dpr=Math.min(window.devicePixelRatio || 1,2)
+    const dpr=displayScale(w,h)
     const size=[w,h,dpr].join('/')
     if(old!==size){
       gl.setPixelRatio(dpr)

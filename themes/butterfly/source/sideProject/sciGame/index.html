@@ -702,10 +702,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="toast" role="status" hidden></div>
 <script type="application/json" id="doc-science" data-src="science/"></script>
 <script type="application/json" id="doc-orbit" data-src="orbit-lab/"></script>
-<script type="application/json" id="doc-tide" data-src="games/tide.html?v=5d5c7fad9cd6"></script>
-<script type="application/json" id="doc-fab" data-src="games/fab.html?v=0e6e524c2124"></script>
-<script type="application/json" id="doc-compute" data-src="games/compute.html?v=37b4fccbc183"></script>
-<script type="application/json" id="doc-pilot" data-src="games/pilot.html?v=6d54543e5cc4"></script>
+<script type="application/json" id="doc-tide" data-src="games/tide.html?v=9c62f86404db"></script>
+<script type="application/json" id="doc-fab" data-src="games/fab.html?v=c0a02de12a77"></script>
+<script type="application/json" id="doc-compute" data-src="games/compute.html?v=ae917edb8328"></script>
+<script type="application/json" id="doc-pilot" data-src="games/pilot.html?v=1bc2a2562933"></script>
 <script>window.Arcade={covers:{}}</script>
 <script>
 /* 街景以整格像素繪製。圖樣、色票和動畫分開，方便調整輪廓。 */
@@ -770,53 +770,74 @@ function bake(w,h,fn){
   const ctx=el.getContext('2d');ctx.imageSmoothingEnabled=false;
   fn(brush(ctx));return el;
 }
+// Face masks share a centre seam. Two identical 12 px halves keep the eyes,
+// muzzle, ear rims and their expressions on the same pixel grid in every frame.
 const cat=[
-'....##............##....',
-'...#oo#..........#oo#...',
-'...#oyo#........#oyo#...',
-'...#ypyo########oypy#...',
-'..#oyppyyyzooyyypppyo#..',
-'..#oyyyyyyzooyyyyyyyo#..',
-'.#oyyyyyzyyoyyzyyyyyyo#.',
-'.#oyyyyyzyyoyyzyyyyyyo#.',
-'.#ooyyyyyyyyyyyyyyyyoo#.',
-'#zoyyy##yyyywwyyyy##yoo#',
-'#oyyyy##yyywwwwyyy##yyo#',
-'#oyyyy##yywwwwwwyy##yyo#',
-'#oyrryyyywwwwwwwwyyyrry#',
-'.#owwwwwwww##wwwwwwwwo#.',
-'.#owwwwww#w##w#wwwwwwo#.',
-'..#oowwwww#pp#wwwwwwo#..',
-'...##oowwww##wwwwoo##...',
-'.....##oooooooooo##.....',
-'......#rrrrrrrrrr#......',
-'.....#prrppprrrrrr#.....',
-'.....#prrrrrrrrrrr#.....',
-'......############......'
-];
-const catColors={'#':ink,o:'#ee8033',z:'#a94636',y:'#ffbf4d',w:cream,p:'#ff9983',r:'#e94946'};
+  '...##.......',
+  '..#oo#......',
+  '..#yyo#.....',
+  '..#ypyo#####',
+  '..#yppyyyooy',
+  '..#yyyyyyzoy',
+  '.#oyyyzyyzyy',
+  '.#oyyyzyyyyy',
+  '.#zyyyyyyyyy',
+  '#oyyyyyyyyyw',
+  '#oyyyyyyyyww',
+  '#zyyyyyyywww',
+  '#oyyppyywwww',
+  '.#owwwwwwww#',
+  '.#owwwwww#ww',
+  '..#oowwwww##',
+  '...##oowwwww',
+  '.....#######',
+  '.....#prrrrr',
+  '....#prrpppr',
+  '....#rrrrrrr',
+  '.....#######'
+].map(half=>half+[...half].reverse().join(''));
+const catColors={'#':ink,o:'#e07b30',z:'#9e4231',y:'#ffbf4d',w:cream,p:'#ff9983',r:'#e64644'};
 function kitty(q,x,y,mood='smile',cap=''){
-  const {r,l,stamp,move}=q;
+  const {r,stamp,move}=q;
   move(x,y,()=>{
     const grey=cap==='wire'||cap==='A02';
-    stamp(0,0,cat,grey?{...catColors,o:'#696394',z:'#433968',y:'#9da4cd'}:catColors);
-    if(mood==='blink'||mood==='win'||mood==='sad'){
-      [6,18].forEach(i=>{
-        r(i,9,2,3,grey?'#9da4cd':'#ffbf4d');
-        r(i-1,11,4,1,ink);
-        if(mood==='win'){r(i,10,2,1,ink);r(i,11,2,1,grey?'#9da4cd':'#ffbf4d');}
-        if(mood==='sad')r(i,12,1,4,'#57ccfb');
-      });
-      if(mood==='sad'){r(9,14,6,3,cream);r(10,15,4,1,ink);}
+    const colors=grey?{...catColors,o:'#70699a',z:'#49436b',y:'#a8afd3',r:'#336dda'}:catColors;
+    stamp(0,0,cat,colors);
+    for(const i of [6,16]){
+      if(mood==='blink'){
+        r(i-1,10,4,1,ink);
+      }else if(mood==='win'){
+        r(i,9,2,1,ink);r(i-1,10,1,2,ink);r(i+2,10,1,2,ink);
+      }else{
+        r(i,9,2,3,ink);r(i,9,1,1,'#fffde8');
+        if(mood==='sad'){
+          r(i,12,2,3,'#2f8bd1');r(i,12,1,2,'#a7f6ff');
+          r(i===6?7:16,8,1,1,ink);
+        }
+      }
+    }
+    r(2,13,2,1,colors.z);r(20,13,2,1,colors.z);
+    if(mood==='sad'){
+      r(9,14,6,2,cream);r(10,14,4,1,ink);r(9,15,1,1,ink);r(14,15,1,1,ink);
+    }else if(mood==='win'){
+      r(8,14,8,1,ink);r(9,15,6,1,ink);r(10,15,4,1,colors.p);r(10,16,4,1,ink);
     }
     if(cap==='malt'){
-      r(1,5,22,4,ink);r(2,6,20,2,cream);r(11,6,3,2,'#e44b49');
-      l(18,5,23,1,ink,2);l(19,5,22,2,cream);
+      r(1,4,22,4,ink);r(2,5,20,2,cream);r(11,5,2,2,colors.r);
+      stamp(19,0,['...##','..#w#','.#ww#','#ww#.','###..'],colors);
     }
     if(cap==='wire'){
-      r(6,-1,12,3,ink);r(3,1,18,6,ink);r(4,2,16,4,gold);
-      r(6,1,12,5,gold);r(10,0,3,6,'#e48035');r(6,2,3,1,cream);
-      r(1,5,22,4,ink);r(2,6,20,2,gold);r(3,6,11,1,cream);
+      stamp(1,-1,[
+        '......##########......',
+        '....##gggggggggg##....',
+        '...#ggwwgggggggggg#...',
+        '..#ggwggggg##gggggo#..',
+        '..#ggggggg##ggggggo#..',
+        '.#ggggggg####gggggoo#.',
+        '######################',
+        '#wwwwwwgggggggggggggo#',
+        '######################'
+      ],{...colors,g:gold,o:'#df7c33'});
     }
   });
 }
@@ -824,8 +845,38 @@ const coin={
  star:['......aa......','.....ayya.....','.....ayya.....','....ayyyya....','aaaayyyyyyaaaa','aywyyyyyyyyyya','.ayyyayyaayya.','..ayyayyayya..','...ayyyyyya...','..ayyyyyyyya..','..ayyyssyyya..','..ayss..ssya..','..aa......aa..'],
  leaf:['............aa','.........aaaga','..aaa..aagggga','.aggggaggyggga','aggggaggyggga.','aygggagyggga..','.aygggyggaa...','..aaygyya.....','....aaga......','.....aga......','.....aga......','..aaaoooaaa...','.aooyooooyoa..','..aaaaaaaaa...'],
  bolt:['.......aaaaaa.','......ayywwa..','.....ayywwa...','....ayywwa....','...ayyyya.....','..ayyyyyyaaaa.','.ayyyyyyyyyya.','aaaaaayyyyya..','.....ayyya....','....ayyya.....','....ayya......','...ayya.......','..aya.........','..aa..........'],
- fish:['.....aaaa.....','...aaowooa....','..aowwooooa..a','.aowwooooooaaoa','aowwwoooooyoooa','awwaawoooyyooya','awwaawoooyyooya','awwwwoooooyoooa','.awwwwyooooaaoa','..aowwyyooa..a','...aaaooaa....','......aa......'],
- scope:['....aaaaa.....','...abbbba.....','..aawwwwba....','..aawwwwwa....','...aaffwwbaa..','..a..awwfbaa..','.abaaaabbaaba.','.afba.aaa.aba.','.afba.....aa..','..abba.aaaaaa.','...abba.......','....abbba.....','..aaaffffaaa..','.affffffffbba.','.aaaaaaaaaaaa.'],
+ fish:[
+  '.......aaa......',
+  '......ayyoa.....',
+  '....aaaaoaaa....',
+  '..aaowwoowoa..aa',
+  '.aoywwwoowyoaaya',
+  'aoyaaawoowyoayya',
+  'awyaaawooyoooyoa',
+  'awwwwwyoowyoayya',
+  '.aowwwyoowyoaaya',
+  '..aaoowooyoa..aa',
+  '....aaaaoaaa....',
+  '.......aaa......'
+ ],
+ scope:[
+  '....aaaa.......',
+  '...abbbba......',
+  '....awwba......',
+  '....awwwba.....',
+  '.....awwwbaaa..',
+  '.....aawbaafa..',
+  '....afaabaaaaa.',
+  '...aba..a..aba.',
+  '....a......aba.',
+  '.aaaaaaaa..aba.',
+  '.affffffaaaba..',
+  '..aaaabbbbaa...',
+  '.....abbaa.....',
+  '..aaawwwwaaaa..',
+  '.affffffffffba.',
+  '.aaaaaaaaaaaaa.'
+ ],
  sweet:['...aaaaa....','..aoywyoa...','.aoywwyyoa..','.ayyywyyya..','.aoyyyyyoa..','..aoyyyoa...','.aoywyoyoa..','aoywwyyyyya.','aywwwyyyyya.','aoyyyyyyyya.','.aoyyyyyoa..','..aaoooaa...','....awa.....','....awa.....','....aaa.....'],
  flea:['.......aa...aa..','..aa..a.a.aa..a.','....aaa.aa..aa..','...aoyyyaaaa....','..aoaywyyoa.....','.aowwyyyyyoa....','.awyooyywyoa....','.awyooywyyoa....','aoyyyyywwyoa....','aoyyywywwyoa....','.aoyoyyyyyya....','..aoyoooyoa.....','...aaaooaa......','......aaoa......','........aa......']
 };
@@ -835,23 +886,88 @@ function token(q,x,y,id,n=1){
   q.stamp(x-Math.ceil(Math.max(...rows.map(row=>row.length))*n/2),y-Math.ceil(rows.length*n/2),rows,
     {a:ink,o:'#ed753d',y:'#ffce50',w:'#fff6d8',g:'#65d671',s:'#e78430',b:'#647bad',f:'#8bf3e2'},n);
 }
-const images={};
-function pic(id,size=36,mood=''){
-  const pixels=Math.round(size*(window.devicePixelRatio||1)),key=id+'-'+mood+'-'+pixels;
-  if(!images[key]){
-    const face=id==='cat'||mood;
-    const sprite=bake(face?26:18,face?26:18,q=>{
-      if(face)kitty(q,1,2,mood,id);
+// A second hand-drawn face fits the narrow status strip. Shrinking the 24 px
+// model to 16 px would discard the pupils and widen one side of the helmet.
+function smallKitty(q,mood,id){
+  const wire=id==='wire';
+  const colors=wire?{...catColors,o:'#686594',z:'#49436b',y:'#a8afd3',r:'#336dda',g:gold}:catColors;
+  const rows=[
+    '..##....','..#o#...','..#yo###','.#ypyooy',
+    '.#yyyzyy','.#oyyyyy','#oyyyyyw','#zyyyyww',
+    '#oyyywww','#yppwww#','.#owww#w','..#oowww',
+    '...#####','...#prrr','...#rrrr','...#####'
+  ];
+  q.stamp(0,0,rows.map(a=>a+[...a].reverse().join('')),colors);
+  for(const i of [4,10]){
+    if(mood==='win'){
+      q.r(i,6,2,1,ink);q.r(i-1,7,1,1,ink);q.r(i+2,7,1,1,ink);
+    }else{
+      q.r(i,7,2,mood==='blink'?1:2,ink);
+      if(mood==='sad')q.r(i,9,2,2,'#58c8f3');
+    }
+  }
+  q.r(7,11,2,1,ink);
+  if(mood==='sad')q.r(6,10,4,1,ink);
+  if(id==='malt'){
+    q.box(1,3,14,3,cream);q.r(7,4,2,1,colors.r);
+  }else if(wire)q.stamp(1,0,[
+    '....######....','..##gggggg##..','.#gwwgggoggg#.','.############.','#gggggggggggg#','##############'
+  ],colors);
+}
+const images=new Map();
+function picture(id,mood,pixels){
+  const key=id+'-'+mood+'-'+pixels;
+  if(!images.has(key)){
+    const face=id==='cat'||!!mood,small=face&&pixels<48;
+    const sprite=bake(face&&!small?26:18,face&&!small?26:18,q=>{
+      if(small)q.move(1,1,()=>smallKitty(q,mood,id));
+      else if(face)kitty(q,1,2,mood,id);
       else if(keys[id]||coin[id]||!A.pixel.journal)token(q,9,9,id);
       else A.pixel.journal(q,id);
     });
-    const k=Math.max(1,Math.floor(pixels/(face?24:16)));
+    const k=Math.max(1,Math.floor(pixels/(sprite.width-2)));
     const offset=Math.round((pixels-sprite.width*k)/2);
-    images[key]=bake(pixels,pixels,({ctx})=>ctx.drawImage(sprite,offset,offset,sprite.width*k,sprite.height*k)).toDataURL();
+    if(images.size>160)images.delete(images.keys().next().value);
+    images.set(key,bake(pixels,pixels,({ctx})=>ctx.drawImage(sprite,offset,offset,sprite.width*k,sprite.height*k)).toDataURL());
   }
-  return `<img class="pixel-icon" src="${images[key]}" width="${size}" height="${size}" alt="" draggable="false">`;
+  return images.get(key);
 }
-A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
+function pic(id,size=36,mood=''){
+  const pixels=Math.round(size*(window.devicePixelRatio||1));
+  return `<img class="pixel-icon" data-sprite="${id}" data-mood="${mood}" src="${picture(id,mood,pixels)}" width="${size}" height="${size}" alt="" draggable="false">`;
+}
+// One observer for the active station and its journal. Layout can change while
+// an old image is still decoded, e.g. turning a phone during the result screen.
+function watchSprites(root){
+  const selector='img.pixel-icon[data-sprite]';
+  function fit(img){
+    const w=img.clientWidth;
+    if(!w||!img.isConnected)return;
+    const pixels=Math.round(w*(window.devicePixelRatio||1));
+    const src=picture(img.dataset.sprite,img.dataset.mood,pixels);
+    if(img.getAttribute('src')!==src)img.src=src;
+  }
+  const sizes=new ResizeObserver(entries=>entries.forEach(e=>fit(e.target)));
+  function check(node,add){
+    if(node.nodeType!==1)return;
+    const act=img=>{if(add){fit(img);sizes.observe(img);}else sizes.unobserve(img);};
+    if(node.matches(selector))act(node);
+    node.querySelectorAll(selector).forEach(act);
+  }
+  check(root,true);
+  new MutationObserver(changes=>{
+    for(const m of changes){
+      m.removedNodes.forEach(n=>check(n,false));
+      m.addedNodes.forEach(n=>check(n,true));
+    }
+  }).observe(root,{subtree:true,childList:true});
+  function density(){
+    const mq=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');
+    mq.addEventListener('change',()=>{root.querySelectorAll(selector).forEach(fit);density();},{once:true});
+  }
+  density();
+}
+A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic,watchSprites};
 })(Arcade);
 
 </script>
