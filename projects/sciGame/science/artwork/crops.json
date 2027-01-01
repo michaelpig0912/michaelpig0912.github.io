@@ -1,0 +1,1084 @@
+{
+  "A02": {
+    "file": "sheet-1.png",
+    "rect": {
+      "left": 6,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 66182,
+    "thumbnail": 24382
+  },
+  "B14": {
+    "file": "sheet-1.png",
+    "rect": {
+      "left": 563,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 73128,
+    "thumbnail": 26456
+  },
+  "A15": {
+    "file": "sheet-1.png",
+    "rect": {
+      "left": 1120,
+      "top": 6,
+      "width": 546,
+      "height": 301
+    },
+    "bytes": 65826,
+    "thumbnail": 23574
+  },
+  "A11": {
+    "file": "sheet-1.png",
+    "rect": {
+      "left": 6,
+      "top": 319,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 64646,
+    "thumbnail": 22600
+  },
+  "A01": {
+    "file": "sheet-1.png",
+    "rect": {
+      "left": 563,
+      "top": 319,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 72362,
+    "thumbnail": 27182
+  },
+  "B05": {
+    "file": "sheet-1.png",
+    "rect": {
+      "left": 1120,
+      "top": 319,
+      "width": 546,
+      "height": 301
+    },
+    "bytes": 72502,
+    "thumbnail": 26050
+  },
+  "A03": {
+    "file": "sheet-1.png",
+    "rect": {
+      "left": 6,
+      "top": 632,
+      "width": 545,
+      "height": 303
+    },
+    "bytes": 58652,
+    "thumbnail": 21630
+  },
+  "A04": {
+    "file": "sheet-1.png",
+    "rect": {
+      "left": 563,
+      "top": 632,
+      "width": 545,
+      "height": 303
+    },
+    "bytes": 63412,
+    "thumbnail": 22324
+  },
+  "A05": {
+    "file": "sheet-1.png",
+    "rect": {
+      "left": 1120,
+      "top": 632,
+      "width": 546,
+      "height": 303
+    },
+    "bytes": 71770,
+    "thumbnail": 25228
+  },
+  "A06": {
+    "file": "sheet-2.png",
+    "rect": {
+      "left": 6,
+      "top": 6,
+      "width": 545,
+      "height": 300
+    },
+    "bytes": 81894,
+    "thumbnail": 26950
+  },
+  "A07": {
+    "file": "sheet-2.png",
+    "rect": {
+      "left": 563,
+      "top": 6,
+      "width": 545,
+      "height": 300
+    },
+    "bytes": 74870,
+    "thumbnail": 26550
+  },
+  "A08": {
+    "file": "sheet-2.png",
+    "rect": {
+      "left": 1120,
+      "top": 6,
+      "width": 546,
+      "height": 300
+    },
+    "bytes": 77272,
+    "thumbnail": 25732
+  },
+  "A09": {
+    "file": "sheet-2.png",
+    "rect": {
+      "left": 6,
+      "top": 318,
+      "width": 545,
+      "height": 303
+    },
+    "bytes": 78392,
+    "thumbnail": 25174
+  },
+  "A10": {
+    "file": "sheet-2.png",
+    "rect": {
+      "left": 563,
+      "top": 318,
+      "width": 545,
+      "height": 303
+    },
+    "bytes": 95410,
+    "thumbnail": 32620
+  },
+  "A12": {
+    "file": "sheet-2.png",
+    "rect": {
+      "left": 1120,
+      "top": 318,
+      "width": 546,
+      "height": 303
+    },
+    "bytes": 68780,
+    "thumbnail": 23100
+  },
+  "A13": {
+    "file": "sheet-2.png",
+    "rect": {
+      "left": 6,
+      "top": 633,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 84518,
+    "thumbnail": 28310
+  },
+  "A14": {
+    "file": "sheet-2.png",
+    "rect": {
+      "left": 563,
+      "top": 633,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 83434,
+    "thumbnail": 28296
+  },
+  "A16": {
+    "file": "sheet-2.png",
+    "rect": {
+      "left": 1120,
+      "top": 633,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 62356,
+    "thumbnail": 19744
+  },
+  "A17": {
+    "file": "sheet-3.png",
+    "rect": {
+      "left": 6,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 84640,
+    "thumbnail": 29748
+  },
+  "A18": {
+    "file": "sheet-3.png",
+    "rect": {
+      "left": 563,
+      "top": 6,
+      "width": 546,
+      "height": 301
+    },
+    "bytes": 74018,
+    "thumbnail": 24008
+  },
+  "B01": {
+    "file": "sheet-3.png",
+    "rect": {
+      "left": 1121,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 66130,
+    "thumbnail": 21806
+  },
+  "B02": {
+    "file": "sheet-3.png",
+    "rect": {
+      "left": 6,
+      "top": 319,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 84000,
+    "thumbnail": 27808
+  },
+  "B03": {
+    "file": "sheet-3.png",
+    "rect": {
+      "left": 563,
+      "top": 319,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 69806,
+    "thumbnail": 22676
+  },
+  "B04": {
+    "file": "sheet-3.png",
+    "rect": {
+      "left": 1121,
+      "top": 319,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 67866,
+    "thumbnail": 23052
+  },
+  "B06": {
+    "file": "sheet-3.png",
+    "rect": {
+      "left": 6,
+      "top": 633,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 65384,
+    "thumbnail": 21554
+  },
+  "B07": {
+    "file": "sheet-3.png",
+    "rect": {
+      "left": 563,
+      "top": 633,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 84114,
+    "thumbnail": 29118
+  },
+  "B08": {
+    "file": "sheet-3.png",
+    "rect": {
+      "left": 1121,
+      "top": 633,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 94522,
+    "thumbnail": 30384
+  },
+  "B09": {
+    "file": "sheet-4.png",
+    "rect": {
+      "left": 6,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 82364,
+    "thumbnail": 30208
+  },
+  "B10": {
+    "file": "sheet-4.png",
+    "rect": {
+      "left": 563,
+      "top": 6,
+      "width": 547,
+      "height": 301
+    },
+    "bytes": 73044,
+    "thumbnail": 25376
+  },
+  "B11": {
+    "file": "sheet-4.png",
+    "rect": {
+      "left": 1122,
+      "top": 6,
+      "width": 544,
+      "height": 301
+    },
+    "bytes": 80686,
+    "thumbnail": 29138
+  },
+  "B12": {
+    "file": "sheet-4.png",
+    "rect": {
+      "left": 6,
+      "top": 319,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 80820,
+    "thumbnail": 28258
+  },
+  "B13": {
+    "file": "sheet-4.png",
+    "rect": {
+      "left": 563,
+      "top": 319,
+      "width": 547,
+      "height": 301
+    },
+    "bytes": 85998,
+    "thumbnail": 30540
+  },
+  "B15": {
+    "file": "sheet-4.png",
+    "rect": {
+      "left": 1122,
+      "top": 319,
+      "width": 544,
+      "height": 301
+    },
+    "bytes": 73186,
+    "thumbnail": 26440
+  },
+  "B16": {
+    "file": "sheet-4.png",
+    "rect": {
+      "left": 6,
+      "top": 632,
+      "width": 545,
+      "height": 303
+    },
+    "bytes": 92930,
+    "thumbnail": 32116
+  },
+  "B17": {
+    "file": "sheet-4.png",
+    "rect": {
+      "left": 563,
+      "top": 632,
+      "width": 547,
+      "height": 303
+    },
+    "bytes": 79996,
+    "thumbnail": 27148
+  },
+  "B18": {
+    "file": "sheet-4.png",
+    "rect": {
+      "left": 1122,
+      "top": 632,
+      "width": 544,
+      "height": 303
+    },
+    "bytes": 93540,
+    "thumbnail": 31270
+  },
+  "B19": {
+    "file": "sheet-5.png",
+    "rect": {
+      "left": 6,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 67154,
+    "thumbnail": 23576
+  },
+  "B20": {
+    "file": "sheet-5.png",
+    "rect": {
+      "left": 563,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 75820,
+    "thumbnail": 25416
+  },
+  "awards": {
+    "file": "sheet-5.png",
+    "rect": {
+      "left": 1120,
+      "top": 6,
+      "width": 546,
+      "height": 301
+    },
+    "bytes": 64532
+  },
+  "guide": {
+    "file": "sheet-5.png",
+    "rect": {
+      "left": 6,
+      "top": 319,
+      "width": 545,
+      "height": 272
+    },
+    "bytes": 69594
+  },
+  "daphnia": {
+    "file": "sheet-5.png",
+    "rect": {
+      "left": 563,
+      "top": 319,
+      "width": 545,
+      "height": 272
+    },
+    "bytes": 60656
+  },
+  "notebook": {
+    "file": "sheet-5.png",
+    "rect": {
+      "left": 1120,
+      "top": 319,
+      "width": 546,
+      "height": 272
+    },
+    "bytes": 76000
+  },
+  "offline": {
+    "file": "sheet-5.png",
+    "rect": {
+      "left": 6,
+      "top": 603,
+      "width": 545,
+      "height": 332
+    },
+    "bytes": 95840
+  },
+  "map": {
+    "file": "sheet-5.png",
+    "rect": {
+      "left": 563,
+      "top": 603,
+      "width": 545,
+      "height": 332
+    },
+    "bytes": 95218
+  },
+  "night": {
+    "file": "sheet-5.png",
+    "rect": {
+      "left": 1120,
+      "top": 603,
+      "width": 546,
+      "height": 332
+    },
+    "bytes": 74618
+  },
+  "C01": {
+    "file": "atlas-1.png",
+    "rect": {
+      "left": 6,
+      "top": 6,
+      "width": 546,
+      "height": 301
+    },
+    "bytes": 70342,
+    "thumbnail": 26912
+  },
+  "C02": {
+    "file": "atlas-1.png",
+    "rect": {
+      "left": 564,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 52552,
+    "thumbnail": 20746
+  },
+  "C03": {
+    "file": "atlas-1.png",
+    "rect": {
+      "left": 1121,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 66748,
+    "thumbnail": 25414
+  },
+  "C04": {
+    "file": "atlas-1.png",
+    "rect": {
+      "left": 6,
+      "top": 319,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 77474,
+    "thumbnail": 29232
+  },
+  "C05": {
+    "file": "atlas-1.png",
+    "rect": {
+      "left": 564,
+      "top": 319,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 56056,
+    "thumbnail": 21992
+  },
+  "C06": {
+    "file": "atlas-1.png",
+    "rect": {
+      "left": 1121,
+      "top": 319,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 66716,
+    "thumbnail": 25472
+  },
+  "C07": {
+    "file": "atlas-1.png",
+    "rect": {
+      "left": 6,
+      "top": 633,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 52382,
+    "thumbnail": 18536
+  },
+  "C08": {
+    "file": "atlas-1.png",
+    "rect": {
+      "left": 564,
+      "top": 633,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 47290,
+    "thumbnail": 17140
+  },
+  "C09": {
+    "file": "atlas-1.png",
+    "rect": {
+      "left": 1121,
+      "top": 633,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 66576,
+    "thumbnail": 25300
+  },
+  "C10": {
+    "file": "atlas-2.png",
+    "rect": {
+      "left": 6,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 64008,
+    "thumbnail": 23808
+  },
+  "C11": {
+    "file": "atlas-2.png",
+    "rect": {
+      "left": 563,
+      "top": 6,
+      "width": 546,
+      "height": 301
+    },
+    "bytes": 46174,
+    "thumbnail": 16964
+  },
+  "C12": {
+    "file": "atlas-2.png",
+    "rect": {
+      "left": 1121,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 59196,
+    "thumbnail": 23502
+  },
+  "D01": {
+    "file": "atlas-2.png",
+    "rect": {
+      "left": 6,
+      "top": 319,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 43684,
+    "thumbnail": 16896
+  },
+  "D02": {
+    "file": "atlas-2.png",
+    "rect": {
+      "left": 563,
+      "top": 319,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 54912,
+    "thumbnail": 21980
+  },
+  "D03": {
+    "file": "atlas-2.png",
+    "rect": {
+      "left": 1121,
+      "top": 319,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 67050,
+    "thumbnail": 25010
+  },
+  "D04": {
+    "file": "atlas-2.png",
+    "rect": {
+      "left": 6,
+      "top": 633,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 57496,
+    "thumbnail": 22504
+  },
+  "D05": {
+    "file": "atlas-2.png",
+    "rect": {
+      "left": 563,
+      "top": 633,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 49272,
+    "thumbnail": 19796
+  },
+  "D06": {
+    "file": "atlas-2.png",
+    "rect": {
+      "left": 1121,
+      "top": 633,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 58326,
+    "thumbnail": 23238
+  },
+  "D07": {
+    "file": "atlas-3.png",
+    "rect": {
+      "left": 6,
+      "top": 6,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 84616,
+    "thumbnail": 31456
+  },
+  "D08": {
+    "file": "atlas-3.png",
+    "rect": {
+      "left": 563,
+      "top": 6,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 70426,
+    "thumbnail": 26764
+  },
+  "D09": {
+    "file": "atlas-3.png",
+    "rect": {
+      "left": 1121,
+      "top": 6,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 74640,
+    "thumbnail": 28290
+  },
+  "D10": {
+    "file": "atlas-3.png",
+    "rect": {
+      "left": 6,
+      "top": 320,
+      "width": 545,
+      "height": 300
+    },
+    "bytes": 77134,
+    "thumbnail": 29082
+  },
+  "D11": {
+    "file": "atlas-3.png",
+    "rect": {
+      "left": 563,
+      "top": 320,
+      "width": 546,
+      "height": 300
+    },
+    "bytes": 71176,
+    "thumbnail": 26666
+  },
+  "D12": {
+    "file": "atlas-3.png",
+    "rect": {
+      "left": 1121,
+      "top": 320,
+      "width": 545,
+      "height": 300
+    },
+    "bytes": 80924,
+    "thumbnail": 30350
+  },
+  "E01": {
+    "file": "atlas-3.png",
+    "rect": {
+      "left": 6,
+      "top": 632,
+      "width": 545,
+      "height": 303
+    },
+    "bytes": 62598,
+    "thumbnail": 24290
+  },
+  "E02": {
+    "file": "atlas-3.png",
+    "rect": {
+      "left": 563,
+      "top": 632,
+      "width": 546,
+      "height": 303
+    },
+    "bytes": 77778,
+    "thumbnail": 28590
+  },
+  "E03": {
+    "file": "atlas-3.png",
+    "rect": {
+      "left": 1121,
+      "top": 632,
+      "width": 545,
+      "height": 303
+    },
+    "bytes": 77006,
+    "thumbnail": 29122
+  },
+  "E04": {
+    "file": "atlas-4.png",
+    "rect": {
+      "left": 6,
+      "top": 6,
+      "width": 545,
+      "height": 300
+    },
+    "bytes": 70248,
+    "thumbnail": 26884
+  },
+  "E05": {
+    "file": "atlas-4.png",
+    "rect": {
+      "left": 563,
+      "top": 6,
+      "width": 546,
+      "height": 300
+    },
+    "bytes": 60620,
+    "thumbnail": 23922
+  },
+  "E06": {
+    "file": "atlas-4.png",
+    "rect": {
+      "left": 1121,
+      "top": 6,
+      "width": 545,
+      "height": 300
+    },
+    "bytes": 56176,
+    "thumbnail": 22418
+  },
+  "E07": {
+    "file": "atlas-4.png",
+    "rect": {
+      "left": 6,
+      "top": 318,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 80556,
+    "thumbnail": 30428
+  },
+  "E08": {
+    "file": "atlas-4.png",
+    "rect": {
+      "left": 563,
+      "top": 318,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 65422,
+    "thumbnail": 24976
+  },
+  "E09": {
+    "file": "atlas-4.png",
+    "rect": {
+      "left": 1121,
+      "top": 318,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 63920,
+    "thumbnail": 24350
+  },
+  "E10": {
+    "file": "atlas-4.png",
+    "rect": {
+      "left": 6,
+      "top": 632,
+      "width": 545,
+      "height": 303
+    },
+    "bytes": 83364,
+    "thumbnail": 32060
+  },
+  "E11": {
+    "file": "atlas-4.png",
+    "rect": {
+      "left": 563,
+      "top": 632,
+      "width": 546,
+      "height": 303
+    },
+    "bytes": 56108,
+    "thumbnail": 22472
+  },
+  "E12": {
+    "file": "atlas-4.png",
+    "rect": {
+      "left": 1121,
+      "top": 632,
+      "width": 545,
+      "height": 303
+    },
+    "bytes": 52630,
+    "thumbnail": 20128
+  },
+  "F01": {
+    "file": "atlas-5.png",
+    "rect": {
+      "left": 6,
+      "top": 6,
+      "width": 545,
+      "height": 300
+    },
+    "bytes": 73200,
+    "thumbnail": 27756
+  },
+  "F02": {
+    "file": "atlas-5.png",
+    "rect": {
+      "left": 563,
+      "top": 6,
+      "width": 546,
+      "height": 300
+    },
+    "bytes": 63926,
+    "thumbnail": 24128
+  },
+  "F03": {
+    "file": "atlas-5.png",
+    "rect": {
+      "left": 1121,
+      "top": 6,
+      "width": 545,
+      "height": 300
+    },
+    "bytes": 70302,
+    "thumbnail": 26602
+  },
+  "F04": {
+    "file": "atlas-5.png",
+    "rect": {
+      "left": 6,
+      "top": 318,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 47322,
+    "thumbnail": 18180
+  },
+  "F05": {
+    "file": "atlas-5.png",
+    "rect": {
+      "left": 563,
+      "top": 318,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 79046,
+    "thumbnail": 29402
+  },
+  "F06": {
+    "file": "atlas-5.png",
+    "rect": {
+      "left": 1121,
+      "top": 318,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 51970,
+    "thumbnail": 20112
+  },
+  "F07": {
+    "file": "atlas-5.png",
+    "rect": {
+      "left": 6,
+      "top": 632,
+      "width": 545,
+      "height": 303
+    },
+    "bytes": 71316,
+    "thumbnail": 27462
+  },
+  "F08": {
+    "file": "atlas-5.png",
+    "rect": {
+      "left": 563,
+      "top": 632,
+      "width": 546,
+      "height": 303
+    },
+    "bytes": 76444,
+    "thumbnail": 29420
+  },
+  "F09": {
+    "file": "atlas-5.png",
+    "rect": {
+      "left": 1121,
+      "top": 632,
+      "width": 545,
+      "height": 303
+    },
+    "bytes": 90368,
+    "thumbnail": 33588
+  },
+  "F10": {
+    "file": "atlas-6.png",
+    "rect": {
+      "left": 6,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 90974,
+    "thumbnail": 33222
+  },
+  "F11": {
+    "file": "atlas-6.png",
+    "rect": {
+      "left": 563,
+      "top": 6,
+      "width": 546,
+      "height": 301
+    },
+    "bytes": 64250,
+    "thumbnail": 24900
+  },
+  "F12": {
+    "file": "atlas-6.png",
+    "rect": {
+      "left": 1121,
+      "top": 6,
+      "width": 545,
+      "height": 301
+    },
+    "bytes": 74320,
+    "thumbnail": 28330
+  },
+  "X01": {
+    "file": "atlas-6.png",
+    "rect": {
+      "left": 6,
+      "top": 319,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 69518,
+    "thumbnail": 26758
+  },
+  "X02": {
+    "file": "atlas-6.png",
+    "rect": {
+      "left": 563,
+      "top": 319,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 64226,
+    "thumbnail": 24336
+  },
+  "X03": {
+    "file": "atlas-6.png",
+    "rect": {
+      "left": 1121,
+      "top": 319,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 51672,
+    "thumbnail": 19416
+  },
+  "X04": {
+    "file": "atlas-6.png",
+    "rect": {
+      "left": 6,
+      "top": 633,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 74288,
+    "thumbnail": 28770
+  },
+  "X05": {
+    "file": "atlas-6.png",
+    "rect": {
+      "left": 563,
+      "top": 633,
+      "width": 546,
+      "height": 302
+    },
+    "bytes": 80302,
+    "thumbnail": 29998
+  },
+  "X06": {
+    "file": "atlas-6.png",
+    "rect": {
+      "left": 1121,
+      "top": 633,
+      "width": 545,
+      "height": 302
+    },
+    "bytes": 95658,
+    "thumbnail": 34668
+  }
+}

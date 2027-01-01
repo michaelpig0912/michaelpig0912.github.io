@@ -1,0 +1,21 @@
+import { test } from './game-session'
+import { play } from './play'
+test('E03 · 山屋吊貨員', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('E03a')
+  await slide('承重段數', 3)
+  await slide('拉繩行程', 12)
+  await hit('升起貨箱', '對接平台')
+  await won()
+  await start('E03b')
+  await slide('左掛點', 4)
+  await slide('右邊配重', 2)
+  await slide('右掛點', 6)
+  await hit('交貨')
+  await won()
+  await start('E03c')
+  await slide('承重段數', 3)
+  await slide('拉繩速度', 3)
+  await hit('升起貨箱', '對接平台')
+  await won()
+})

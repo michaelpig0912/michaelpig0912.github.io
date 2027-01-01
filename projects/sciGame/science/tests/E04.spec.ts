@@ -1,0 +1,20 @@
+import { test } from './game-session'
+import { play } from './play'
+test('E04 · 能量滑板公園', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('E04a')
+  await slide('起點高度', 8)
+  await slide('跳台高度', 3)
+  await hit('出發', '查驗紀錄')
+  await won()
+  await start('E04b')
+  await slide('煞車地毯長度', 6)
+  await hit('出發', '停進車庫')
+  await won()
+  await start('E04c')
+  await hit('1 吃下果實', '2 陽光照射', '2 吃下果實', '4 植物光合作用', '3 細胞呼吸', '4 吃下果實')
+  await slide('食物化學能', 1600)
+  await slide('分配給做功', 400)
+  await hit('登上起點')
+  await won()
+})

@@ -1,0 +1,17 @@
+node_modules/
+build-cache/
+playtest/
+.DS_Store
+# Rebuildable output and local configuration
+/index.html
+/tidepool/
+/release/*.zip
+!/release/放學遊戲社-98款遊戲.zip
+!/science/public/
+!/science/public/**
+.env
+.env.local
+.env.*.local
+*.log
+test-results*/
+playwright-report/

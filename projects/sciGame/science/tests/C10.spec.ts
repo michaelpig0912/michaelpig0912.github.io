@@ -1,0 +1,20 @@
+import { test } from './game-session'
+import { play } from './play'
+test('C10 · 溫泉配水師', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('C10a')
+  await slide('50 度熱水', 200)
+  await slide('20 度冷水', 200)
+  await hit('開閥混合', '確認交貨')
+  await won()
+  await start('C10b')
+  await hit('花崗岩')
+  await slide('質量', 1)
+  await slide('加熱時間', 20)
+  await hit('開始蓄熱', '確認交貨')
+  await won()
+  await start('C10c')
+  await slide('熱石數量', 2)
+  await hit('投入熱石', '確認交貨')
+  await won()
+})

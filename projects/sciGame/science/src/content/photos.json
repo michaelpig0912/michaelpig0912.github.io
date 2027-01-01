@@ -1,0 +1,34 @@
+[
+  {
+    "name": "paramecium",
+    "title": "Paramécium caudátum.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Param%C3%A9cium_caud%C3%A1tum.jpg",
+    "by": "MTadey",
+    "license": "CC BY 4.0",
+    "ref": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "name": "spirogyra",
+    "title": "Spirogyra Under Light Microscope.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Spirogyra_Under_Light_Microscope.jpg",
+    "by": "Motherdragonair",
+    "license": "CC BY 4.0",
+    "ref": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "name": "yeast",
+    "title": "Saccharomyces cerevisiae SEM.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Saccharomyces_cerevisiae_SEM.jpg",
+    "by": "Mogana Das Murtey & Patchamuthu Ramasamy",
+    "license": "CC BY 3.0",
+    "ref": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+    "name": "bacillus",
+    "title": "Bacillus subtilis light micrograph.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Bacillus_subtilis_light_micrograph.jpg",
+    "by": "So-loll",
+    "license": "CC0 1.0",
+    "ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+  }
+]

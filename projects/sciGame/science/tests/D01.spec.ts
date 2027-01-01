@@ -1,0 +1,20 @@
+import { test, expect } from './game-session'
+import { play } from './play'
+test('D01 · 消失的重量', async ({ page }) => {
+  const { start, hit, slide, won, stage } = play(page)
+  await start('D01a')
+  await hit('播放反應')
+  await slide('逸出質量', 4)
+  await hit('放回收集袋', '結算總質量')
+  await won()
+  await start('D01b')
+  await hit('播放反應', '架上 · 秤外', '播放反應', '與瓶子一起上秤', '播放反應')
+  await expect(stage).toContainText('開口 架上 秤上')
+  await hit('結算總質量')
+  await won()
+  await start('D01c')
+  await slide('時間游標', 2)
+  await slide('交換熱量', 6)
+  await hit('交回紀錄')
+  await won()
+})

@@ -1,0 +1,70 @@
+.lab{--tint:#dcefe7;--soft:#f2eddc}
+.series-D{--tint:#fae9c7}
+.series-E{--tint:#e0e7fb}
+.series-F{--tint:#dcebf0}
+.series-X{--tint:#efe1f0}
+.lab .quest{--soft:var(--tint);align-items:start;grid-template-columns:minmax(0,1.45fr) minmax(309px,1fr)}
+.lab .stage,.lab .deck{align-self:start}
+.lab .stage{background:#fffdf3}
+.lab .deck,.lab .stage{font-variant-numeric:tabular-nums}
+.lab .caption{padding:10px 14px;border-top:2px solid #30284b;font-size:15px;line-height:1.48;overflow-wrap:anywhere}
+.lab .caption b{color:#155e58}
+.lab .scene text{font-family:var(--body);font-variant-numeric:tabular-nums}
+.lab .scene.drag{touch-action:none;cursor:crosshair}
+.lab .deck{gap:11px}
+.lab .game-btn{min-height:43px}
+.lab .ctrl-row{gap:8px}
+.lab .nudge .game-btn{max-width:48px;min-width:42px;font-size:19px}
+.lab .nudge span{flex:1;text-align:center}
+.lab .nudge span b{white-space:nowrap;color:#15534c}
+.lab .slide{gap:1px}
+.lab .slide input{height:30px;cursor:ew-resize}
+.lab .slide>span{font-size:15px}
+.lab .slide b{color:#15564a}
+.lab .deck>p{font-size:15px}
+.readouts{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.readouts div{flex:1;text-align:center;background:#ffffffb5;border-bottom:2px solid #4036572e;padding:6px 4px;border-radius:3px}
+.readouts dt{font:550 13px/1.4 var(--body);color:#494666}
+.readouts dd{margin:2px 0 0;font-weight:750;color:#1a5049;line-height:1.3}
+.lab .clue{margin-top:10px;font-size:15px;color:#484259}
+.clue summary{cursor:pointer;font-weight:650;padding-block:4px;min-height:32px;width:fit-content}
+.lab table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;line-height:1.5;text-align:center}
+.lab td,.lab th{padding:5px 3px;border:1px solid #39355435}
+.lab th{color:#fff6d6;background:#363351;font-weight:600}
+.lab tr.picked td{background:#ffe697}
+.lab table button{width:100%;min-height:38px}
+.lab .ink{background:#332e50;color:#fff3bc}
+.lab .guide{padding:8px 10px;font-size:14px;background:#fffdf1;border-left:4px solid #7769a2}
+.lab .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lab .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lab .toggles button{display:grid;gap:1px;padding:6px 3px;align-content:center}
+.lab .toggles small{font-weight:550;font-size:13px}
+.lab .ct{font-weight:650;color:#23524b}
+.lab .stage .ctrl-row{padding:9px}
+.lab .scene .turn{transition:transform .28s}
+.lab .game-btn.main{color:white;background:#176554}
+.lab .game-btn:disabled{cursor:default;opacity:.57}
+.lab .game-btn[aria-pressed=true]{color:#fff9e6;background:#44376a;border-color:#2e2158}
+@media(max-width:800px){
+ .lab .quest{grid-template-columns:minmax(0,1fr)}
+ .lab .stage{max-width:570px}
+ .lab .deck{gap:8px}
+ .lab .caption{font-size:14px;padding:8px 10px}
+ .lab .ctrl-row{gap:7px}
+ .lab .deck>p,.lab table{font-size:14px}
+ .lab .deck .game-btn{min-height:42px}
+ .lab .clue{font-size:14px}
+}
+@media(max-width:375px){
+ .lab .caption{padding:7px;font-size:13px}
+ .lab .ctrl-row{gap:6px}
+ .lab table,.lab .guide,.lab .deck .game-btn{font-size:13px}
+ .readouts dd{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.lab .turn{transition:none}}
+.land{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;gap:5px;background:#fbf7e8}
+.land button{position:relative;min-height:48px;border:2px solid #373657;border-radius:3px;box-shadow:0 2px #393252;font-size:15px;line-height:1.3;align-content:center}
+.land button span{display:block;font-size:12px;font-weight:500}
+.lab .schedule td{padding:2px}
+.lab .schedule td button{min-height:40px;font-size:16px;border-radius:3px}
+.lab .scene.map{cursor:crosshair;touch-action:manipulation}

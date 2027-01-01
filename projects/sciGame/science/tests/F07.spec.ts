@@ -1,0 +1,23 @@
+import { test } from './game-session'
+import { play } from './play'
+test('F07 · 潮間帶攝影師', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('F07a')
+  await slide('拍攝時間', 360)
+  await hit('按快門')
+  await slide('拍攝時間', 410)
+  await hit('按快門')
+  await won()
+  await start('F07b')
+  await slide('拍攝時間', 360)
+  await hit('20 秒')
+  await slide('起拍秒數', 8)
+  await hit('連拍四張')
+  await won()
+  await start('F07c')
+  await slide('日記日期', 3)
+  await hit('朔', '歸檔')
+  await slide('日記日期', 10)
+  await hit('上弦', '歸檔')
+  await won()
+})

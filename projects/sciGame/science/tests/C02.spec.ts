@@ -1,0 +1,21 @@
+import { test } from './game-session'
+import { play } from './play'
+test('C02 · 迷你修車廠', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('C02a')
+  await slide('左端', 2.2)
+  await slide('右端', 7.6)
+  await slide('替換件', 5.4)
+  await hit('裝上車軸')
+  await won()
+  await start('C02b')
+  await hit('10 片')
+  await slide('單片厚度', 1.3)
+  await hit('試裝墊片')
+  await won()
+  await start('C02c')
+  await hit('乘 4', 'cm')
+  await slide('下單長度', 15.2)
+  await hit('送出工單')
+  await won()
+})

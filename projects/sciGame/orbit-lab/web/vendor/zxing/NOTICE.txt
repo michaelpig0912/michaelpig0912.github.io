@@ -1,0 +1,10 @@
+ZXing-WASM 3.1.9 — https://github.com/Sec-ant/zxing-wasm
+The files share.js, reader/index.js and zxing_reader.wasm are the unmodified
+reader build distributed on npm as zxing-wasm@3.1.9. See LICENSE.txt (MIT).
+
+The reader includes ZXing-C++ and the ZXingWasm.cpp bindings, both licensed
+under the Apache License 2.0. See LICENSE-Apache-2.0.txt.
+https://github.com/zxing-cpp/zxing-cpp/tree/16f1d281f280700abb73ea14b16f6af197a98a09
+https://github.com/Sec-ant/zxing-wasm/tree/v3.1.9/src/cpp
+
+WASM SHA-256: 98354cd653ca45dd875673c34ab4b0e995672f3eda758d6ab79a1ed8b77811f1

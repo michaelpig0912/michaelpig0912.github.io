@@ -1,0 +1,59 @@
+{
+  "name": "science-island-tw",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && node tools/credits.mjs && vite build && node tools/offline.mjs",
+    "build:pages": "node tools/credits.mjs && vite build --mode pages && node tools/offline.mjs --pages",
+    "build:portable": "node tools/credits.mjs && vite build --mode portable && node tools/portable.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --import tsx --test tests/*.test.ts tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "test:offline": "playwright test -c playwright.offline.config.ts",
+    "test:rules": "node tools/test-rules.mjs",
+    "test:catalog": "node --import tsx tools/check-catalog.mjs",
+    "serve": "node tools/serve.mjs",
+    "format": "prettier --write 'src/**/*.{ts,tsx,css}' 'tests/**/*.{ts,mjs}' 'tools/*.{mjs,js}' '*.config.ts'",
+    "art": "node tools/prepare-art.mjs",
+    "test:editions": "node tools/test-editions.mjs",
+    "test:payload": "node tools/test-payload.mjs",
+    "test:classroom": "node tools/test-classroom.mjs",
+    "test:restart": "node tools/test-restart.mjs",
+    "test:accounts": "node tools/test-accounts.mjs",
+    "guide": "node tools/guide.mjs",
+    "package:site": "node tools/package-site.mjs",
+    "classroom": "node tools/serve.mjs --classroom",
+    "verify": "npm run check && npm run test:catalog && npm test && npm run build"
+  },
+  "dependencies": {
+    "firebase": "12.7.0",
+    "lucide-react": "0.468.0",
+    "qrcode": "1.5.4",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.0",
+    "@fontsource/huninn": "6.0.0",
+    "@playwright/test": "1.58.2",
+    "@types/node": "^22.15.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "fake-indexeddb": "^6.0.0",
+    "jsqr": "1.4.0",
+    "prettier": "3.8.1",
+    "sharp": "0.34.5",
+    "subset-font": "2.10.0",
+    "tsx": "^4.20.6",
+    "typescript": "5.9.3",
+    "vite": "7.3.7"
+  }
+}

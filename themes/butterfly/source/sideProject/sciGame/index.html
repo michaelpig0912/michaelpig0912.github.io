@@ -454,6 +454,39 @@ main {width:min(89%,1192px);margin:0 auto;padding:4px 0 42px}
  #unit-nav button{gap:4px;font-size:15px}
  #unit-number{font-size:13px}
 }
+/* The classroom tools sit one step below the four subject doors. */
+.school-door {display:flex;align-items:center;justify-content:space-between;gap:10px 24px;max-width:750px;margin:clamp(24px,5.1svh,48px) auto 0;padding:9px 20px;background:#1d233e;border:2px solid #424567;border-radius:10px;box-shadow:0 4px #0a1026;color:#dedff7}
+.school-door a {display:inline-flex;gap:9px;align-items:center;min-height:41px;padding:3px;color:inherit;font:550 16px var(--body);text-decoration:none;border-radius:4px}
+.school-door a:hover {background:#302f55;color:var(--sun)}
+.school-door #school {font:19px var(--street);color:#a9ebbb}
+.school-door>div {display:flex;align-items:center;gap:24px}
+.school-door svg {width:22px;height:22px}
+#edition{margin-left:auto;color:#aae8db;background:#23374c;border:1px solid #4d7079;border-radius:6px;font:600 14px var(--body);padding:5px 10px}
+#edition:not([hidden])+#actions {margin-left:2px}
+#edition:not([hidden])+#actions:empty{display:none}
+@media(max-width:780px){
+ .school-door{padding:10px 14px;gap:10px;max-width:520px;flex-direction:column;align-items:stretch}
+ .school-door>div {justify-content:space-around;gap:4px;border-top:1px solid #434365;padding-top:4px}
+ .school-door #school {justify-content:center;font-size:18px}
+ .school-door a{justify-content:center;font-size:14px;min-height:39px}
+ .bar:has(#edition:not([hidden])) h2{display:none}
+ .bar:has(#edition:not([hidden])){gap:6px;padding-inline:9px}
+ #edition{font-size:13px;padding-inline:7px}
+}
+@media(max-width:420px){
+ .bar:has(#edition:not([hidden])) #home span{display:none}
+ .bar:has(#edition:not([hidden])) #home{min-width:32px;justify-content:center}
+ .bar:has(#edition:not([hidden])) #actions{gap:2px}
+ .school-door{padding:7px;gap:3px}
+ .school-door a{font-size:13px}
+ .choosing main{padding-top:clamp(16px,2.8svh,26px)}
+ .school-door{margin-top:clamp(18px,3.4svh,28px)}
+ .school-door a{min-height:38px}
+ .school-door #school{font-size:17px}
+ .school-door>div a{padding:0 5px}
+ .choosing #choices{gap:clamp(12px,2.1svh,18px)}
+ .choosing #choices a{height:clamp(124px,22.7svh,200px)}
+}
 </style>
 <!-- Cubic 11
 [Cubic 11]
@@ -617,6 +650,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <a href="#grade9" data-view="grade9"><span>國三</span></a>
       <a href="#cross" data-view="cross"><span>跨領域課程</span></a>
     </nav>
+    <section class="school-door" aria-label="自然探險島">
+      <a id="school" title="自然探險島・92 款課堂遊戲" href="#science"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2zm9 2v15" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></svg><span>自然探險島</span></a>
+      <div><a href="#science/code">輸入任務碼</a><a href="#science/missions">課堂索引</a><a href="#science/offline">離線遊戲</a></div>
+    </section>
     <div id="library" hidden>
       <div class="tools">
         <button id="return"><svg aria-hidden="true"><use href="#back"/></svg><span>回首頁</span></button>
@@ -656,16 +693,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="bar">
     <button id="home"><svg aria-hidden="true"><use href="#back"/></svg><span>回清單</span></button>
     <h2></h2>
+    <button id="edition" hidden></button>
     <div id="actions"></div>
     <button class="fullscreen" aria-label="全螢幕" title="全螢幕"><svg><use href="#expand"/></svg></button>
   </div>
   <div id="screen"></div>
 </div>
 <div id="toast" role="status" hidden></div>
+<script type="application/json" id="doc-science" data-src="science/"></script>
 <script type="application/json" id="doc-orbit" data-src="orbit-lab/"></script>
 <script type="application/json" id="doc-tide" data-src="games/tide.html?v=5d5c7fad9cd6"></script>
-<script type="application/json" id="doc-fab" data-src="games/fab.html?v=b418dd90fee2"></script>
-<script type="application/json" id="doc-compute" data-src="games/compute.html?v=a84290cf4d84"></script>
+<script type="application/json" id="doc-fab" data-src="games/fab.html?v=616d31103387"></script>
+<script type="application/json" id="doc-compute" data-src="games/compute.html?v=425a6237d893"></script>
 <script type="application/json" id="doc-pilot" data-src="games/pilot.html?v=6d54543e5cc4"></script>
 <script>window.Arcade={covers:{}}</script>
 <script>
@@ -911,9 +950,23 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
       ctx.fillStyle=c
       for(const p of mask)if(!base||bottom[p%100]===Math.floor(p/100))ctx.fillRect(x0+(p%100)*k-pad,y0+Math.floor(p/100)*k-pad,k+2*pad,k+2*pad+depth)
     }
+    // On phones, separate fine strokes from the telephone wires behind the sign.
+    const compact=w/(window.devicePixelRatio||1)<355
+    if(compact){
+      const pad=Math.max(1,Math.min(x0,y0,Math.floor(k*2.15)))
+      const X=x0-pad,Y=y0-pad,W=97*k+2*pad,H=18*k+2*pad
+      const cut=Math.max(2,Math.round(k*1.2))
+      ctx.fillStyle='#211c3f'
+      ctx.fillRect(X+cut,Y,W-2*cut,H)
+      ctx.fillRect(X,Y+cut,W,H-2*cut)
+      ctx.fillStyle='#4f3b62'
+      ctx.fillRect(X+cut,Y, W-2*cut,Math.max(1,Math.floor(k/2)))
+      ctx.fillStyle='#b64e53'
+      ctx.fillRect(X+cut,Y+H-1,W-2*cut,Math.min(k,h-Y-H+1))
+    }
     layer(edge+fat,2*k,'#1c1839')
-    layer(fat,Math.ceil(1.8*k),'#b84243',true)
-    layer(fat,Math.ceil(1.4*k),'#ff9748',true)
+    if(!compact)layer(fat,Math.ceil(1.8*k),'#b84243',true)
+    if(!compact)layer(fat,Math.ceil(1.4*k),'#ff9748',true)
     layer(fat+edge,0,'#241c3e')
     const g=ctx.createLinearGradient(0,y0,0,y0+17*k)
     g.addColorStop(0,'#fffde9');g.addColorStop(.68,'#fff3bc');g.addColorStop(1,'#ffda69')
@@ -1234,7 +1287,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     }
   }
 
-  function traveler({r,l,p,o}){
+  function traveler({r,l,p,o,ctx},compact=false){
     // Traveller, facing the water under a vermilion paper umbrella
     const k='#282440'
     r(100,52,13,12,k);r(101,61,4,12,k);r(108,61,4,12,k)
@@ -1245,6 +1298,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     l(99,47,97,54,'#ffe58b',2);l(113,49,115,55,'#a64634',2)
     r(103,47,10,11,k);r(104,48,8,9,'#87534d');r(105,48,6,3,'#cf8452')
     r(107,50,2,2,'#f5c772');r(108,53,4,1,'#5f3542')
+    if(compact){ctx.save();ctx.translate(0,4)}
     l(96,53,115,23,k,2)
     o(115,24,31,20,'#761f3b');o(115,23,30,19,'#fe5632');o(115,26,29,17,'#dc3028')
     for(let i=0;i<18;i++){
@@ -1254,12 +1308,13 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     r(103,5,9,1,'#ff9254');l(93,10,101,7,'#ff9254')
     o(115,23,4,3,'#9c2429');o(115,22,2,2,k)
     o(131,17,4,3,'#ffe6a3');o(133,16,4,3,'#dd3226')
+    if(compact)ctx.restore()
     o(105,41,7,6,k);o(103,41,6,4,'#3a2940')
     l(99,40,96,43,k);l(111,40,114,44,k,2);r(99,44,12,2,k)
   }
   A.illustrate('tide','ocean',q=>{
-    q.o(40,65,32,4,'#284960')
-    q.move(-74,-5,()=>traveler(q))
+    q.o(40,64,32,4,'#284960')
+    q.move(-74,-7,()=>traveler(q,true))
     q.twinkle(70,42)
   })
 
@@ -1750,9 +1805,9 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     for(const x of [7,13,19,25]) l(x,65,x+3,62,gold,2);
   }
 
-  function bulb(q) {
+  function bulb(q,compact=false) {
     const {r,l,o,p,star} = q;
-    for (const n of [33,28,23,19,16]) o(66,29,n,n,'#ffe06129');
+    for (const n of (compact?[20,19,17,16]:[33,28,23,19,16])) o(66,29,n,n,'#ffe06129');
     r(64,0,5,13,ink); r(65,0,1,10,'#527182');
     r(59,7,15,11,ink); r(61,8,11,8,'#586272'); r(63,8,3,7,'#a4b7b6');
     for(const y of [9,12]) {r(58,y,17,2,ink); r(60,y,11,1,'#829ba3');}
@@ -1768,12 +1823,17 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     star(52,10,white,2); star(88,36,white,2); star(77,49,gold,2);
   }
 
-  function wrench(q) {
+  function wrench(q,compact=false) {
     const {o,r,l,p} = q;
     // 開口扳手，亮面朝著工作燈。
+    if(compact){
+      l(63,55,85,72,ink,10); l(64,56,86,73,'#47718f',8);
+      l(65,56,87,73,'#aeccd2',5); l(66,56,88,73,'#fff4ae',2);
+    }else{
     l(63,55,94,79,ink,10); l(64,56,95,80,'#47718f',8);
     l(65,56,96,80,'#aeccd2',5); l(66,56,97,80,'#fff4ae',2);
     l(69,61,93,80,'#6288a1',2);
+    }
     p(ink,51,53,60,58,64,55,63,52,56,48,61,46,68,47,74,52,74,61,69,67,60,67,53,63,51,58);
     p('#5384a2',53,56,60,60,66,56,65,51,61,48,67,49,72,53,72,60,68,65,60,65,55,62);
     p('#badad9',53,56,60,60,66,56,65,51,61,48,67,49,72,53,71,58,66,63,60,63,55,61);
@@ -1814,14 +1874,14 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
   };
   A.illustrate('wire','machine',q=>{
     const {o,p,r,l,move,ctx}=q
-    move(-49,-4,()=>bulb(q))
+    move(-45,0,()=>bulb(q,true))
     o(52,54,22,13,ink);o(52,54,20,11,'#237ca5')
     p(white,34,48,57,48,47,64)
-    move(77,12,()=>{ctx.scale(-1,1);face(q,true)})
-    move(-48,-10,()=>wrench(q))
+    move(76,12,()=>{ctx.scale(-1,1);face(q,true)})
+    move(-48,-14,()=>wrench(q,true))
     o(37,60,9,8,ink);o(37,59,7,6,white);l(33,56,35,58,'#da955c')
     r(1,66,78,3,ink);r(1,67,78,1,'#d68750')
-    o(66,63,8,6,ink);o(66,62,6,4,white)
+    o(66,62,8,6,ink);o(66,61,6,4,white)
   })
   A.illustrate('malt','dark',q=>{
     q.move(-65,-21,()=>caramel(q))
@@ -2097,7 +2157,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
         l(x,y,x+dx,y+dy,spark);
         if(front>0){
           r(x+dx,y+dy+1,3,4,'#b55d43');r(x+dx,y+dy+1,1,3,gold);
-          r(x+dx-1,y+dy+4,4,2,navy);r(x+dx-1,y+dy+4,3,1,spark);
+          r(x+dx-1,y+dy+3,4,3,navy);r(x+dx-1,y+dy+4,3,1,spark);
         }
       }
     }
@@ -2465,9 +2525,43 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     star(51,45,white,3);star(70,49,gold,2);star(100,20,white,2);
   }
   A.illustrate('A02','lab',q=>{
-    q.move(-37,-7,()=>scope(q,'#346085','#a1efd9','#429aad','#304470'))
+    // The wide hero artwork has a long cast shadow. Recompose its stand,
+    // eyepiece and objectives on the small grid so they still read at 1×.
+    const {p,r,l,o,box,plank,twinkle}=q
+    const blue='#346085',ice='#a1efd9',sea='#429aad',slate='#304470'
+    p(ink,43,16,54,16,65,22,71,31,71,46,62,59,47,59,56,42,55,31,45,27)
+    p(sea,46,18,54,18,64,24,69,32,69,45,60,58,50,58,59,44,57,30,46,25)
+    p(ice,48,18,54,18,64,24,66,30,61,29,55,23,48,22)
+    l(66,40,59,53,ice,2)
+    for(const [x,y,d] of [[60,32,8],[65,45,5]]){
+      o(x,y,d+1,d+1,ink);o(x,y,d,d,blue);o(x-1,y-1,d-1,d-1,sea)
+      o(x,y,d-3,d-3,slate);r(x-3,y-d+1,4,1,white);r(x-1,y-2,2,2,ice)
+    }
+    // Mirror, slide and stage
+    box(19,51,17,8,blue,ink);box(21,51,13,4,gold,ink)
+    plank(6,45,48,7,sea,blue,ice)
+    r(14,42,24,3,ice);r(15,42,15,1,white);o(25,43,3,1,'#f15c6a')
+    p(ink,10,57,65,57,74,63,74,68,4,68,4,63)
+    p(blue,12,59,64,59,72,64,72,66,6,66,6,64)
+    p('#8ee0d4',12,59,62,59,68,63,8,63)
+    r(14,59,37,2,white);r(9,63,54,1,ice)
+    box(49,61,11,5,ink,ink);r(51,62,5,2,'#6ce581')
+    // Turret and golden objectives
+    q.stroke(22,32,19,37,3,'#e68136');q.stroke(32,33,36,37,3,gold)
+    p(ink,20,23,44,30,41,37,16,29)
+    l(20,25,40,32,slate,3);l(19,27,40,34,sea)
+    p(ink,38,7,55,13,41,32,20,25)
+    p(white,39,9,52,14,40,30,24,24)
+    p('#80cace',45,12,52,14,40,30,31,26)
+    p(sea,49,13,52,14,40,30,37,28)
+    l(30,22,42,10,ice,2);l(26,22,41,27,slate,2)
+    p(ink,45,3,60,8,53,17,37,11)
+    p(blue,46,5,57,9,52,15,40,10);l(46,6,43,10,ice,2)
+    q.stroke(44,3,58,8,2,sea);l(45,3,49,4,white)
+    q.stroke(37,10,52,15,2,gold);l(38,10,41,11,white)
+    twinkle(12,19);twinkle(69,12)
   })
-  function sprout({r,l,p,o,star},moss,lime,lemon,wood){
+  function sprout({r,l,p,o,star},moss,lime,lemon,wood,compact=false){
     // 小芽。兩片葉以深色輪廓從逆光中跳出。
     const edge='#20352e', green='#62c331', yellow='#dff64e';
     p(edge,78,41,77,30,81,20,85,20,83,30,84,41);
@@ -2503,12 +2597,12 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
       o(x<80?66:94,53,3,1,'#ff9049');r(x<80?64:92,52,3,1,'#ffcf66');
     }
     r(76,52,9,2,ink);r(77,54,7,2,ink);r(78,56,5,1,ink);r(78,54,5,2,'#ff804d');
-    for(const [x,y] of [[42,36],[115,28],[40,60],[20,36],[107,62],[125,37],[146,68],[56,55]]){
+    for(const [x,y] of compact?[[45,36],[111,29],[49,61],[108,62]]:[[42,36],[115,28],[40,60],[20,36],[107,62],[125,37],[146,68],[56,55]]){
       star(x,y,white,2);r(x+5,y-4,1,1,white);
     }
   }
   A.illustrate('A15','grove',q=>{
-    q.move(-40,-6,()=>sprout(q,'#17674a','#a9ea49','#fffca1','#793749'))
+    q.move(-40,-6,()=>sprout(q,'#17674a','#a9ea49','#fffca1','#793749',true))
   })
 })(Arcade);
 
@@ -2532,10 +2626,10 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     l(63,3,51,10,'#6c82c5');l(56,7,51,10,'#b5e2ed');r(50,10,3,1,ivory)
     // A mottled solar surface, with a stepped corona reaching the left edge.
     }
-    const sx=compact?55:22,sy=compact?21:36
+    const sx=compact?58:22,sy=compact?26:36
     ctx.save()
     if(compact){
-      for(const [d,c] of [[19,'#ff803946'],[14,'#ff854a'],[12,'#ffe181'],[10,'#ffb736']])o(sx,sy,d,d,c)
+      for(const [d,c] of [[17,'#ff803946'],[14,'#ff854a'],[12,'#ffe181'],[10,'#ffb736']])o(sx,sy,d,d,c)
       o(sx-1,sy-1,9,9,'#ffe45b')
       for(let j=0;j<12;j++){
         const a=j*Math.PI/6,dx=Math.cos(a),dy=Math.sin(a)
@@ -2555,12 +2649,12 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     }
     }
     ctx.restore()
-    const cx=80,cy=compact?48:40
+    const cx=80,cy=compact?46:40
     // Draw the far and near arcs on opposite sides of the Earth.
     function orbit(start){
       for(let t=start;t<start+Math.PI;t+=.012){
         const x=Math.cos(t)*(compact?37:51),y=Math.sin(t)*17
-        r(cx+x,cy+2+y-x*(compact ? .7 : .27),1,1,start?'#bcefe2af':'#849add')
+        r(cx+x,cy+2+y-x*(compact ? .545 : .27),1,1,start?'#bcefe2af':'#849add')
       }
     }
     orbit(0)
@@ -2603,7 +2697,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     orbit(Math.PI)
     // The Moon is lit from the same side as Earth.
     ctx.save()
-    if(compact)ctx.translate(-20,0)
+    if(compact)ctx.translate(-20,2)
     o(124,21,13,13,night);o(124,21,12,12,'#9294be')
     o(124,21,11,11,'#f9edd4');o(129,22,9,10,'#57568b')
     for(const [x,y,d,c] of [[118,17,3,'#bab4bc'],[116,24,2,'#d8c7bf'],[122,27,2,'#b6aeba'],[125,14,2,'#9294be'],[129,23,3,'#403e72'],[133,18,1,'#373460']]){
@@ -2750,7 +2844,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     for(let y=22;y<51;y+=4)for(let x=13;x<37;x+=5)q.r(x+(y%3),y,2,1,'#dfbb89')
     q.ball(25,36,6,red,wine)
     for(let i=0;i<3;i++){q.ball(46+8*i,27,6,'#7bc751',jade);q.ball(46+8*i,43,6,orange,'#a03635',sun,8)}
-    q.stroke(19,4,72,25,2,'#ffd980');q.stroke(16,9,72,28,2,'#ffe29b');q.twinkle(9,10)
+    q.stroke(19,4,72,25,2,'#ffd980');q.stroke(16,11,72,29,2,'#ffe29b');q.twinkle(9,10)
   })
   tile('A07','machine',q=>{
     q.plank(4,48,72,16,'#415476','#293557','#d3ede3')
@@ -2764,8 +2858,8 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
   })
   tile('A08','grove',q=>{
     const {l,p,stroke,ball}=q
-    ball(60,14,11,sun,orange)
-    for(let i=0;i<8;i++){const t=i*Math.PI/4;l(60+Math.cos(t)*14,14+Math.sin(t)*14,60+Math.cos(t)*18,14+Math.sin(t)*18,sun,2)}
+    ball(61,18,9,sun,orange)
+    for(let i=0;i<8;i++){const t=i*Math.PI/4;l(61+Math.cos(t)*11,18+Math.sin(t)*11,61+Math.cos(t)*15,18+Math.sin(t)*15,sun,2)}
     p(ink,9,58,10,40,18,24,34,18,56,23,53,45,44,54,28,61)
     p(jade,11,56,12,40,20,25,34,20,54,24,51,44,43,52,28,59)
     p(lime,11,56,12,41,20,26,35,21,54,24,39,28,21,43)
@@ -2786,14 +2880,14 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     q.plank(22,57,33,7,'#86bde3',blue,paper)
     q.r(15,36,50,3,cool);q.smile(39,46,9)
     q.stroke(31,13,70,1,2,'#f1a24c');q.stroke(32,16,73,10,2,'#ffcd71')
-    q.ball(31,16,4,paper,'#d68142');q.twinkle(16,13)
+    q.ball(31,14,4,paper,'#d68142');q.twinkle(16,13)
   })
   tile('A10','grove',q=>{
     q.p(ink,19,64,32,48,29,22,45,19,46,51,61,64)
     q.p('#a95436',23,62,34,49,31,21,43,21,45,53,56,62)
     q.stroke(34,56,34,18,3,cool);q.stroke(41,17,41,56,3,sun)
     q.p(cool,30,30,35,21,40,30);q.p(sun,37,47,47,47,42,55)
-    for(const [x,y,d] of [[21,23,12],[54,22,13],[38,15,14]])q.ball(x,y,d,'#77c84e',jade,'#d4ef72')
+    for(const [x,y,d] of [[21,23,12],[55,21,13],[38,15,14]])q.ball(x,y,d,'#77c84e',jade,'#d4ef72')
     q.plank(49,39,21,18,'#d98542','#914437','#ffcc67')
     q.r(57,40,5,10,paper);q.twinkle(14,43)
   })
@@ -2804,7 +2898,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
       q.o(x,y,d*.5,d*.24,wine);q.o(x,y+1,d*.36,d*.16,'#dd423e')
       q.r(x-3,y+b*.5,6,2,'#ff8a68')
     }
-    for(const [x,y] of [[54,12],[64,16],[21,46],[29,51]])q.ball(x,y,5,cool,blue)
+    for(const [x,y] of [[54,10],[65,13],[21,46],[29,51]])q.ball(x,y,5,cool,blue)
     q.twinkle(61,33)
   })
   tile('A12','night',q=>{
@@ -2830,7 +2924,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     q.twinkle(44,40)
   })
   tile('A14','dawn',q=>{
-    q.stroke(37,39,37,66,6,'#a55647')
+    q.stroke(37,39,37,60,6,'#a55647')
     q.plank(18,14,45,35,'#dc4243',wine,'#ffb362')
     q.ball(22,31,16,'#f57348',wine)
     q.box(8,28,28,20,wine)
@@ -2944,6 +3038,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     q.box(17,39,20,23,wine)
     q.l(18,40,34,59,paper,2);q.l(34,40,18,59,paper,2)
     q.stroke(58,23,58,65,3,jade)
+    q.p(ink,49,27,60,23,68,27,68,42,60,52,49,42)
     for(let y=0;y<5;y++)for(let x=0;x<3;x++)q.ball(53+x*6,19+y*6,3,sun,orange)
     q.p(ink,41,32,60,51,77,30,70,55,61,60,48,55)
     q.p(jade,44,37,60,54,74,35,68,54,61,58,49,53)
@@ -3025,7 +3120,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     arrow(q,37,34,1,lime);arrow(q,43,36,-1,sun);q.twinkle(12,11)
   })
   tile('B16','grove',q=>{
-    q.p(ink,2,67,24,33,53,33,80,67)
+    q.p(ink,2,67,24,33,53,33,78,67)
     q.p('#606284',6,66,26,34,51,34,75,66)
     for(let j=0;j<3;j++)q.r(39,40+j*10,3,6,paper)
     q.plank(3,25,74,13,'#7b994f','#485735',lime);q.r(8,34,9,24,ink);q.r(63,34,9,24,ink)
@@ -3034,7 +3129,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     q.ball(53,12,7,'#e8ae78','#9d5b3a')
     for(const x of [32,44,49])q.r(x,22,3,6,ink)
     q.o(57,12,1,1,ink);q.l(49,10,45,3,ink,2);q.l(45,7,41,6,ink,2)
-    q.leaf(18,25,-1);q.leaf(62,25)
+    q.leaf(22,25,-1);q.leaf(57,26)
   })
   tile('B17','ocean',q=>{
     fish(q,38,39)
@@ -3052,9 +3147,9 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     q.plank(30,22,20,34,'#f9ebc1','#bf7760','#fff8dc')
     q.box(34,41,12,15,'#734662')
     q.ball(40,31,6,paper,orange);q.l(40,27,40,31,ink);q.l(40,31,43,31,ink)
-    for(let i=0;i<3;i++)q.ball(23+i*16,11-i%2*4,11,'#98aec9','#5e6e9f',cool,7)
+    for(let i=0;i<3;i++)q.ball(23+i*16,13-i%2*3,11,'#98aec9','#5e6e9f',cool,7)
     for(let i=0;i<7;i++)q.l(11+i*10,15,7+i*10,24,'#78e9fc',2)
-    q.r(0,53,80,11,'#2776bcbf')
+    q.r(2,53,76,11,'#2776bcbf')
     for(let i=0;i<10;i++)q.r(2+i*7,54+i%3*3,9,1,cool)
   })
   function bird(q,x,y){
@@ -3178,7 +3273,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     q.plank(21,23,38,26,orange,wine,sun)
     q.r(23,21,32,7,red);q.r(24,31,31,6,'#ffca68')
     q.r(26,19,4,19,'#fff5beab')
-    q.o(48,50,3,7,red);q.o(48,60,2,3,rose)
+    q.o(48,50,3,7,red);q.o(48,59,2,3,rose)
     q.smile(40,23,7);q.twinkle(12,31);q.twinkle(63,13)
   })
   tile('C6','space',q=>{
@@ -3194,7 +3289,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     q.ball(39,31,14,cool,blue,paper,12)
     q.r(33,12,12,15,ink);q.r(35,14,8,14,cool);q.box(31,11,16,5,paper)
     q.o(38,34,10,6,purple);q.r(33,29,6,2,rose)
-    for(const [x,y,d] of [[36,5,3],[47,6,2],[53,16,4]])q.ball(x,y,d,lime,jade)
+    for(const [x,y,d] of [[36,5,3],[47,6,2],[56,15,4]])q.ball(x,y,d,lime,jade)
     q.twinkle(14,26)
   })
   tile('D2','machine',q=>{
@@ -3249,9 +3344,9 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
   tile('E1','space',q=>{
     q.ball(55,17,13,'#46b9d5',blue,cool)
     q.p(lime,46,9,53,5,61,9,60,14,54,15,53,23,49,15)
-    q.o(38,67,48,12,slate)
-    q.o(38,65,45,10,'#b3b5d6')
-    for(const x of [9,17,62])q.o(x,65,5,2,slate)
+    q.o(39,61,38,7,slate)
+    q.o(39,60,36,6,'#b3b5d6')
+    for(const x of [11,25,63])q.o(x,62,4,1,slate)
     q.plank(12,47,50,8,'#e8aa61',slate,sun)
     block(q,21,18,28,orange)
     for(const x of [18,52])q.ball(x,55,6,slate,ink,cool)
@@ -3304,7 +3399,7 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
     q.p('#cd7850',20,42,35,14,40,14,29,42)
     q.p(red,31,22,34,13,46,12,52,28,41,22,40,35,35,21)
     q.r(35,14,10,4,sun)
-    for(let i=0;i<4;i++)q.o(37+i%2*6,11-i*3,4+i,3,slate)
+    for(let i=0;i<4;i++)q.o(37+i%2*6,13-i*2.5,4+i,3,slate)
     q.twinkle(14,25)
   })
   tile('E6','space',q=>{
@@ -3424,7 +3519,460 @@ A.pixel={ink,shadow,plum,cream,gold,random,brush,bake,kitty,token,pic};
 
 </script>
 <script>
-Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","chapter":"探究與顯微鏡","unit":"探究、生命現象與顯微鏡","title":"失控的科展攤位","topic":"科學探究","hint":"科展攤位一團亂，帶上三件工具找出真相！","missions":["A01a","A01b","A01c"]},{"id":"A02","course":"grade7","term":"上學期","group":"A1","chapter":"探究與顯微鏡","unit":"探究、生命現象與顯微鏡","title":"細胞失蹤案","topic":"顯微觀察","hint":"轉動鏡頭，把消失在視野裡的細胞找回來！","missions":["A02a","A02b","A02c","A02d"]},{"id":"A03","course":"grade7","term":"上學期","group":"A2","chapter":"細胞與組成層次","unit":"細胞與生物體的組成","title":"細胞修復照相館","topic":"疊圖推理","hint":"拿起描圖筆，為細胞找回失去的樣貌。","missions":["A03a","A03b","A03c"]},{"id":"A04","course":"grade7","term":"上學期","group":"A2","chapter":"細胞與組成層次","unit":"細胞與生物體的組成","title":"細胞泡泡旅館","topic":"粒子沙盒","hint":"替小房客換一池水，看看誰先膨起來。","missions":["A04a","A04b"]},{"id":"A05","course":"grade7","term":"上學期","group":"A2","chapter":"細胞與組成層次","unit":"細胞與生物體的組成","title":"十億倍電梯","topic":"尺度尋寶","hint":"搭上迷你電梯，一路縮小到分子的世界。","missions":["A05a","A05b","A05c"]},{"id":"A06","course":"grade7","term":"上學期","group":"A3","chapter":"養分與消化","unit":"養分、酵素、光合作用與消化","title":"便當鑑識社","topic":"檢測解謎","hint":"便當標籤全糊了！用有限的線索找回營養。","missions":["A06a","A06b"]},{"id":"A07","course":"grade7","term":"上學期","group":"A3","chapter":"養分與消化","unit":"養分、酵素、光合作用與消化","title":"酵素快遞站","topic":"產線經營","hint":"接好酵素產線，趕在時間內交出訂單。","missions":["A07a","A07b"]},{"id":"A08","course":"grade7","term":"上學期","group":"A3","chapter":"養分與消化","unit":"養分、酵素、光合作用與消化","title":"葉子太陽能工廠","topic":"資源經營","hint":"開關氣孔，想辦法撐過乾熱的一整天。","missions":["A08a","A08b","A08c"]},{"id":"A09","course":"grade7","term":"上學期","group":"A3","chapter":"養分與消化","unit":"養分、酵素、光合作用與消化","title":"午餐漂流記","topic":"路線追蹤","hint":"跟著飯粒和油滴，挑戰消化道的重重關卡。","missions":["A09a","A09b","A09c"]},{"id":"A10","course":"grade7","term":"上學期","group":"A4","chapter":"運輸與防禦","unit":"植物運輸、血液循環與防禦","title":"大樹搬家公司","topic":"運輸解謎","hint":"從樹根到葉尖，把糖和水送到對的地方。","missions":["A10a","A10b","A10c"]},{"id":"A11","course":"grade7","term":"上學期","group":"A4","chapter":"運輸與防禦","unit":"植物運輸、血液循環與防禦","title":"紅血球外送員","topic":"循環追蹤","hint":"搶先架好鏡頭，跟拍紅血球的送氧之旅。","missions":["A11a","A11b","A11c","A11d"]},{"id":"A12","course":"grade7","term":"上學期","group":"A4","chapter":"運輸與防禦","unit":"植物運輸、血液循環與防禦","title":"皮膚城夜巡","topic":"城防觀察","hint":"巡邏皮膚城，捕捉防線出動的關鍵時刻。","missions":["A12a","A12b"]},{"id":"A13","course":"grade7","term":"上學期","group":"A5","chapter":"感應與協調","unit":"感應、協調與行為","title":"反應特快車","topic":"反應挑戰","hint":"伸手接住落尺，追上神經傳遞的速度。","missions":["A13a","A13b","A13c"]},{"id":"A14","course":"grade7","term":"上學期","group":"A5","chapter":"感應與協調","unit":"感應、協調與行為","title":"身體的兩套郵局","topic":"時序推理","hint":"兩封訊息同時出發，是誰在背後調節？","missions":["A14a","A14b","A14c"]},{"id":"A15","course":"grade7","term":"上學期","group":"A5","chapter":"感應與協調","unit":"感應、協調與行為","title":"慢動作逃脫室","topic":"光影迷宮","hint":"移動光源，引導小芽長出迷宮的出口。","missions":["A15a","A15b","A15c"]},{"id":"A16","course":"grade7","term":"上學期","group":"A6","chapter":"呼吸與恆定","unit":"呼吸、排泄與體內恆定","title":"一口氣旅行社","topic":"氣體旅行","hint":"搭上氧氣的列車，追到細胞裡的能量工廠。","missions":["A16a","A16b","A16c"]},{"id":"A17","course":"grade7","term":"上學期","group":"A6","chapter":"呼吸與恆定","unit":"呼吸、排泄與體內恆定","title":"腎臟回收局","topic":"分流解謎","hint":"把腎臟的管線接好，找回差點流失的水。","missions":["A17a","A17b"]},{"id":"A18","course":"grade7","term":"上學期","group":"A6","chapter":"呼吸與恆定","unit":"呼吸、排泄與體內恆定","title":"恆定救援隊","topic":"恆定挑戰","hint":"替選手安排補給，平安跑過熱浪賽道。","missions":["A18a","A18b","A18c"]},{"id":"B01","course":"grade7","term":"下學期","group":"B1","chapter":"細胞分裂與生殖","unit":"細胞分裂與生殖","title":"染色體搬家日","topic":"分配解謎","hint":"搬家了！每間新房都要收到完整的染色體。","missions":["B01a","B01b"]},{"id":"B02","course":"grade7","term":"下學期","group":"B1","chapter":"細胞分裂與生殖","unit":"細胞分裂與生殖","title":"漂流島下一代","topic":"島嶼經營","hint":"同伴在哪裡？幫島上的生物留下下一代。","missions":["B02a","B02b","B02c"]},{"id":"B03","course":"grade7","term":"下學期","group":"B1","chapter":"細胞分裂與生殖","unit":"細胞分裂與生殖","title":"花粉順風車","topic":"傳粉冒險","hint":"搭上風與蜜蜂，讓花粉準時送到柱頭。","missions":["B03a","B03b","B03c"]},{"id":"B04","course":"grade7","term":"下學期","group":"B1","chapter":"細胞分裂與生殖","unit":"細胞分裂與生殖","title":"生命接力剪輯室","topic":"生命剪輯","hint":"修補遺失的鏡頭，把新生命的旅程接起來。","missions":["B04a","B04b"]},{"id":"B05","course":"grade7","term":"下學期","group":"B2","chapter":"遺傳與變異","unit":"遺傳、變異與生物技術","title":"豌豆失竊案","topic":"機率推理","hint":"用一袋豌豆和幾條線索，找出神祕的親代。","missions":["B05a","B05b","B05c"]},{"id":"B06","course":"grade7","term":"下學期","group":"B2","chapter":"遺傳與變異","unit":"遺傳、變異與生物技術","title":"遺傳檔案館","topic":"線索追查","hint":"翻出遺傳線索，找出每一種可能的組合。","missions":["B06a","B06b","B06c"]},{"id":"B07","course":"grade7","term":"下學期","group":"B2","chapter":"遺傳與變異","unit":"遺傳、變異與生物技術","title":"未來農場評議會","topic":"策略決策","hint":"預算有限，查清楚新作物會帶來什麼改變。","missions":["B07a","B07b"]},{"id":"B08","course":"grade7","term":"下學期","group":"B3","chapter":"演化與分類","unit":"化石、生命變遷與分類工具","title":"消失的淺海","topic":"化石拼圖","hint":"山裡找到海底生物？讓化石告訴你過去。","missions":["B08a","B08b","B08c"]},{"id":"B09","course":"grade7","term":"下學期","group":"B3","chapter":"演化與分類","unit":"化石、生命變遷與分類工具","title":"野外偵探社","topic":"限次搜證","hint":"只有兩張底片，拍哪裡最容易認出牠？","missions":["B09a","B09b","B09c"]},{"id":"B10","course":"grade7","term":"下學期","group":"B4","chapter":"生物多樣性","unit":"生物多樣性","title":"一滴水的夜市","topic":"微觀尋寶","hint":"切入一滴水，尋找藏在鏡頭下的小小居民。","missions":["B10a","B10b","B10c","B10d"]},{"id":"B11","course":"grade7","term":"下學期","group":"B4","chapter":"生物多樣性","unit":"生物多樣性","title":"沒有花的花店","topic":"觀察推理","hint":"快轉季節，幫客人找到從來不開花的植物。","missions":["B11a","B11b"]},{"id":"B12","course":"grade7","term":"下學期","group":"B4","chapter":"生物多樣性","unit":"生物多樣性","title":"海底穿幫秀","topic":"動物搜查","hint":"海裡游的都是魚嗎？找出牠們的真實身分。","missions":["B12a","B12b","B12c"]},{"id":"B13","course":"grade7","term":"下學期","group":"B5","chapter":"生態系與環境","unit":"族群、交互作用與生態系","title":"校園探查隊","topic":"田野調查","hint":"只剩五個樣區，試試你能估得多準。","missions":["B13a","B13b","B13c"]},{"id":"B14","course":"grade7","term":"下學期","group":"B5","chapter":"生態系與環境","unit":"族群、交互作用與生態系","title":"池塘管理員","topic":"生態經營","hint":"只有兩次出手機會，守住池塘的生態平衡。","missions":["B14a","B14b","B14c","B14d"]},{"id":"B15","course":"grade7","term":"下學期","group":"B5","chapter":"生態系與環境","unit":"族群、交互作用與生態系","title":"碳原子的回程票","topic":"物質追蹤","hint":"追一顆碳和一份能量，誰能回到起點？","missions":["B15a","B15b","B15c","B15d"]},{"id":"B16","course":"grade7","term":"下學期","group":"B6","chapter":"保育與永續","unit":"人類、環境與永續","title":"島嶼留一條路","topic":"棲地拼圖","hint":"在森林和道路之間，替動物留一條回家的路。","missions":["B16a","B16b","B16c"]},{"id":"B17","course":"grade7","term":"下學期","group":"B6","chapter":"保育與永續","unit":"人類、環境與永續","title":"今年的魚留給誰","topic":"漁場經營","hint":"拉起漁網之前，先想一想明年的收成。","missions":["B17a","B17b"]},{"id":"B18","course":"grade7","term":"下學期","group":"B6","chapter":"保育與永續","unit":"人類、環境與永續","title":"下雨了，校園別淹水","topic":"校園沙盒","hint":"把綠地放在對的位置，再下一場一樣的雨。","missions":["B18a","B18b","B18c"]},{"id":"B19","course":"grade7","term":"下學期","group":"B6","chapter":"保育與永續","unit":"人類、環境與永續","title":"候鳥錯過午餐","topic":"氣候推理","hint":"跟著花期和鳥群，搶救錯過的補給季。","missions":["B19a","B19b"]},{"id":"B20","course":"grade7","term":"下學期","group":"B6","chapter":"保育與永續","unit":"人類、環境與永續","title":"小鎮的最後一度電","topic":"能源決策","hint":"怎麼兼顧糧食和供電？安排小鎮的能源。","missions":["B20a","B20b"]},{"id":"C1","course":"grade8","term":"上學期","group":"C1","chapter":"測量、尺度與密度","unit":"測量、尺度與密度","title":"金屬塊鑑識所","topic":"密度鑑定","hint":"量質量、讀水位，替三塊金屬找回名牌。","missions":["C1a","C1b","C1c"]},{"id":"C2","course":"grade8","term":"上學期","group":"C2","chapter":"物質、分離與溶液","unit":"物質、分離與溶液","title":"顏色去哪了","topic":"色層分析","hint":"讓顏色沿紙條爬升，追查哪支筆寫了字。","missions":["C2a","C2b","C2c"]},{"id":"C3","course":"grade8","term":"上學期","group":"C3","chapter":"波動、聲音與噪音","unit":"波動、聲音與噪音","title":"山谷回音局","topic":"回聲定位","hint":"聽兩聲訊號，在山谷裡放下定位旗。","missions":["C3a","C3b","C3c"]},{"id":"C4","course":"grade8","term":"上學期","group":"C4","chapter":"光、顏色與成像","unit":"光、顏色與成像","title":"修復放映機","topic":"凸透鏡成像","hint":"移動透鏡和銀幕，把倒立的燈塔投清楚。","missions":["C4a","C4b","C4c"]},{"id":"C5","course":"grade8","term":"上學期","group":"C5","chapter":"溫度、熱與物態","unit":"溫度、熱與物態","title":"冰棒最後一站","topic":"熱與熔化","hint":"包好兩支冰棒，讓它們走過相同路線。","missions":["C5a","C5b","C5c"]},{"id":"C6","course":"grade8","term":"上學期","group":"C6","chapter":"元素與粒子結構","unit":"元素與粒子結構","title":"原子拼圖店","topic":"原子與結構","hint":"同一盒原子，能拼成幾種不同的分子？","missions":["C6a","C6b","C6c"]},{"id":"D1","course":"grade8","term":"下學期","group":"D1","chapter":"反應與質量守恆","unit":"反應與質量守恆","title":"消失的重量","topic":"質量守恆","hint":"切換秤盤上的容器，追蹤氣體跑到哪裡。","missions":["D1a","D1b","D1c"]},{"id":"D2","course":"grade8","term":"下學期","group":"D2","chapter":"氧化還原","unit":"氧化還原","title":"鏽蝕偵探","topic":"氧化與對照","hint":"幫偵探選兩片試片，找出影響鏽蝕的條件。","missions":["D2a","D2b","D2c"]},{"id":"D3","course":"grade8","term":"下學期","group":"D3","chapter":"電解質、酸鹼與反應","unit":"電解質、酸鹼與反應","title":"變色調度室","topic":"導電與酸鹼","hint":"用有限的讀數替未知溶液分流。","missions":["D3a","D3b","D3c"]},{"id":"D4","course":"grade8","term":"下學期","group":"D4","chapter":"反應速率與平衡","unit":"反應速率與平衡","title":"雙向列車","topic":"動態平衡","hint":"調整兩站班次，讓列車往返但站內人數不變。","missions":["D4a","D4b","D4c"]},{"id":"D5","course":"grade8","term":"下學期","group":"D5","chapter":"有機物、材料與回收","unit":"有機物、材料與回收","title":"回收場大改造","topic":"材料與回收","hint":"拆開複合包裝，安排一條能省下原料的路。","missions":["D5a","D5b","D5c"]},{"id":"D6","course":"grade8","term":"下學期","group":"D6","chapter":"力、摩擦、壓力與浮力","unit":"力、摩擦、壓力與浮力","title":"渡輪超載了","topic":"浮力與水線","hint":"把貨物搬上船，標出船身會沉到哪一格。","missions":["D6a","D6b","D6c"]},{"id":"E1","course":"grade9","term":"上學期","group":"E1","chapter":"運動與受力","unit":"運動與受力","title":"月球快遞","topic":"速度與受力","hint":"在低摩擦軌道上開動貨箱，煞在收件區。","missions":["E1a","E1b","E1c"]},{"id":"E2","course":"grade9","term":"上學期","group":"E2","chapter":"功、能量與簡單機械","unit":"功、能量與簡單機械","title":"山屋吊貨員","topic":"滑輪與功","hint":"換滑輪組吊貨，看手上的繩子要拉多長。","missions":["E2a","E2b","E2c"]},{"id":"E3","course":"grade9","term":"上學期","group":"E3","chapter":"靜電與電路","unit":"靜電與電路","title":"看不見的斷路","topic":"電壓與電流","hint":"接上虛擬電表，找出讓燈熄滅的斷點。","missions":["E3a","E3b","E3c"]},{"id":"E4","course":"grade9","term":"上學期","group":"E4","chapter":"岩石、地層與地史","unit":"岩石、地層與地史","title":"斷崖拼圖","topic":"地層與地史","hint":"對齊海崖化石，重排沉積和斷裂的先後。","missions":["E4a","E4b","E4c"]},{"id":"E5","course":"grade9","term":"上學期","group":"E5","chapter":"地貌、板塊與地震","unit":"地貌、板塊與地震","title":"移動中的島","topic":"板塊與地震","hint":"疊上震央和海溝，在地圖上描出邊界。","missions":["E5a","E5b","E5c"]},{"id":"E6","course":"grade9","term":"上學期","group":"E6","chapter":"天體、月相與四季","unit":"天體、月相與四季","title":"月相放映場","topic":"月相觀測","hint":"轉動太空中的月球，對準今晚的月相。","missions":["E6a","E6b","E6c"]},{"id":"F1","course":"grade9","term":"下學期","group":"F1","chapter":"電能、供電與用電","unit":"電能、供電與用電","title":"小鎮停電前","topic":"功率與電能","hint":"替小鎮排用電時段，兼顧照明和尖峰負載。","missions":["F1a","F1b","F1c"]},{"id":"F2","course":"grade9","term":"下學期","group":"F2","chapter":"電池、電解與電磁","unit":"電池、電解與電磁","title":"磁力搬運站","topic":"電流磁效應","hint":"切換線圈和磁極，把貨車送進指定月台。","missions":["F2a","F2b","F2c"]},{"id":"F3","course":"grade9","term":"下學期","group":"F3","chapter":"大氣、天氣與災變","unit":"大氣、天氣與災變","title":"雨帶追蹤員","topic":"雷達判讀","hint":"連看兩張模擬雷達圖，預報下一站的雨。","missions":["F3a","F3b","F3c"]},{"id":"F4","course":"grade9","term":"下學期","group":"F4","chapter":"海洋、海流與潮汐","unit":"海洋、海流與潮汐","title":"潮間帶攝影師","topic":"潮汐曲線","hint":"讀懂虛擬港口的潮位，排出岩石露出的時段。","missions":["F4a","F4b","F4c"]},{"id":"F5","course":"grade9","term":"下學期","group":"F5","chapter":"環境、氣候與永續","unit":"環境、氣候與永續","title":"會呼吸的校園","topic":"減災與減碳","hint":"替校園鋪草地、留滯洪空間，再下一場雨。","missions":["F5a","F5b","F5c"]},{"id":"F6","course":"grade9","term":"下學期","group":"F6","chapter":"能源技術與社會","unit":"能源技術與社會","title":"供電值夜班","topic":"電力調度","hint":"替夜班安排發電機組，補足尖峰時段的缺口。","missions":["F6a","F6b","F6c"]},{"id":"X1","course":"cross","term":"","group":"X1","chapter":"從原子到宇宙","unit":"從原子到宇宙","title":"倍率不見了","topic":"尺度與比例","hint":"拖動標尺，從一顆細胞一路量到星系。","missions":["X1a","X1b","X1c"]},{"id":"X2","course":"cross","term":"","group":"X2","chapter":"能量與能源","unit":"能量與能源","title":"一度電的旅程","topic":"能量轉換","hint":"跟著能源走過發電站，找回每一段散失的熱。","missions":["X2a","X2b","X2c"]},{"id":"X3","course":"cross","term":"","group":"X3","chapter":"全球氣候變遷與調適","unit":"全球氣候變遷與調適","title":"候鳥日曆","topic":"物候與調適","hint":"翻開多年的觀測日曆，替晚到的鳥群找食物。","missions":["X3a","X3b","X3c"]}];
+// Each classroom-exclusive title has its own 80 × 70 pixel illustration.
+// The surrounding landscape adapts separately so narrow cards retain the action.
+(function(A){
+ 'use strict'
+ const tile=A.illustrate
+ const {ink,paper,sun,cool}=A.palette
+ const plum='#633e76',sky='#8ddfff',blue='#3365bb',navy='#364777',light='#fffae2',silver='#c2dced',
+       red='#f35358',wine='#9c364d',blush='#ffb39b',orange='#ff9029',gold='#e29438',violet='#9767d7',
+       mint='#63e4b2',green='#278273',leaf='#a0e25d',pine='#20566a',pink='#f9a2db',brown='#965449'
+ function jewel(q,x,y,d,body,shadow,lit=paper){
+   q.ball(x,y,d,body,shadow,lit)
+   q.o(x-d*.43,y-d*.48,Math.round(d*.23),Math.round(d*.16),light)
+   q.r(x-1,y-d+1,3,1,lit)
+ }
+ function rays(q,x,y,color=sun){
+   for(const [i,j] of [[-1,0],[1,0],[0,1],[0,-1],[-.74,-.74],[.74,.74],[.74,-.74],[-.74,.74]]){
+     q.l(x+i*10,y+j*10,x+i*14,y+j*14,color,2)
+   }
+ }
+ function bolt(q,x,y){
+   q.move(x,y,()=>{
+     q.p(ink,0,-13,9,-13,3,-3,10,-3,-6,16,-2,3,-10,3)
+     q.p(sun,1,-11,6,-11,0,-1,6,-1,-3,10,0,1,-7,1)
+     q.l(1,-10,-4,0,light)
+   })
+ }
+ function gear(q,x,y,r){
+   for(const [m,n] of [[0,1],[0,-1],[1,0],[-1,0],[.7,.7],[.7,-.7],[-.7,.7],[-.7,-.7]])q.box(x+m*r-3,y+n*r-3,7,7,silver)
+   q.o(x,y,r+1,r+1,ink);q.o(x,y,r-1,r-1,sky);q.o(x,y+2,r-3,r-3,blue)
+   q.o(x,y,r/2,r/2,ink);q.o(x,y,r/2-1,r/2-1,navy)
+   q.r(x-r+4,y-r+4,3,2,light)
+ }
+ function wave(q,x,y,w,c=paper){
+   for(let i=0;i<w;i++)q.r(x+i,y+Math.sin(i*.29)*1.4,1,2,c)
+ }
+ function note(q,x,y,c){
+   q.r(x,y-13,3,14,ink);q.r(x+1,y-12,1,12,c)
+   q.p(ink,x,y-13,x+8,y-10,x+8,y-5,x,y-9)
+   q.l(x+1,y-12,x+6,y-10,c,2)
+   q.o(x-3,y,5,4,ink);q.o(x-3,y,4,3,c);q.r(x-4,y-1,2,1,paper)
+ }
+ function bottle(q,x,y,w,h,c,d){
+   q.move(x,y,()=>{
+    q.box(-5,-12,11,13,silver);q.plank(-7,-15,15,6,red,wine,blush)
+    q.p(ink,-5,-6,6,-6,w,3,w,h-3,w-4,h,-w+4,h,-w,h-3,-w,3)
+    q.p(cool,-4,-5,5,-5,w-2,4,w-2,h-4,w-5,h-2,-w+5,h-2,-w+2,h-4,-w+2,4)
+    q.r(-w+3,7,2*w-6,h-12,d)
+    q.r(-w+3,6,2*w-10,h-15,c)
+    q.r(-w+4,4,2,h-12,'#ffffffb0')
+    q.l(-4,-3,-w+4,3,light,2);q.l(w-5,3,4,-4,blue)
+   })
+ }
+ tile('C02','machine',q=>{
+   const {r,l,p,o,plank}=q
+   gear(q,56,19,12)
+   p(ink,8,38,19,35,27,21,46,21,55,35,65,38,69,46,68,54,7,54,5,46)
+   p(mint,9,40,20,37,28,23,45,23,55,37,64,40,67,47,66,51,9,51,7,46)
+   p(pine,24,35,30,25,44,25,51,35)
+   p(sky,26,34,31,26,43,26,48,34)
+   l(34,27,29,33,light,2);r(37,25,2,11,ink);r(9,47,57,4,green)
+   r(19,37,37,2,paper);r(39,40,6,2,pine);r(8,41,7,4,sun)
+   for(const x of [22,55]){o(x,53,9,9,ink);o(x,53,6,6,navy);o(x,53,3,3,silver);r(x-1,51,2,2,light)}
+   plank(6,48,8,5,silver,navy,light)
+   q.twinkle(16,17)
+ })
+ tile('C04','sun',q=>{
+   bottle(q,29,22,14,41,orange,wine)
+   q.plank(16,37,27,15,red,wine,blush)
+   q.star(29,44,light,5);q.r(28,43,3,3,sun)
+   q.p(ink,45,29,71,29,68,61,49,61);q.p(cool,47,31,69,31,66,59,50,59)
+   q.p('#ef7d37',48,38,68,38,66,58,51,58)
+   q.l(56,50,63,15,ink,4);q.l(57,48,64,14,pink,2)
+   q.l(64,14,72,11,ink,4);q.l(65,15,72,12,pink,2)
+   for(const [x,y] of [[51,42],[60,47],[55,54],[54,32],[64,34]])q.o(x,y,2,2,paper)
+   for(const [x,y] of [[43,15],[52,9],[11,22],[55,21]])jewel(q,x,y,3,sky,blue)
+   q.twinkle(10,12)
+ })
+ tile('C06','ocean',q=>{
+   const {p,l,o}=q
+   p(ink,37,64,26,56,8,40,6,29,11,22,18,21,22,15,32,15,36,11,46,13,50,21,57,20,63,24,61,36,43,62)
+   p(blush,37,61,10,38,8,29,12,24,19,23,23,17,32,17,37,13,44,15,49,23,56,22,61,26,58,36,42,60)
+   for(const [x,y] of [[12,30],[21,26],[28,19],[39,17],[48,25],[57,26]]){
+     p('#eb6c65',37,59,x-2,y+3,x,y,41,60)
+     l(x+1,y+2,(x+40)/2,(y+55)/2,paper,2)
+   }
+   o(38,54,12,9,ink);o(38,54,10,7,wine);jewel(q,38,51,8,light,'#ab9bd7')
+   note(q,68,22,sun);note(q,63,49,pink);note(q,12,16,sky)
+ })
+ tile('C08','dark',q=>{
+   const {l,p}=q
+   p(ink,11,55,35,10,44,13,67,55,59,61,16,61)
+   p(blue,14,54,36,13,58,58,17,58)
+   p('#a5f0f5',14,54,36,13,57,54)
+   p('#79bada',36,13,43,15,64,54,58,58)
+   p('#578bbd',17,53,36,17,54,53)
+   l(4,28,24,36,'#f7ce79',5);l(4,29,25,37,light,2)
+   p('#f7ffffa2',24,36,46,30,53,45,24,41)
+   // Back the prism rays with a thin band of light on the diagonal.
+   p(light,48,30,74,17,74,52,53,43)
+   for(const [i,c] of [red,orange,sun,leaf,cool,'#779aff','#d485ff'].entries())l(47+i,30+2*i,74,15+6*i,c,3)
+   l(36,14,19,44,paper);l(15,54,39,54,light)
+   q.twinkle(15,17);q.twinkle(42,11);q.twinkle(54,55)
+ })
+ tile('C10','grove',q=>{
+   const {r,o,l,p}=q
+   for(let k=0;k<3;k++){
+     const x=18+k*13
+     for(let i=1;i<22;i++)r(x+3*Math.sin((i+2*k)*.32),i+5,3,2,'#fffbe6d9')
+   }
+   p(ink,5,34,65,34,60,57,50,63,23,63,10,57)
+   p(brown,7,34,63,34,58,56,49,61,24,61,12,56)
+   for(let x=9;x<=62;x+=7)l(x,36,x+(x<30?3:-3),x<15||x>56?54:58,gold,3)
+   o(35,34,30,10,ink);o(35,34,28,8,gold);o(35,34,25,6,green);o(35,36,22,4,sky)
+   wave(q,21,35,25)
+   r(13,51,44,3,ink);r(14,51,41,1,silver)
+   q.plank(59,8,10,45,light,silver,light)
+   for(let y=14;y<44;y+=5)r(65,y,3,1,navy)
+   r(62,25,3,27,red);jewel(q,64,54,8,red,wine)
+ })
+ tile('C12','space',q=>{
+   const {r,l,p,o}=q
+   for(const [x,y] of [[15,12],[63,9],[67,47],[9,39]])q.twinkle(x,y)
+   p(ink,6,24,55,24,55,59,6,59)
+   r(8,26,45,31,paper);r(8,53,45,4,sun)
+   l(8,53,30,36,brown,2);l(31,36,51,53,brown,2)
+   p(brown,8,26,54,26,31,46);p(light,8,26,53,26,31,42)
+   q.plank(43,14,26,32,'#9ad9ec',blue,light)
+   o(56,30,10,6,navy);o(56,30,8,4,cool);o(56,30,5,10,navy);o(56,30,3,8,cool)
+   jewel(q,56,30,4,orange,wine)
+   r(45,17,4,3,blue);r(63,39,3,3,navy)
+ })
+ tile('D02','lab',q=>{
+   const {l,o}=q
+   for(const [x,y] of [[16,47],[61,51],[54,13]]){
+     l(34,27,x-3,y-3,ink,8)
+     l(35,28,x-2,y-2,silver,5)
+     l(36,28,x-2,y-2,light,2)
+   }
+   jewel(q,17,47,11,sky,blue)
+   jewel(q,53,14,8,light,violet)
+   jewel(q,37,29,16,red,wine)
+   jewel(q,61,51,10,light,'#b194ed')
+   for(const [x,y] of [[15,13],[36,57],[69,26]])q.twinkle(x,y)
+   o(44,23,2,2,blush)
+ })
+ tile('D04','machine',q=>{
+   const {r,l,o,p,plank}=q
+   plank(20,5,39,23,red,wine,blush)
+   for(let i=1;i<4;i++)r(23,5+i*5,31,1,wine)
+   o(39,32,32,23,ink);o(39,32,30,21,brown)
+   plank(7,28,65,34,'#a55f58','#663b53','#dd8865')
+   for(let x=8;x<68;x+=8)r(x,29,4,27,'#c87451')
+   o(39,36,23,21,ink);r(16,33,47,23,ink)
+   o(39,38,20,19,'#542343');r(19,37,41,18,'#542343')
+   p(red,25,53,21,40,29,33,31,40,36,28,35,17,44,25,46,36,54,30,57,42,51,54)
+   p(orange,27,54,25,43,33,37,34,45,40,29,45,43,52,39,50,54)
+   p(paper,33,54,32,47,38,49,41,40,45,54)
+   plank(5,55,69,10,silver,navy,light)
+   for(let x=11;x<71;x+=10)r(x,58,4,3,navy)
+   for(const [x,y] of [[12,15],[61,16],[30,22]])q.star(x,y,sun,2)
+ })
+ function bumper(q,x,y,d,base,shadow,sign){
+   q.move(x,y,()=>{
+     q.ctx.scale(d,1)
+     q.box(1,-22,4,17,silver)
+     q.l(2,-23,9,-30,ink,2);q.o(10,-30,4,4,ink);q.o(10,-30,3,3,sun)
+     q.plank(0,0,34,10,silver,navy,light)
+     q.o(16,-6,15,11,ink);q.o(16,-6,13,10,base)
+     q.r(3,-7,25,4,shadow);q.r(5,-13,20,1,paper)
+     q.plank(4,6,25,7,shadow,ink,silver)
+     q.o(16,-7,10,10,ink);q.o(16,-7,8,8,light)
+     if(sign)q.r(14,-13,4,13,shadow)
+     q.r(10,-9,13,4,shadow)
+   })
+ }
+ tile('D06','night',q=>{
+   bumper(q,4,45,1,red,wine,true)
+   bumper(q,76,45,-1,sky,blue,false)
+   bolt(q,40,19);q.twinkle(11,8);q.twinkle(68,11)
+ })
+ tile('D08','dark',q=>{
+   const {l,r,p}=q
+   for(let k=0;k<7;k++)r(k%2===0?5:54,11+k*7,16+k%3*3,2,k%2===0?orange:sky)
+   p(paper,39,10,44,26,56,16,51,32,69,31,52,39,59,56,44,44,38,62,34,45,17,55,27,38,13,30,28,30,21,15,36,25)
+   p(sun,40,24,47,30,53,29,49,38,38,49,33,37,28,28)
+   jewel(q,22,35,13,orange,red)
+   jewel(q,58,33,13,sky,blue)
+   for(const [x,y] of [[14,15],[65,13],[24,57],[64,52]])q.twinkle(x,y)
+ })
+ tile('D10','grove',q=>{
+   const {o,l,r}=q
+   bottle(q,38,23,17,38,violet,plum)
+   q.plank(28,8,22,10,gold,brown,light)
+   q.box(32,4,14,6,sun)
+   r(34,5,8,1,light)
+   for(const [x,y] of [[55,22],[59,18],[62,15],[67,10],[69,21]])q.star(x,y,light,2)
+   q.leaf(24,53,-1,3,leaf);q.leaf(48,52,1,4,mint)
+   o(59,48,14,14,ink);o(59,48,12,12,orange);o(59,48,10,10,paper);o(59,48,9,9,orange)
+   for(let i=0;i<8;i++)l(59,48,59+10*Math.cos(i*.785),48+10*Math.sin(i*.785),paper)
+   o(59,48,2,2,light)
+   for(let i=0;i<5;i++)o(30+7*Math.cos(i*1.257),46+7*Math.sin(i*1.257),5,5,pink)
+   jewel(q,30,46,4,sun,gold)
+ })
+ tile('D12','ocean',q=>{
+   const {o,l,r,p}=q
+   o(22,29,19,20,ink);o(22,29,17,18,silver);o(22,29,14,15,navy)
+   for(let i=0;i<5;i++)l(20,27,19+11*Math.cos(i*1.257),26+11*Math.sin(i*1.257),cool,4)
+   jewel(q,22,29,4,sun,orange)
+   p(ink,22,48,34,23,50,23,65,42,70,48)
+   p(orange,26,46,36,25,49,25,63,44)
+   p(ink,32,39,38,27,49,27,59,39)
+   p(sky,35,38,39,28,48,28,56,38)
+   r(43,28,2,11,ink);l(48,31,45,36,light,2)
+   o(41,52,33,10,ink);o(41,52,31,8,navy)
+   q.plank(9,43,64,10,red,wine,blush);r(62,45,7,4,sun)
+   for(let i=0;i<6;i++)r(16+9*i,54,4,4,silver)
+   wave(q,24,61,35);wave(q,7,58,10)
+ })
+ function globe(q,x,y,d){
+   const {p,o,r,l}=q
+   jewel(q,x,y,d,sky,blue,light)
+   q.move(x,y,()=>{
+     // Round scaled vertices before rasterization to avoid subpixel fills.
+     const scale=x=>Math.round(x*d/20)
+     const p=(color,...coords)=>q.p(color,...coords.map(scale))
+     const r=(x,y,w,h,c)=>q.r(scale(x),scale(y),Math.max(1,scale(w)),Math.max(1,scale(h)),c)
+     p(pine,-15,-7,-9,-13,0,-16,5,-9,0,-4,-8,-2,-8,3,-12,1)
+     p(leaf,-14,-7,-8,-12,1,-14,3,-9,-2,-5,-10,-4,-10,0)
+     p(green,-7,1,1,0,5,5,0,15,-3,16,-3,9)
+     p(mint,-6,2,0,1,3,5,-2,11)
+     p(leaf,9,-10,15,-7,17,0,12,3,7,0)
+     r(-5,-18,10,2,light);r(-4,16,8,2,light)
+     r(-16,-3,8,1,paper);r(1,6,10,1,light);r(-8,7,7,1,paper)
+   })
+ }
+ tile('E02','space',q=>{
+   globe(q,40,34,15)
+   for(let i=0;i<260;i++){
+     const a=i/260*6.283,x=38+31*Math.cos(a), y=34+21*Math.sin(a)-.39*(x-38)
+     q.o(x,y,4,4,ink)
+   }
+   for(let i=0;i<260;i++){
+     const a=i/260*6.283,x=38+31*Math.cos(a), y=34+21*Math.sin(a)-.39*(x-38)
+     q.o(x,y,2,2,i%20<6?blue:silver)
+   }
+   for(const [x,y] of [[11,36],[59,12],[64,36],[23,58]])q.plank(x-5,y-5,12,11,sky,blue,light)
+   q.twinkle(16,12);q.twinkle(68,55);q.twinkle(36,6)
+ })
+ tile('E04','dawn',q=>{
+   const {p,r,o,l}=q
+   p(ink,4,16,15,16,19,42,26,53,37,57,48,55,60,48,66,34,75,34,75,66,4,66)
+   p('#c97546',6,18,13,18,17,43,25,55,38,59,50,57,62,49,67,36,73,36,73,64,6,64)
+   l(12,22,8,55,gold,3);r(6,59,67,2,sun)
+   q.plank(3,15,14,6,silver,navy,light);q.plank(64,32,12,6,silver,navy,light)
+   for(const [x,y] of [[34,37],[55,28]])jewel(q,x,y,5,sun,wine)
+   p(ink,16,25,27,29,52,18,59,9,65,12,57,24,28,36,18,32)
+   p(red,18,27,28,31,54,19,60,11,63,13,56,22,28,34,19,31)
+   l(27,29,51,19,paper)
+   q.twinkle(27,15);q.twinkle(44,40)
+ })
+ tile('E06','night',q=>{
+   const {o,r,l}=q
+   q.plank(28,35,24,24,sky,blue,light)
+   q.plank(20,53,40,12,red,wine,blush)
+   r(28,56,7,4,sun);r(47,57,6,2,ink)
+   jewel(q,40,27,21,'#b58df0',plum,pink)
+   o(40,28,16,16,'#493776')
+   for(let i=0;i<7;i++){
+     const a=i*.9,x=40+11*Math.cos(a+.32),y=28+11*Math.sin(a+.32)
+     l(40,28,x,y,pink);l(x,y,40+17*Math.cos(a),28+17*Math.sin(a),light)
+   }
+   jewel(q,40,28,6,red,pink)
+   bolt(q,13,28);bolt(q,66,34);q.twinkle(60,10)
+ })
+ tile('E08','dawn',q=>{
+   const {o,p,l}=q
+   p(ink,6,40,16,19,37,8,57,15,71,36,62,57,43,64,19,61)
+   p('#80566b',9,39,17,21,37,10,56,17,68,35,60,55,43,62,21,59)
+   p('#e4aa85',9,39,17,21,37,10,55,17,32,29,19,57)
+   p(ink,18,41,36,18,53,20,63,35,55,54,34,58,23,52)
+   p(plum,21,41,37,20,52,22,61,35,54,52,33,56,25,51)
+   for(const [x,y,h] of [[31,49,13],[48,48,16],[39,53,24],[56,43,10]]){
+      p(violet,x-5,y,x-5,y-h+6,x,y-h,x+5,y-h+5,x+4,y)
+      p(pink,x-4,y-2,x-4,y-h+7,x,y-h+1,x,y-2)
+      l(x-4,y-h+6,x,y-h+1,light)
+   }
+   q.twinkle(37,23);q.twinkle(53,35);q.twinkle(21,29)
+ })
+ tile('E10','sun',q=>{
+   const {p,l}=q
+   p(ink,4,54,5,33,21,13,36,41,54,16,76,42,75,60)
+   p(green,6,52,7,34,21,16,37,44,55,19,74,43,74,56)
+   p(pine,7,49,21,17,24,31,36,45,54,23,62,52,39,58)
+   p(paper,12,28,21,16,29,30,22,25,17,28,17,25)
+   p(light,42,36,55,18,65,31,55,27,52,31,50,29)
+   p(leaf,5,39,18,44,34,51,57,49,75,38,75,58,5,58)
+   p(blue,34,39,43,39,50,46,33,51,63,59,61,63,10,63,22,55,39,47)
+   p(cool,36,39,41,39,47,45,29,51,60,61,17,61,25,55,42,46)
+   wave(q,27,57,13,light)
+   for(const [x,y] of [[12,48],[18,50],[61,47],[70,44]]){
+     q.r(x-1,y,3,6,brown);p(pine,x-5,y+2,x,y-10,x+5,y+2);p(leaf,x-4,y,x,y-8,x,y)
+   }
+ })
+ tile('E12','space',q=>{
+   const {l,r,o}=q
+   rays(q,18,16);jewel(q,18,16,8,sun,orange)
+   l(28,61,53,13,ink,4);l(29,61,54,13,gold,2)
+   globe(q,41,38,19)
+   l(30,60,55,12,silver)
+   for(const [x,y] of [[17,56],[64,22],[66,49]]){q.star(x,y,light,5);l(x-3,y-3,x+3,y+3,cool);l(x-3,y+3,x+3,y-3,cool)}
+ })
+ function tower(q,x,y,w,h){
+   const {l,r}=q
+   q.move(x,y,()=>{
+    for(const [c,n] of [[ink,3],[silver,1]]){
+     for(const d of [-1,1]){
+       l(-1,-h,w*d-1,-1,c,n)
+       for(let k=0;k<4;k++)l(k*w*d/4-1,-h+k*h/4,-(k+1)*w*d/4-1,-h+(k+1)*h/4-1,c,n)
+     }
+     l(-w-1,-h+9,w-1,-h+9,c,n);l(-w-4,-h+16,w+2,-h+16,c,n)
+    }
+    for(let i of [-1,1]){r(i*w-2,-h+12,4,3,sun);r(i*w-3,-3,6,4,navy)}
+   })
+ }
+ function battery(q,x,y,c){
+   const {r,plank}=q
+   plank(x-7,y-5,15,9,silver,navy,light)
+   plank(x-14,y,29,47,light,navy,light)
+   r(x-11,y+3,22,39,pine)
+   for(let k=0;k<4;k++)r(x-9,y+5+k*9,18,7,c)
+   r(x-8,y+5,3,33,'#ffffff47')
+ }
+ function wind(q,x,y,d){
+   const {p,l}=q
+   p(ink,x-4,y+d+9,x-2,y,x+3,y,x+5,y+d+9)
+   p(silver,x-2,y+d+7,x,y,x+2,y,x+3,y+d+7)
+   for(let i=0;i<3;i++){
+     const a=i*2.094-1.45, dx=Math.cos(a),dy=Math.sin(a)
+     const X=x+d*dx,Y=y+d*dy
+     l(x-1,y-1,X-1,Y-1,ink,3)
+     p(paper,x,y,x+d*.32*dx+3*dy,y+d*.32*dy-3*dx,X,Y)
+     l(x,y,X,Y,light)
+   }
+   jewel(q,x,y,4,red,wine)
+ }
+ tile('F02','dawn',q=>{
+   for(const y of [18,25]){
+    for(let i=0;i<=63;i++)q.r(i+7,y+7*Math.sin(i*.05)+i*.13,1,2,ink)
+   }
+   tower(q,54,61,14,51)
+   tower(q,16,53,7,32)
+   for(const [x,y] of [[16,36],[61,43],[12,49],[20,49]])q.r(x,y,1,1,silver)
+   bolt(q,33,39);q.twinkle(29,12);q.twinkle(71,14)
+ })
+ tile('F04','lab',q=>{
+   battery(q,25,14,leaf);battery(q,55,18,orange)
+   bolt(q,39,36)
+   q.r(19,31,12,3,paper);q.r(23,27,3,11,paper);q.r(50,38,11,3,paper)
+   q.twinkle(9,11);q.twinkle(66,9)
+ })
+ tile('F06','sun',q=>{
+   const {l,r,o,p}=q
+   for(const x of [21,55])l(x,31,38,56,ink,2)
+   o(39,23,21,20,ink);o(39,23,19,18,red)
+   o(39,23,13,18,paper);o(39,23,6,18,orange)
+   o(28,14,3,2,light)
+   p(ink,32,40,50,40,45,45,35,45);r(37,45,4,9,ink)
+   q.plank(27,51,24,14,gold,brown,sun)
+   q.box(31,54,15,7,blue);r(32,55,9,3,mint)
+   r(56,44,15,2,light);r(61,39,14,2,paper);r(6,15,12,2,light);r(11,11,7,2,paper)
+   q.twinkle(64,15)
+ })
+ tile('F08','sea',q=>{
+   const {l,o,p,r}=q
+   p(ink,38,26,27,20,24,6,32,5,43,14,47,26)
+   p(mint,38,23,29,18,26,7,31,7,42,16,45,26)
+   p(ink,26,31,6,22,8,35,15,43,5,53,14,58,28,47)
+   p(leaf,25,33,8,25,10,34,19,43,8,52,14,55,25,46)
+   o(59,32,14,11,ink);o(59,32,12,9,mint);r(66,35,6,2,pine);o(63,29,3,3,ink);r(62,27,2,2,light)
+   o(33,36,23,16,ink);o(33,36,21,14,leaf);o(33,34,19,12,green)
+   for(let i=0;i<6;i++)l(34,34,34+17*Math.cos(i*1.047),34+11*Math.sin(i*1.047),leaf,2)
+   p(pine,24,34,29,27,38,27,44,34,38,42,29,42);p(leaf,26,34,30,29,37,29,42,34,37,40,30,40)
+   p(ink,46,40,58,46,54,62,46,64,42,54)
+   p(mint,47,42,56,46,52,60,47,61,44,53)
+   for(const [x,y] of [[70,15],[63,9],[12,14]]){o(x,y,3,3,cool);o(x,y,2,2,blue);r(x-2,y-2,2,1,light)}
+ })
+ tile('F10','ocean',q=>{
+   const {r,o,l,p}=q
+   bottle(q,25,22,13,37,'#9cc161',green)
+   bottle(q,54,20,12,39,sky,blue)
+   for(const [x,y] of [[21,40],[26,48],[32,38],[22,34],[29,44]])o(x,y,2,2,pine)
+   p(blue,54,28,61,40,61,46,54,51,48,46,48,40)
+   o(54,43,6,6,light);l(54,33,54,43,light,4)
+   q.twinkle(67,25);q.twinkle(51,39)
+   q.o(35,44,11,11,ink);q.o(35,44,9,9,paper);q.o(35,44,7,7,green)
+   q.l(40,51,51,62,ink,5);q.l(41,52,51,62,gold,3)
+   q.o(33,43,3,2,leaf);r(37,47,2,1,sun)
+ })
+ tile('F12','ocean',q=>{
+   const {p,r,o,l}=q
+   o(41,55,34,9,ink);o(41,55,32,7,brown);o(41,53,32,6,leaf)
+   wind(q,24,25,18)
+   q.plank(44,34,22,18,paper,brown,light);r(48,41,5,11,blue)
+   p(ink,39,35,55,21,71,35);p(red,44,33,55,24,66,33)
+   r(56,39,6,6,sky);r(59,39,1,6,navy)
+   jewel(q,61,12,8,sun,orange)
+   p(ink,29,42,49,42,42,56,20,56);p(blue,30,44,46,44,41,54,24,54)
+   l(29,49,43,49,sky);l(37,44,32,54,light)
+   wave(q,23,63,28)
+ })
+ tile('X02','space',q=>{
+   const {o,r}=q
+   for(const d of [1,-1])for(let k=0;k<160;k++){
+     const a=.042*k,rad=32-k*.186,x=39+d*Math.cos(a)*rad,y=34+d*Math.sin(a)*rad*.53-.43*(x-39)
+     o(x,y,4,4,k<82?'#694dd5':'#b773d6')
+     o(x,y,2,2,k<82?'#9f96ff':pink)
+   }
+   for(let i=0;i<105;i++){
+     const a=i*.079,dist=32-i*.27,x=Math.cos(a)*dist,y=Math.sin(a)*dist*.53-.43*x
+     r(39+x,34+y,2,1,i%4?paper:cool);r(39-x,34-y,1,2,i%3?sky:pink)
+   }
+   o(39,34,10,6,pink);o(39,34,7,4,'#fff4b9');o(39,34,4,3,light)
+   for(const [x,y] of [[13,12],[70,39],[36,54],[63,7],[7,60]])q.twinkle(x,y)
+ })
+ tile('X04','night',q=>{
+   const {o}=q
+   o(39,56,35,8,ink);o(39,56,33,6,brown);o(39,54,32,5,mint)
+   wind(q,24,27,18)
+   battery(q,54,12,leaf);bolt(q,54,33)
+   wave(q,16,62,21,sky);wave(q,47,60,24)
+   for(const [x,y] of [[12,9],[38,12],[69,10]])q.star(x,y,paper,2)
+ })
+ tile('X06','grove',q=>{
+   const {r,p,o}=q
+   globe(q,39,44,20)
+   p(ink,32,33,36,17,45,17,48,35)
+   p(brown,35,33,38,18,43,18,45,34)
+   for(const [x,y] of [[32,20],[47,21],[40,13]]){
+     o(x,y,11,10,ink);o(x,y,10,9,green);o(x-2,y-2,8,6,leaf)
+     r(x-6,y-5,6,2,paper)
+   }
+   for(let d of [1,-1]){
+     q.move(39,34,()=>{
+       q.ctx.scale(d,d)
+       p(ink,20,-25,30,-17,35,-5,35,4,38,2,33,18,20,7,26,7,27,-4,23,-14)
+       p(sun,22,-22,29,-16,33,-5,33,7,36,5,32,15,23,8,28,9,29,-4,25,-15)
+     })
+   }
+ })
+})(Arcade)
+
+</script>
+<script>
+Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","chapter":"探究與顯微鏡","unit":"探究、生命現象與顯微鏡","title":"失控的科展攤位","topic":"科學探究","hint":"科展攤位一團亂，帶上三件工具找出真相！","missions":["A01a","A01b","A01c"],"island":"A01","long":["A01a","A01b","A01c"]},{"id":"A02","course":"grade7","term":"上學期","group":"A1","chapter":"探究與顯微鏡","unit":"探究、生命現象與顯微鏡","title":"細胞失蹤案","topic":"顯微觀察","hint":"轉動鏡頭，把消失在視野裡的細胞找回來！","missions":["A02a","A02b","A02c","A02d"],"island":"A02","long":["A02a","A02b","A02c","A02d"]},{"id":"A03","course":"grade7","term":"上學期","group":"A2","chapter":"細胞與組成層次","unit":"細胞與生物體的組成","title":"細胞修復照相館","topic":"疊圖推理","hint":"拿起描圖筆，為細胞找回失去的樣貌。","missions":["A03a","A03b","A03c"],"island":"A03","long":["A03a","A03b","A03c"]},{"id":"A04","course":"grade7","term":"上學期","group":"A2","chapter":"細胞與組成層次","unit":"細胞與生物體的組成","title":"細胞泡泡旅館","topic":"粒子沙盒","hint":"替小房客換一池水，看看誰先膨起來。","missions":["A04a","A04b"],"island":"A04","long":["A04a","A04b"]},{"id":"A05","course":"grade7","term":"上學期","group":"A2","chapter":"細胞與組成層次","unit":"細胞與生物體的組成","title":"十億倍電梯","topic":"尺度尋寶","hint":"搭上迷你電梯，一路縮小到分子的世界。","missions":["A05a","A05b","A05c"],"island":"A05","long":["A05a","A05b","A05c"]},{"id":"A06","course":"grade7","term":"上學期","group":"A3","chapter":"養分與消化","unit":"養分、酵素、光合作用與消化","title":"便當鑑識社","topic":"檢測解謎","hint":"便當標籤全糊了！用有限的線索找回營養。","missions":["A06a","A06b"],"island":"A06","long":["A06a","A06b"]},{"id":"A07","course":"grade7","term":"上學期","group":"A3","chapter":"養分與消化","unit":"養分、酵素、光合作用與消化","title":"酵素快遞站","topic":"產線經營","hint":"接好酵素產線，趕在時間內交出訂單。","missions":["A07a","A07b"],"island":"A07","long":["A07a","A07b"]},{"id":"A08","course":"grade7","term":"上學期","group":"A3","chapter":"養分與消化","unit":"養分、酵素、光合作用與消化","title":"葉子太陽能工廠","topic":"資源經營","hint":"開關氣孔，想辦法撐過乾熱的一整天。","missions":["A08a","A08b","A08c"],"island":"A08","long":["A08a","A08b","A08c"]},{"id":"A09","course":"grade7","term":"上學期","group":"A3","chapter":"養分與消化","unit":"養分、酵素、光合作用與消化","title":"午餐漂流記","topic":"路線追蹤","hint":"跟著飯粒和油滴，挑戰消化道的重重關卡。","missions":["A09a","A09b","A09c"],"island":"A09","long":["A09a","A09b","A09c"]},{"id":"A10","course":"grade7","term":"上學期","group":"A4","chapter":"運輸與防禦","unit":"植物運輸、血液循環與防禦","title":"大樹搬家公司","topic":"運輸解謎","hint":"從樹根到葉尖，把糖和水送到對的地方。","missions":["A10a","A10b","A10c"],"island":"A10","long":["A10a","A10b","A10c"]},{"id":"A11","course":"grade7","term":"上學期","group":"A4","chapter":"運輸與防禦","unit":"植物運輸、血液循環與防禦","title":"紅血球外送員","topic":"循環追蹤","hint":"搶先架好鏡頭，跟拍紅血球的送氧之旅。","missions":["A11a","A11b","A11c","A11d"],"island":"A11","long":["A11a","A11b","A11c","A11d"]},{"id":"A12","course":"grade7","term":"上學期","group":"A4","chapter":"運輸與防禦","unit":"植物運輸、血液循環與防禦","title":"皮膚城夜巡","topic":"城防觀察","hint":"巡邏皮膚城，捕捉防線出動的關鍵時刻。","missions":["A12a","A12b"],"island":"A12","long":["A12a","A12b"]},{"id":"A13","course":"grade7","term":"上學期","group":"A5","chapter":"感應與協調","unit":"感應、協調與行為","title":"反應特快車","topic":"反應挑戰","hint":"伸手接住落尺，追上神經傳遞的速度。","missions":["A13a","A13b","A13c"],"island":"A13","long":["A13a","A13b","A13c"]},{"id":"A14","course":"grade7","term":"上學期","group":"A5","chapter":"感應與協調","unit":"感應、協調與行為","title":"身體的兩套郵局","topic":"時序推理","hint":"兩封訊息同時出發，是誰在背後調節？","missions":["A14a","A14b","A14c"],"island":"A14","long":["A14a","A14b","A14c"]},{"id":"A15","course":"grade7","term":"上學期","group":"A5","chapter":"感應與協調","unit":"感應、協調與行為","title":"慢動作逃脫室","topic":"光影迷宮","hint":"移動光源，引導小芽長出迷宮的出口。","missions":["A15a","A15b","A15c"],"island":"A15","long":["A15a","A15b","A15c"]},{"id":"A16","course":"grade7","term":"上學期","group":"A6","chapter":"呼吸與恆定","unit":"呼吸、排泄與體內恆定","title":"一口氣旅行社","topic":"氣體旅行","hint":"搭上氧氣的列車，追到細胞裡的能量工廠。","missions":["A16a","A16b","A16c"],"island":"A16","long":["A16a","A16b","A16c"]},{"id":"A17","course":"grade7","term":"上學期","group":"A6","chapter":"呼吸與恆定","unit":"呼吸、排泄與體內恆定","title":"腎臟回收局","topic":"分流解謎","hint":"把腎臟的管線接好，找回差點流失的水。","missions":["A17a","A17b"],"island":"A17","long":["A17a","A17b"]},{"id":"A18","course":"grade7","term":"上學期","group":"A6","chapter":"呼吸與恆定","unit":"呼吸、排泄與體內恆定","title":"恆定救援隊","topic":"恆定挑戰","hint":"替選手安排補給，平安跑過熱浪賽道。","missions":["A18a","A18b","A18c"],"island":"A18","long":["A18a","A18b","A18c"]},{"id":"B01","course":"grade7","term":"下學期","group":"B1","chapter":"細胞分裂與生殖","unit":"細胞分裂與生殖","title":"染色體搬家日","topic":"分配解謎","hint":"搬家了！每間新房都要收到完整的染色體。","missions":["B01a","B01b"],"island":"B01","long":["B01a","B01b"]},{"id":"B02","course":"grade7","term":"下學期","group":"B1","chapter":"細胞分裂與生殖","unit":"細胞分裂與生殖","title":"漂流島下一代","topic":"島嶼經營","hint":"同伴在哪裡？幫島上的生物留下下一代。","missions":["B02a","B02b","B02c"],"island":"B02","long":["B02a","B02b","B02c"]},{"id":"B03","course":"grade7","term":"下學期","group":"B1","chapter":"細胞分裂與生殖","unit":"細胞分裂與生殖","title":"花粉順風車","topic":"傳粉冒險","hint":"搭上風與蜜蜂，讓花粉準時送到柱頭。","missions":["B03a","B03b","B03c"],"island":"B03","long":["B03a","B03b","B03c"]},{"id":"B04","course":"grade7","term":"下學期","group":"B1","chapter":"細胞分裂與生殖","unit":"細胞分裂與生殖","title":"生命接力剪輯室","topic":"生命剪輯","hint":"修補遺失的鏡頭，把新生命的旅程接起來。","missions":["B04a","B04b"],"island":"B04","long":["B04a","B04b"]},{"id":"B05","course":"grade7","term":"下學期","group":"B2","chapter":"遺傳與變異","unit":"遺傳、變異與生物技術","title":"豌豆失竊案","topic":"機率推理","hint":"用一袋豌豆和幾條線索，找出神祕的親代。","missions":["B05a","B05b","B05c"],"island":"B05","long":["B05a","B05b","B05c"]},{"id":"B06","course":"grade7","term":"下學期","group":"B2","chapter":"遺傳與變異","unit":"遺傳、變異與生物技術","title":"遺傳檔案館","topic":"線索追查","hint":"翻出遺傳線索，找出每一種可能的組合。","missions":["B06a","B06b","B06c"],"island":"B06","long":["B06a","B06b","B06c"]},{"id":"B07","course":"grade7","term":"下學期","group":"B2","chapter":"遺傳與變異","unit":"遺傳、變異與生物技術","title":"未來農場評議會","topic":"策略決策","hint":"預算有限，查清楚新作物會帶來什麼改變。","missions":["B07a","B07b"],"island":"B07","long":["B07a","B07b"]},{"id":"B08","course":"grade7","term":"下學期","group":"B3","chapter":"演化與分類","unit":"化石、生命變遷與分類工具","title":"消失的淺海","topic":"化石拼圖","hint":"山裡找到海底生物？讓化石告訴你過去。","missions":["B08a","B08b","B08c"],"island":"B08","long":["B08a","B08b","B08c"]},{"id":"B09","course":"grade7","term":"下學期","group":"B3","chapter":"演化與分類","unit":"化石、生命變遷與分類工具","title":"野外偵探社","topic":"限次搜證","hint":"只有兩張底片，拍哪裡最容易認出牠？","missions":["B09a","B09b","B09c"],"island":"B09","long":["B09a","B09b","B09c"]},{"id":"B10","course":"grade7","term":"下學期","group":"B4","chapter":"生物多樣性","unit":"生物多樣性","title":"一滴水的夜市","topic":"微觀尋寶","hint":"切入一滴水，尋找藏在鏡頭下的小小居民。","missions":["B10a","B10b","B10c","B10d"],"island":"B10","long":["B10a","B10b","B10c","B10d"]},{"id":"B11","course":"grade7","term":"下學期","group":"B4","chapter":"生物多樣性","unit":"生物多樣性","title":"沒有花的花店","topic":"觀察推理","hint":"快轉季節，幫客人找到從來不開花的植物。","missions":["B11a","B11b"],"island":"B11","long":["B11a","B11b"]},{"id":"B12","course":"grade7","term":"下學期","group":"B4","chapter":"生物多樣性","unit":"生物多樣性","title":"海底穿幫秀","topic":"動物搜查","hint":"海裡游的都是魚嗎？找出牠們的真實身分。","missions":["B12a","B12b","B12c"],"island":"B12","long":["B12a","B12b","B12c"]},{"id":"B13","course":"grade7","term":"下學期","group":"B5","chapter":"生態系與環境","unit":"族群、交互作用與生態系","title":"校園探查隊","topic":"田野調查","hint":"只剩五個樣區，試試你能估得多準。","missions":["B13a","B13b","B13c"],"island":"B13","long":["B13a","B13b","B13c"]},{"id":"B14","course":"grade7","term":"下學期","group":"B5","chapter":"生態系與環境","unit":"族群、交互作用與生態系","title":"池塘管理員","topic":"生態經營","hint":"只有兩次出手機會，守住池塘的生態平衡。","missions":["B14a","B14b","B14c","B14d"],"island":"B14","long":["B14a","B14b","B14c","B14d"]},{"id":"B15","course":"grade7","term":"下學期","group":"B5","chapter":"生態系與環境","unit":"族群、交互作用與生態系","title":"碳原子的回程票","topic":"物質追蹤","hint":"追一顆碳和一份能量，誰能回到起點？","missions":["B15a","B15b","B15c","B15d"],"island":"B15","long":["B15a","B15b","B15c","B15d"]},{"id":"B16","course":"grade7","term":"下學期","group":"B6","chapter":"保育與永續","unit":"人類、環境與永續","title":"島嶼留一條路","topic":"棲地拼圖","hint":"在森林和道路之間，替動物留一條回家的路。","missions":["B16a","B16b","B16c"],"island":"B16","long":["B16a","B16b","B16c"]},{"id":"B17","course":"grade7","term":"下學期","group":"B6","chapter":"保育與永續","unit":"人類、環境與永續","title":"今年的魚留給誰","topic":"漁場經營","hint":"拉起漁網之前，先想一想明年的收成。","missions":["B17a","B17b"],"island":"B17","long":["B17a","B17b"]},{"id":"B18","course":"grade7","term":"下學期","group":"B6","chapter":"保育與永續","unit":"人類、環境與永續","title":"下雨了，校園別淹水","topic":"校園沙盒","hint":"把綠地放在對的位置，再下一場一樣的雨。","missions":["B18a","B18b","B18c"],"island":"B18","long":["B18a","B18b","B18c"]},{"id":"B19","course":"grade7","term":"下學期","group":"B6","chapter":"保育與永續","unit":"人類、環境與永續","title":"候鳥錯過午餐","topic":"氣候推理","hint":"跟著花期和鳥群，搶救錯過的補給季。","missions":["B19a","B19b"],"island":"B19","long":["B19a","B19b"]},{"id":"B20","course":"grade7","term":"下學期","group":"B6","chapter":"保育與永續","unit":"人類、環境與永續","title":"小鎮的最後一度電","topic":"能源決策","hint":"怎麼兼顧糧食和供電？安排小鎮的能源。","missions":["B20a","B20b"],"island":"B20","long":["B20a","B20b"]},{"id":"C1","course":"grade8","term":"上學期","group":"C1","chapter":"測量、尺度與密度","unit":"測量、尺度與密度","title":"金屬塊鑑識所","topic":"密度鑑定","hint":"量質量、讀水位，替三塊金屬找回名牌。","missions":["C1a","C1b","C1c"],"island":"C01","long":["C01a","C01b","C01c"]},{"id":"C2","course":"grade8","term":"上學期","group":"C2","chapter":"物質、分離與溶液","unit":"物質、分離與溶液","title":"顏色去哪了","topic":"色層分析","hint":"讓顏色沿紙條爬升，追查哪支筆寫了字。","missions":["C2a","C2b","C2c"],"island":"C03","long":["C03a","C03b","C03c"]},{"id":"C3","course":"grade8","term":"上學期","group":"C3","chapter":"波動、聲音與噪音","unit":"波動、聲音與噪音","title":"山谷回音局","topic":"回聲定位","hint":"聽兩聲訊號，在山谷裡放下定位旗。","missions":["C3a","C3b","C3c"],"island":"C05","long":["C05a","C05b","C05c"]},{"id":"C4","course":"grade8","term":"上學期","group":"C4","chapter":"光、顏色與成像","unit":"光、顏色與成像","title":"修復放映機","topic":"凸透鏡成像","hint":"移動透鏡和銀幕，把倒立的燈塔投清楚。","missions":["C4a","C4b","C4c"],"island":"C07","long":["C07a","C07b","C07c"]},{"id":"C5","course":"grade8","term":"上學期","group":"C5","chapter":"溫度、熱與物態","unit":"溫度、熱與物態","title":"冰棒最後一站","topic":"熱與熔化","hint":"包好兩支冰棒，讓它們走過相同路線。","missions":["C5a","C5b","C5c"],"island":"C09","long":["C09a","C09b","C09c"]},{"id":"C6","course":"grade8","term":"上學期","group":"C6","chapter":"元素與粒子結構","unit":"元素與粒子結構","title":"原子拼圖店","topic":"原子與結構","hint":"同一盒原子，能拼成幾種不同的分子？","missions":["C6a","C6b","C6c"],"island":"C11","long":["C11a","C11b","C11c"]},{"id":"D1","course":"grade8","term":"下學期","group":"D1","chapter":"反應與質量守恆","unit":"反應與質量守恆","title":"消失的重量","topic":"質量守恆","hint":"切換秤盤上的容器，追蹤氣體跑到哪裡。","missions":["D1a","D1b","D1c"],"island":"D01","long":["D01a","D01b","D01c"]},{"id":"D2","course":"grade8","term":"下學期","group":"D2","chapter":"氧化還原","unit":"氧化還原","title":"鏽蝕偵探","topic":"氧化與對照","hint":"幫偵探選兩片試片，找出影響鏽蝕的條件。","missions":["D2a","D2b","D2c"],"island":"D03","long":["D03a","D03b","D03c"]},{"id":"D3","course":"grade8","term":"下學期","group":"D3","chapter":"電解質、酸鹼與反應","unit":"電解質、酸鹼與反應","title":"變色調度室","topic":"導電與酸鹼","hint":"用有限的讀數替未知溶液分流。","missions":["D3a","D3b","D3c"],"island":"D05","long":["D05a","D05b","D05c"]},{"id":"D4","course":"grade8","term":"下學期","group":"D4","chapter":"反應速率與平衡","unit":"反應速率與平衡","title":"雙向列車","topic":"動態平衡","hint":"調整兩站班次，讓列車往返但站內人數不變。","missions":["D4a","D4b","D4c"],"island":"D07","long":["D07a","D07b","D07c"]},{"id":"D5","course":"grade8","term":"下學期","group":"D5","chapter":"有機物、材料與回收","unit":"有機物、材料與回收","title":"回收場大改造","topic":"材料與回收","hint":"拆開複合包裝，安排一條能省下原料的路。","missions":["D5a","D5b","D5c"],"island":"D09","long":["D09a","D09b","D09c"]},{"id":"D6","course":"grade8","term":"下學期","group":"D6","chapter":"力、摩擦、壓力與浮力","unit":"力、摩擦、壓力與浮力","title":"渡輪超載了","topic":"浮力與水線","hint":"把貨物搬上船，標出船身會沉到哪一格。","missions":["D6a","D6b","D6c"],"island":"D11","long":["D11a","D11b","D11c"]},{"id":"E1","course":"grade9","term":"上學期","group":"E1","chapter":"運動與受力","unit":"運動與受力","title":"月球快遞","topic":"速度與受力","hint":"在低摩擦軌道上開動貨箱，煞在收件區。","missions":["E1a","E1b","E1c"],"island":"E01","long":["E01a","E01b","E01c"]},{"id":"E2","course":"grade9","term":"上學期","group":"E2","chapter":"功、能量與簡單機械","unit":"功、能量與簡單機械","title":"山屋吊貨員","topic":"滑輪與功","hint":"換滑輪組吊貨，看手上的繩子要拉多長。","missions":["E2a","E2b","E2c"],"island":"E03","long":["E03a","E03b","E03c"]},{"id":"E3","course":"grade9","term":"上學期","group":"E3","chapter":"靜電與電路","unit":"靜電與電路","title":"看不見的斷路","topic":"電壓與電流","hint":"接上虛擬電表，找出讓燈熄滅的斷點。","missions":["E3a","E3b","E3c"],"island":"E05","long":["E05a","E05b","E05c"]},{"id":"E4","course":"grade9","term":"上學期","group":"E4","chapter":"岩石、地層與地史","unit":"岩石、地層與地史","title":"斷崖拼圖","topic":"地層與地史","hint":"對齊海崖化石，重排沉積和斷裂的先後。","missions":["E4a","E4b","E4c"],"island":"E07","long":["E07a","E07b","E07c"]},{"id":"E5","course":"grade9","term":"上學期","group":"E5","chapter":"地貌、板塊與地震","unit":"地貌、板塊與地震","title":"移動中的島","topic":"板塊與地震","hint":"疊上震央和海溝，在地圖上描出邊界。","missions":["E5a","E5b","E5c"],"island":"E09","long":["E09a","E09b","E09c"]},{"id":"E6","course":"grade9","term":"上學期","group":"E6","chapter":"天體、月相與四季","unit":"天體、月相與四季","title":"月相放映場","topic":"月相觀測","hint":"轉動太空中的月球，對準今晚的月相。","missions":["E6a","E6b","E6c"],"island":"E11","long":["E11a","E11b","E11c"]},{"id":"F1","course":"grade9","term":"下學期","group":"F1","chapter":"電能、供電與用電","unit":"電能、供電與用電","title":"小鎮停電前","topic":"功率與電能","hint":"替小鎮排用電時段，兼顧照明和尖峰負載。","missions":["F1a","F1b","F1c"],"island":"F01","long":["F01a","F01b","F01c"]},{"id":"F2","course":"grade9","term":"下學期","group":"F2","chapter":"電池、電解與電磁","unit":"電池、電解與電磁","title":"磁力搬運站","topic":"電流磁效應","hint":"切換線圈和磁極，把貨車送進指定月台。","missions":["F2a","F2b","F2c"],"island":"F03","long":["F03a","F03b","F03c"]},{"id":"F3","course":"grade9","term":"下學期","group":"F3","chapter":"大氣、天氣與災變","unit":"大氣、天氣與災變","title":"雨帶追蹤員","topic":"雷達判讀","hint":"連看兩張模擬雷達圖，預報下一站的雨。","missions":["F3a","F3b","F3c"],"island":"F05","long":["F05a","F05b","F05c"]},{"id":"F4","course":"grade9","term":"下學期","group":"F4","chapter":"海洋、海流與潮汐","unit":"海洋、海流與潮汐","title":"潮間帶攝影師","topic":"潮汐曲線","hint":"讀懂虛擬港口的潮位，排出岩石露出的時段。","missions":["F4a","F4b","F4c"],"island":"F07","long":["F07a","F07b","F07c"]},{"id":"F5","course":"grade9","term":"下學期","group":"F5","chapter":"環境、氣候與永續","unit":"環境、氣候與永續","title":"會呼吸的校園","topic":"減災與減碳","hint":"替校園鋪草地、留滯洪空間，再下一場雨。","missions":["F5a","F5b","F5c"],"island":"F09","long":["F09a","F09b","F09c"]},{"id":"F6","course":"grade9","term":"下學期","group":"F6","chapter":"能源技術與社會","unit":"能源技術與社會","title":"供電值夜班","topic":"電力調度","hint":"替夜班安排發電機組，補足尖峰時段的缺口。","missions":["F6a","F6b","F6c"],"island":"F11","long":["F11a","F11b","F11c"]},{"id":"X1","course":"cross","term":"","group":"X1","chapter":"從原子到宇宙","unit":"從原子到宇宙","title":"倍率不見了","topic":"尺度與比例","hint":"拖動標尺，從一顆細胞一路量到星系。","missions":["X1a","X1b","X1c"],"island":"X01","long":["X01a","X01b","X01c"]},{"id":"X2","course":"cross","term":"","group":"X2","chapter":"能量與能源","unit":"能量與能源","title":"一度電的旅程","topic":"能量轉換","hint":"跟著能源走過發電站，找回每一段散失的熱。","missions":["X2a","X2b","X2c"],"island":"X03","long":["X03a","X03b","X03c"]},{"id":"X3","course":"cross","term":"","group":"X3","chapter":"全球氣候變遷與調適","unit":"全球氣候變遷與調適","title":"候鳥日曆","topic":"物候與調適","hint":"翻開多年的觀測日曆，替晚到的鳥群找食物。","missions":["X3a","X3b","X3c"],"island":"X05","long":["X05a","X05b","X05c"]},{"id":"C02","course":"grade8","term":"上學期","group":"C1","chapter":"測量、尺度與密度","unit":"測量、尺度與密度","title":"迷你修車廠","topic":"精度與估讀","hint":"用一把斷掉的尺、一疊墊片，救回賽車最後一圈。","missions":["C02a","C02b","C02c"],"extended":true,"island":"C02","long":["C02a","C02b","C02c"]},{"id":"C04","course":"grade8","term":"上學期","group":"C2","chapter":"物質、分離與溶液","unit":"物質、分離與溶液","title":"汽水調配員","topic":"濃度與物態","hint":"夜市排隊排到轉角，照糖度接單，還要顧好冰櫃！","missions":["C04a","C04b","C04c"],"extended":true,"island":"C04","long":["C04a","C04b","C04c"]},{"id":"C06","course":"grade8","term":"上學期","group":"C3","chapter":"波動、聲音與噪音","unit":"波動、聲音與噪音","title":"海風樂團","topic":"波與音色","hint":"一場海邊演出少了主旋律，調出失蹤的那個聲音。","missions":["C06a","C06b","C06c"],"extended":true,"island":"C06","long":["C06a","C06b","C06c"]},{"id":"C08","course":"grade8","term":"上學期","group":"C4","chapter":"光、顏色與成像","unit":"光、顏色與成像","title":"彩光快線","topic":"色散與色光","hint":"用三稜鏡、彩色布和一道訊號光替港口點燈。","missions":["C08a","C08b","C08c"],"extended":true,"island":"C08","long":["C08a","C08b","C08c"]},{"id":"C10","course":"grade8","term":"上學期","group":"C5","chapter":"溫度、熱與物態","unit":"溫度、熱與物態","title":"溫泉配水師","topic":"熱量與比熱","hint":"幫泡腳的小動物開池，用有限的冷熱水達到今天的訂單。","missions":["C10a","C10b","C10c"],"extended":true,"island":"C10","long":["C10a","C10b","C10c"]},{"id":"C12","course":"grade8","term":"上學期","group":"C6","chapter":"元素與粒子結構","unit":"元素與粒子結構","title":"星際元素郵局","topic":"元素週期表","hint":"把符號和包裹送到它們在週期表上的家，接著裝箱出航。","missions":["C12a","C12b","C12c"],"extended":true,"island":"C12","long":["C12a","C12b","C12c"]},{"id":"D02","course":"grade8","term":"下學期","group":"D1","chapter":"反應與質量守恆","unit":"反應與質量守恆","title":"分子拆裝隊","topic":"反應式配平","hint":"拆下左邊的原子，在右邊拼回一場零浪費的分子秀。","missions":["D02a","D02b","D02c"],"extended":true,"island":"D02","long":["D02a","D02b","D02c"]},{"id":"D04","course":"grade8","term":"下學期","group":"D2","chapter":"氧化還原","unit":"氧化還原","title":"爐火守門員","topic":"氧化還原","hint":"守住動畫城的爐門，讓氧標記落在正確的礦車上。","missions":["D04a","D04b","D04c"],"extended":true,"island":"D04","long":["D04a","D04b","D04c"]},{"id":"D06","course":"grade8","term":"下學期","group":"D3","chapter":"電解質、酸鹼與反應","unit":"電解質、酸鹼與反應","title":"離子碰碰車","topic":"離子與電荷","hint":"正負小車四處亂跑，把可以結合的搭檔送往沉澱區。","missions":["D06a","D06b","D06c"],"extended":true,"island":"D06","long":["D06a","D06b","D06c"]},{"id":"D08","course":"grade8","term":"下學期","group":"D4","chapter":"反應速率與平衡","unit":"反應速率與平衡","title":"碰撞競速","topic":"反應速率","hint":"讓兩組粒子在同一條起跑線上比賽，看誰先點亮終點。","missions":["D08a","D08b","D08c"],"extended":true,"island":"D08","long":["D08a","D08b","D08c"]},{"id":"D10","course":"grade8","term":"下學期","group":"D5","chapter":"有機物、材料與回收","unit":"有機物、材料與回收","title":"香味研究社","topic":"有機化合物","hint":"用分子模型串起水果香氣與清潔泡泡，讓展示櫥窗亮起來。","missions":["D10a","D10b","D10c"],"extended":true,"island":"D10","long":["D10a","D10b","D10c"]},{"id":"D12","course":"grade8","term":"下學期","group":"D6","chapter":"力、摩擦、壓力與浮力","unit":"力、摩擦、壓力與浮力","title":"氣墊修理班","topic":"摩擦與壓力","hint":"倉庫的搬運台卡住了，接好氣墊和油壓台才趕得上出貨。","missions":["D12a","D12b","D12c"],"extended":true,"island":"D12","long":["D12a","D12b","D12c"]},{"id":"E02","course":"grade9","term":"上學期","group":"E1","chapter":"運動與受力","unit":"運動與受力","title":"旋轉太空城","topic":"引力與圓周","hint":"轉動太空城，把漂過去的貨艙和月台排到同一條軌道。","missions":["E02a","E02b","E02c"],"extended":true,"island":"E02","long":["E02a","E02b","E02c"]},{"id":"E04","course":"grade9","term":"上學期","group":"E2","chapter":"功、能量與簡單機械","unit":"功、能量與簡單機械","title":"能量滑板公園","topic":"力學能","hint":"從港口高台放手，讓小熊貓越過斜坡，最後剛好停進車庫。","missions":["E04a","E04b","E04c"],"extended":true,"island":"E04","long":["E04a","E04b","E04c"]},{"id":"E06","course":"grade9","term":"上學期","group":"E3","chapter":"靜電與電路","unit":"靜電與電路","title":"靜電躲避球","topic":"靜電與受力","hint":"靠吸引和排斥把帶電氣球推回家，沿路還要避開刺球！","missions":["E06a","E06b","E06c"],"extended":true,"island":"E06","long":["E06a","E06b","E06c"]},{"id":"E08","course":"grade9","term":"上學期","group":"E4","chapter":"岩石、地層與地史","unit":"岩石、地層與地史","title":"石頭轉生站","topic":"岩石循環","hint":"接手一塊來自深處的岩石，沿途選擇冷卻、堆積和變質的路。","missions":["E08a","E08b","E08c"],"extended":true,"island":"E08","long":["E08a","E08b","E08c"]},{"id":"E10","course":"grade9","term":"上學期","group":"E5","chapter":"地貌、板塊與地震","unit":"地貌、板塊與地震","title":"河谷造景師","topic":"地貌演變","hint":"在模型山谷裡改變雨量、坡度和河道，追蹤砂石最後停在哪裡。","missions":["E10a","E10b","E10c"],"extended":true,"island":"E10","long":["E10a","E10b","E10c"]},{"id":"E12","course":"grade9","term":"上學期","group":"E6","chapter":"天體、月相與四季","unit":"天體、月相與四季","title":"四季星球號","topic":"四季與行星","hint":"替行星選一條軌道，讓北半球夏至時的日照落在指定觀測站。","missions":["E12a","E12b","E12c"],"extended":true,"island":"E12","long":["E12a","E12b","E12c"]},{"id":"F02","course":"grade9","term":"下學期","group":"F1","chapter":"電能、供電與用電","unit":"電能、供電與用電","title":"遠山送電所","topic":"輸電與損失","hint":"從山谷發電廠拉到港口，省下沿途的電力損失。","missions":["F02a","F02b","F02c"],"extended":true,"island":"F02","long":["F02a","F02b","F02c"]},{"id":"F04","course":"grade9","term":"下學期","group":"F2","chapter":"電池、電解與電磁","unit":"電池、電解與電磁","title":"電池研究站","topic":"電池與電解","hint":"替探險車補電，看見電池裡看不見的電子和離子。","missions":["F04a","F04b","F04c"],"extended":true,"island":"F04","long":["F04a","F04b","F04c"]},{"id":"F06","course":"grade9","term":"下學期","group":"F3","chapter":"大氣、天氣與災變","unit":"大氣、天氣與災變","title":"追風氣球號","topic":"大氣與季風","hint":"跟著氣球穿過雲雨和高空，回收不同高度的氣象紀錄。","missions":["F06a","F06b","F06c"],"extended":true,"island":"F06","long":["F06a","F06b","F06c"]},{"id":"F08","course":"grade9","term":"下學期","group":"F4","chapter":"海洋、海流與潮汐","unit":"海洋、海流與潮汐","title":"海龜漂流記","topic":"海流與氣候","hint":"跟著黑潮送小海龜回家，靠水溫、鹽度和漂流浮標找路。","missions":["F08a","F08b","F08c"],"extended":true,"island":"F08","long":["F08a","F08b","F08c"]},{"id":"F10","course":"grade9","term":"下學期","group":"F5","chapter":"環境、氣候與永續","unit":"環境、氣候與永續","title":"河口巡查隊","topic":"水質與污染","hint":"翠鳥帶來三張不同位置的紀錄，划船找出河口問題的上游。","missions":["F10a","F10b","F10c"],"extended":true,"island":"F10","long":["F10a","F10b","F10c"]},{"id":"F12","course":"grade9","term":"下學期","group":"F6","chapter":"能源技術與社會","unit":"能源技術與社會","title":"發電島議會","topic":"能源與環境","hint":"一筆建設經費、三種地形和不同意見。替島民排出一套能運作的組合。","missions":["F12a","F12b","F12c"],"extended":true,"island":"F12","long":["F12a","F12b","F12c"]},{"id":"X02","course":"cross","term":"","group":"X1","chapter":"從原子到宇宙","unit":"從原子到宇宙","title":"漫遊星系","topic":"科學記號","hint":"從池塘起飛，每次把視野放大十倍，直到整個銀河飛進窗裡。","missions":["X02a","X02b","X02c"],"extended":true,"island":"X02","long":["X02a","X02b","X02c"]},{"id":"X04","course":"cross","term":"","group":"X2","chapter":"能量與能源","unit":"能量與能源","title":"離島不斷電","topic":"能源永續","hint":"島上的信號燈不能暗，白天收電、晚上放電，撐過一場陰天。","missions":["X04a","X04b","X04c"],"extended":true,"island":"X04","long":["X04a","X04b","X04c"]},{"id":"X06","course":"cross","term":"","group":"X3","chapter":"全球氣候變遷與調適","unit":"全球氣候變遷與調適","title":"碳的捉迷藏","topic":"碳循環","hint":"跟住一顆碳，從樹葉跑到海裡，再找回天空中多出來的那些。","missions":["X06a","X06b","X06c"],"extended":true,"island":"X06","long":["X06a","X06b","X06c"]}];
 // Semester and section numbers follow the school's teaching plans linked in README.
 // Each title has a single home. Practice slots remain available via in-game selection.
 (function(A) {
@@ -3476,7 +4024,21 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
     if(catalog[a].course==='grade7')return a.localeCompare(b)
     return 0
   })
-  A.library={catalog,courses,levels}
+  const islandSlots=new Map()
+  const add=(slot,id,mission,free=false)=>islandSlots.set(slot,{id,mission,free})
+  for(const {id,island,long} of A.lessons){
+    if(!island)continue
+    const prefix=/^[AB]/.test(id)?'science/':''
+    add(prefix+island,id,long[0])
+    for(const mission of long){
+      add(prefix+mission,id,mission)
+      add(prefix+mission+'/free',id,mission,true)
+    }
+  }
+  for(const part of ['','guide','awards','missions','offline','code']){
+    islandSlots.set('science'+(part?'/'+part:''),{id:'science',page:'/'+part})
+  }
+  A.library={catalog,courses,levels,islandSlots}
 })(Arcade)
 
 </script>
@@ -3569,6 +4131,38 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
     }
     search.onkeydown=e=>{if(e.key==='Escape'&&search.value){e.stopPropagation();e.preventDefault();clear()}}
   }
+  let classroomTasks=new Set()
+  function watchClassroom(redraw){
+    if(!('indexedDB' in window))return
+    let request=0
+    function check(){
+      const n=++request
+      const apply=items=>{if(request===n){classroomTasks=new Set(items);redraw()}}
+      try{
+        const db=indexedDB.open('bio-arcade')
+        db.onupgradeneeded=()=>db.transaction.abort()
+        db.onsuccess=()=>{
+          const active=db.result
+          if(active.objectStoreNames.contains('state')){
+            const read=active.transaction('state','readonly').objectStore('state').get('progress')
+            read.onsuccess=()=>{
+              const v=read.result
+              apply(v&&!v.shared&&!v.lastUser&&Array.isArray(v.guest)?v.guest:[])
+            }
+          }
+          active.close()
+        }
+        db.onerror=()=>apply([])
+      }catch{apply([])}
+    }
+    check()
+    try{
+      const changes=new BroadcastChannel('island-storage')
+      changes.onmessage=check
+    }catch{}
+    window.addEventListener('pageshow',check)
+    window.addEventListener('arcade-return',check)
+  }
   function progress(game){
     const prefix='after-school-arcade.pilot.v1.'
     const readSlot=id=>{
@@ -3576,10 +4170,10 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
     }
     const list=game.missions
     if(!list)return ''
-    const done=list.filter(id=>readSlot(id).plays>0 || (id==='B14c'&&Array.isArray(readSlot('B14b').found)&&readSlot('B14b').found.includes('B14c'))).length
+    const done=list.filter(id=>classroomTasks.has(id) || readSlot(id).plays>0 || (id==='B14c'&&Array.isArray(readSlot('B14b').found)&&readSlot('B14b').found.includes('B14c'))).length
     return done===list.length?'全關完成':done?done+' / '+list.length+' 關':list.some(id=>readSlot(id).save)?'接著玩':'共 '+list.length+' 關'
   }
-  Object.assign(A.library,{read,display,visible,clear,wire,progress,grade})
+  Object.assign(A.library,{read,display,visible,clear,wire,progress,grade,watchClassroom})
 })(Arcade)
 
 </script>
@@ -3682,7 +4276,7 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
     for(const [x,y,u,v] of [[31,1,31,3],[14,5,17,8],[9,21,12,21],[12,36,16,34],[47,9,50,6],[51,21,55,21],[48,34,51,36]]){
       l(x,y,u,v,'#f98436',2);l(x,y,u,v,light)
     }
-    star(48,42,cream,2);star(15,28,light,1);r(22,5,1,1,cream)
+    star(48,42,cream,2);star(12,28,light,1);r(22,5,1,1,cream)
   }
 
   function planet({r,l,o,p,star}){
@@ -3728,7 +4322,15 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
   const prompt=selection.textContent
   const tabs=[...library.querySelectorAll('[data-view]')]
   const labels=Object.fromEntries([...document.querySelectorAll('[data-view]')].map(el=>[el.dataset.view,el.textContent]))
-  const {catalog,courses,icon,visible}=A.library
+  const {catalog,courses,icon,visible,islandSlots}=A.library
+  const titleFor=id=>id==='science'?'自然探險島':catalog[id].title
+  const schoolPage=$('#doc-science').dataset.src
+  if(schoolPage){
+    for(const link of document.querySelectorAll('.school-door a')){
+      const destination=islandSlots.get(link.hash.slice(1)).page
+      link.href=schoolPage+(destination==='/'?'':'#'+destination)
+    }
+  }
   const isCourse=view=>Object.hasOwn(courses,view)
   for(const link of choices.querySelectorAll('a')){
     link.prepend(icon(link.dataset.view))
@@ -3742,7 +4344,10 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
   const standalone=['tide','fab','compute','orbit']
   const known=id=>Object.hasOwn(catalog,id)
   function route(slot){
+    if(islandSlots.has(slot))return islandSlots.get(slot).id
     if(known(slot))return slot
+    const path=/^(fab|compute)\/(?:stages|(?:warm|main)-([1-8]))$/.exec(slot)
+    if(path&&!(path[1]==='compute'&&path[2]==='8'))return path[1]
     if(/^malt\/(classic|gourd)$/.test(slot))return 'malt'
     if(/^wire\/(bell|safe|lamp)$/.test(slot))return 'wire'
     if(A.library.levels.has(slot))return A.library.levels.get(slot)
@@ -3881,6 +4486,8 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
     $('#empty svg').toggleAttribute('hidden',course)
   }
   A.library.wire(showCards)
+  // Read the classroom's visitor completion list without duplicating it in localStorage.
+  A.library.watchClassroom?.(()=>{if(view&&view!=='choices'&&!lobby.hidden)showCards()})
   // Personal lists sit one level below the chosen course. A bookmark can
   // start at any level, without a previous page to navigate back to.
   for(const tab of tabs)tab.onclick=()=>{
@@ -4023,15 +4630,32 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
       actions.append(btn)
     }
   }
+  const edition=$('#edition')
+  function editionAction(id,slot) {
+    const game=catalog[id], expanded=islandSlots.has(slot)
+    edition.hidden=!game?.island||game.extended
+    if(edition.hidden)return
+    const same=/^[AB]/.test(id)
+    const mission=slot.replace(/^science\//,'').split('/')[0]
+    const direct=same&&game.missions.includes(mission)?mission+(slot.endsWith('/free')?'/free':''):''
+    const target=expanded?(direct||id):(same?'science/':'')+(direct||game.island)
+    edition.textContent=expanded?'快玩版':'課堂版'
+    edition.title=expanded?'回到原有的選關和成績':'投影、QR Code、情境切換與圖鑑'
+    edition.onclick=()=>{
+      history.replaceState(history.state,'','#'+target)
+      syncPage()
+    }
+  }
   function select(id,slot){
-    if(!known(id)||route(slot)!==id)return
+    if((!known(id)&&id!=='science')||route(slot)!==id)return
     if(played!==id){
       played=id
-      if(lists.recent[0]!==id)remember('recent',[id,...lists.recent.filter(v=>v!==id)])
+      if(id!=='science' && lists.recent[0]!==id)remember('recent',[id,...lists.recent.filter(v=>v!==id)])
     }
-    frame.title=catalog[id].title
-    $('.bar h2').textContent=id==='orbit'?catalog[id].unit:catalog[id].title
-    document.title=catalog[id].title+' · 放學遊戲社'
+    frame.title=titleFor(id)
+    editionAction(id,slot)
+    $('.bar h2').textContent=id==='orbit'?catalog[id].unit:titleFor(id)
+    document.title=titleFor(id)+' · 放學遊戲社'
     if(location.hash!=='#'+slot)history.replaceState(history.state,'','#'+slot)
   }
   function leave(){
@@ -4052,6 +4676,8 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
     A.library.display(next,unit)
     if(!leavingGame && next===previous){if(next!=='choices')showCards();return}
     if(leavingGame){
+      window.dispatchEvent(new Event("arcade-return"))
+      edition.hidden=true
       frame=null;played=null
       screen.replaceChildren()
       $('#actions').replaceChildren()
@@ -4064,6 +4690,7 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
     lobby.classList.toggle('choosing',choosing)
     choices.hidden=!choosing
     library.hidden=choosing
+    $('.school-door').hidden=!choosing
     $('#toast').hidden=true
     document.title=choosing?'放學遊戲社':labels[view]+' · 放學遊戲社'
     if(choosing){
@@ -4092,22 +4719,42 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
     $('#toast').hidden=true
     $('#actions').replaceChildren()
     $('#home span').textContent=history.state?.fromLobby?'回清單':'回首頁'
-    $('.bar h2').textContent=id==='orbit'?catalog[id].unit:catalog[id].title
+    $('#home').setAttribute('aria-label',$('#home span').textContent)
+    $('.bar h2').textContent=id==='orbit'?catalog[id].unit:titleFor(id)
     screen.replaceChildren()
-    const group=standalone.includes(id)?id:'pilot'
+    edition.hidden=true
+    const island=islandSlots.get(slot)
+    const group=island?'science':standalone.includes(id)?id:'pilot'
     const child=document.createElement('iframe')
     const entry=$('#doc-'+group)
     const loading=document.createElement('p')
     loading.setAttribute('role','status')
-    loading.textContent='正在載入《'+catalog[id].title+'》…'
+    loading.textContent='正在載入《'+titleFor(id)+'》…'
     frame=child
-    child.dataset.slot=slot
+    child.dataset.slot=island?.mission&&!slot.includes(island.mission)?(/^[AB]/.test(island.mission)?'science/':'')+island.mission:slot
+    if(island?.mission)select(id,child.dataset.slot)
     const course=history.state?.fromLobby
     if(group==='pilot' && isCourse(course) && courses[course].includes(id)){
-      child.dataset.courseGames=courses[course].filter(key=>!standalone.includes(key)&&catalog[key].term===catalog[id].term).join(' ')
+      child.dataset.courseGames=courses[course].filter(key=>!standalone.includes(key)&&!catalog[key].extended&&catalog[key].term===catalog[id].term).join(' ')
     }
-    child.title=catalog[id].title
+    child.title=titleFor(id)
+    if(island){
+      child.dataset.science='true'
+      child.dataset.route=island.page||('/play/'+island.mission+'?scene=1&v=1'+(island.free?'&mode=free':''))
+      child.addEventListener('island-page',event=>{
+        if(child!==frame)return
+        const next=event.detail.slot
+        if(!islandSlots.has(next))return
+        child.dataset.slot=next
+        select(islandSlots.get(next).id,next)
+      })
+    }
     child.addEventListener('arcade-home',leave)
+    child.addEventListener('arcade-journey',({detail})=>{
+      if(frame!==child||!['fab','compute'].includes(group)||route(detail.slot)!==group)return
+      child.dataset.slot=detail.slot
+      select(group,detail.slot)
+    })
     child.addEventListener('arcade-play',({detail})=>{
       if(frame!==child)return
       child.dataset.slot=detail.slot
@@ -4130,11 +4777,11 @@ Arcade.lessons=[{"id":"A01","course":"grade7","term":"上學期","group":"A1","c
         screen.innerHTML='<p>這款遊戲需要 WebGL 顯示 3D 場景。請確認瀏覽器已開啟硬體加速，或按左上角的箭頭挑選其他遊戲。</p>'
         return
       }
-      if(group!=='pilot')select(id,slot)
+      if(group!=='pilot')select(route(child.dataset.slot),child.dataset.slot)
       child.contentWindow.focus()
     }
     if(group==='orbit')child.allow="camera 'self'"
-    if(entry.dataset.src)child.src=entry.dataset.src
+    if(entry.dataset.src)child.src=entry.dataset.src+(island?'#'+child.dataset.route:'')
     else child.srcdoc=JSON.parse(entry.textContent)
     screen.append(loading,child)
   }

@@ -1,0 +1,25 @@
+{
+  "name": "自然探險島",
+  "short_name": "自然探險島",
+  "lang": "zh-Hant-TW",
+  "description": "國中自然科學互動遊戲",
+  "display": "standalone",
+  "theme_color": "#faf9f1",
+  "background_color": "#faf9f1",
+  "scope": "./",
+  "start_url": "./",
+  "icons": [
+    {
+      "src": "./icons/island-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/island-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

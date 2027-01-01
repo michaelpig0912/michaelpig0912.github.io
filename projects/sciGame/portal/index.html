@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14162d">
+<meta name="description" content="依國一、國二、國三或跨領域課程挑選科學遊戲與實驗。從顯微鏡下的細胞、夜市拉糖、修電路，到月相與日月食。">
+<title>放學遊戲社</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 11'%3E%3Cpath fill='%23ff6174' d='M1 1h1V0h3v1h1v1h1V1h1V0h3v1h1v1h1v3h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V5H0V2h1z'/%3E%3C/svg%3E">
+<!-- styles -->
+<!-- license -->
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+<defs>
+  <symbol id="heart" viewBox="0 0 16 16">
+    <path d="M2 2h5v1h2V2h5v2h2v6h-2v2h-2v2h-2v2H6v-2H4v-2H2v-2H0V4h2z" class="heart-shadow"/>
+    <path d="M2 1h5v1h2V1h5v2h2v6h-2v2h-2v2h-2v2H6v-2H4v-2H2V9H0V3h2z" fill="currentColor"/>
+    <path d="M2 3h4v1h1v1h2V4h1V3h4v5h-2v1h-1v2H9v2H7v-2H5V9H4V8H2z" class="heart-core"/>
+    <path d="M3 4h2v1H4v1H3z" class="shine"/>
+  </symbol>
+  <symbol id="clock" viewBox="0 0 18 18">
+    <path fill="currentColor" fill-rule="evenodd" d="M5 1h8v1h2v2h2v2h1v6h-2v2h-1v2h-2v1H5v-1H3v-2H1v-2H0V6h1V4h2V2h2zm0 3v1H3v2H2v4h1v2h2v1h1v1h6v-1h1v-1h2v-2h1V7h-1V5h-2V4h-1V3H6v1zM8 5h2v4h3v2H8z"/>
+  </symbol>
+  <symbol id="dice" viewBox="0 0 18 18">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 1h10v1h2v2h1v10h-1v2h-2v1H4v-1H2v-2H1V4h1V2h2zm0 3v2h2V4zm8 0v2h2V4zm-4 4v2h2V8zm-4 4v2h2v-2zm8 0v2h2v-2z"/>
+  </symbol>
+  <symbol id="play" viewBox="0 0 12 14">
+    <path fill="currentColor" d="M1 0h2v1h2v2h2v1h2v2h2v2H9v2H7v1H5v2H3v1H1z"/>
+  </symbol>
+  <symbol id="note" viewBox="0 0 18 18">
+    <path fill="currentColor" d="M5 4h3V3h4V2h4v12h-1v1h-4v-1h-1v-3h2v-1h2V6h-3v1H7v8H6v1H2v-1H1v-3h2v-1h2z"/>
+  </symbol>
+  <symbol id="expand" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M0 0h6v2H2v4H0zm10 0h6v6h-2V2h-4zM0 10h2v4h4v2H0zm14 0h2v6h-6v-2h4z"/>
+  </symbol>
+  <symbol id="shrink" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M4 0h2v6H0V4h4zm6 0h2v4h4v2h-6zM0 10h6v6H4v-4H0zm10 0h6v2h-4v4h-2z"/>
+  </symbol>
+  <symbol id="back" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M6 1h2v3H6v2H4v1h12v3H4v1h2v2h2v2H6v-1H4v-2H2v-2H0V6h2V4h2V2h2z"/>
+  </symbol>
+</defs>
+</svg>
+<div id="lobby" class="choosing">
+  <header class="hero">
+    <canvas id="coast" aria-hidden="true"></canvas>
+    <div class="masthead">
+      <h1><span>放學遊戲社</span><canvas id="sign" aria-hidden="true"></canvas></h1>
+      <p id="selection" role="status" aria-atomic="true">選擇年級或課程</p>
+    </div>
+    <div class="settings">
+      <button id="music" aria-label="開啟大廳音樂" aria-pressed="false" title="開啟大廳音樂"><svg><use href="#note"/></svg></button>
+      <button class="fullscreen" aria-label="全螢幕" title="全螢幕"><svg><use href="#expand"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <nav id="choices" aria-labelledby="selection">
+      <a href="#grade7" data-view="grade7"><span>國一</span></a>
+      <a href="#grade8" data-view="grade8"><span>國二</span></a>
+      <a href="#grade9" data-view="grade9"><span>國三</span></a>
+      <a href="#cross" data-view="cross"><span>跨領域課程</span></a>
+    </nav>
+    <section class="school-door" aria-label="自然探險島">
+      <a id="school" title="自然探險島・92 款課堂遊戲" href="#science"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2zm9 2v15" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></svg><span>自然探險島</span></a>
+      <div><a href="#science/code">輸入任務碼</a><a href="#science/missions">課堂索引</a><a href="#science/offline">離線遊戲</a></div>
+    </section>
+    <div id="library" hidden>
+      <div class="tools">
+        <button id="return"><svg aria-hidden="true"><use href="#back"/></svg><span>回首頁</span></button>
+        <div class="shelf" role="group" aria-label="個人清單和隨機遊戲">
+          <button data-view="saved" aria-pressed="false" aria-controls="games" aria-label="我的收藏" title="我的收藏"><svg aria-hidden="true"><use href="#heart"/></svg><span>我的收藏</span></button>
+          <button data-view="recent" aria-pressed="false" aria-controls="games" aria-label="最近玩過" title="最近玩過"><svg aria-hidden="true"><use href="#clock"/></svg><span>最近玩過</span></button>
+          <button id="random" title="隨機選一款遊戲" aria-label="隨機選一款遊戲"><svg aria-hidden="true"><use href="#dice"/></svg><span>隨機玩</span></button>
+        </div>
+      </div>
+      <div id="filters" hidden>
+        <div class="semester" role="group" aria-label="選擇學期">
+          <button type="button" aria-pressed="true" data-half="0">上學期</button>
+          <button type="button" aria-pressed="false" data-half="1">下學期</button>
+        </div>
+        <select id="unit" aria-label="選擇單元"></select>
+        <label class="search">
+          <svg aria-hidden="true" viewBox="0 0 18 18"><path fill="currentColor" fill-rule="evenodd" d="M4 1h6v2h2v2h1v5h-2v1l6 5-2 2-6-6v1H4v-1H2v-2H1V4h1V2h2zm0 3v1H3v4h1v2h5V9h2V5H9V3H4z"/></svg>
+          <input type="search" id="search" aria-label="搜尋本學期遊戲或單元" placeholder="搜尋本學期" maxlength="32" autocomplete="off">
+        </label>
+      </div>
+      <section id="games" aria-labelledby="selection"></section>
+      <nav id="unit-nav" hidden aria-label="同學期的其他單元">
+        <button type="button" id="previous-unit"><svg aria-hidden="true"><use href="#back"/></svg><span></span></button>
+        <span id="unit-number" aria-live="polite"></span>
+        <button type="button" id="next-unit"><span></span><svg aria-hidden="true"><use href="#back"/></svg></button>
+      </nav>
+      <div id="empty" hidden>
+        <svg aria-hidden="true"><use href="#heart"/></svg>
+        <p></p><button>回首頁</button>
+      </div>
+    </div>
+    <noscript>請開啟 JavaScript，就能進入遊戲社。</noscript>
+    <p class="warning" role="status" hidden>這個瀏覽器無法保存紀錄，離開遊戲後可能無法接續。</p>
+  </main>
+</div>
+<div id="player" hidden>
+  <div class="bar">
+    <button id="home"><svg aria-hidden="true"><use href="#back"/></svg><span>回清單</span></button>
+    <h2></h2>
+    <button id="edition" hidden></button>
+    <div id="actions"></div>
+    <button class="fullscreen" aria-label="全螢幕" title="全螢幕"><svg><use href="#expand"/></svg></button>
+  </div>
+  <div id="screen"></div>
+</div>
+<div id="toast" role="status" hidden></div>
+<!-- games -->
+<script>window.Arcade={covers:{}}</script>
+<!-- scripts -->
+</body>
+</html>

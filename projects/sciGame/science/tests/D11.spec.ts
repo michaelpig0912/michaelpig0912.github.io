@@ -1,0 +1,21 @@
+import { test } from './game-session'
+import { play } from './play'
+test('D11 · 渡輪超載了', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('D11a')
+  await slide('貨箱', 4)
+  await slide('預報吃水', 2)
+  await hit('出航')
+  await won()
+  await start('D11b')
+  await slide('預報體積', 41)
+  await hit('記下預報')
+  await slide('預報體積', 40)
+  await hit('記下預報')
+  await won()
+  await start('D11c')
+  await slide('浸入比例', 100)
+  await slide('吊索拉力', 220)
+  await hit('鬆開煞車測試')
+  await won()
+})

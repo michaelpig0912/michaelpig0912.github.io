@@ -1,0 +1,21 @@
+import { test } from './game-session'
+import { play } from './play'
+test('F01 · 小鎮停電前', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('F01a')
+  await hit('鬆餅車 · 傍晚', '晚餐', '棉花糖 · 傍晚', '宵夜', '小舞台 · 傍晚', '宵夜', '全街點燈')
+  await won()
+  await start('F01b')
+  await hit('燈串 省180 W')
+  await slide('燈串', 6)
+  await slide('風扇', 4)
+  await slide('招牌', 3)
+  await hit('結算帳單')
+  await won()
+  await start('F01c')
+  await hit('記錄比較組')
+  await slide('分給甲線', 3)
+  await slide('運轉時間', 6)
+  await hit('啟動測試')
+  await won()
+})

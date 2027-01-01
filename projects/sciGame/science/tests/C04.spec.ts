@@ -1,0 +1,23 @@
+import { test } from './game-session'
+import { play } from './play'
+test('C04 · 汽水調配員', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('C04a')
+  await slide('砂糖', 20)
+  await slide('水', 180)
+  await hit('封口交杯')
+  await won()
+  await start('C04b')
+  await slide('原液', 72)
+  await slide('碎冰', 108)
+  await hit('封口交杯')
+  await won()
+  await start('C04c')
+  await slide('熱量格', 4)
+  await hit('拍下水')
+  await slide('熱量格', 17)
+  await hit('拍下水蒸氣')
+  await slide('熱量格', -2)
+  await hit('拍下冰')
+  await won()
+})

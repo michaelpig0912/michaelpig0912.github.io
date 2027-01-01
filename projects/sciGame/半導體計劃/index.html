@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff8e6">
+  <meta name="description" content="一條放學路，五款遊戲。拉糖、修電路、找細胞、救池塘，還能帶小芽走出迷宮。">
+  <title>放學遊戲社</title>
+  <link rel="icon" href="pilot/art/tabby.svg">
+  <link rel="stylesheet" href="pilot/styles.css">
+  <link rel="stylesheet" href="pilot/malt.css">
+  <link rel="stylesheet" href="pilot/wire.css">
+  <link rel="stylesheet" href="pilot/landscape.css">
+  <link rel="stylesheet" href="pilot/hub.css">
+  <script defer src="pilot/js/rules.js"></script>
+  <script defer src="pilot/js/biology.js"></script>
+  <script defer src="pilot/js/bio-state.js"></script>
+  <script defer src="pilot/js/storage.js"></script>
+  <script defer src="pilot/js/pixel.js"></script>
+  <script defer src="pilot/js/tokens.js"></script>
+  <script defer src="pilot/js/places.js"></script>
+  <script defer src="pilot/js/street.js"></script>
+  <script defer src="pilot/js/graphics.js"></script>
+  <script defer src="pilot/js/malt-view.js"></script>
+  <script defer src="pilot/js/candy-ruler.js"></script>
+  <script defer src="pilot/js/malt.js"></script>
+  <script defer src="pilot/js/wire-view.js"></script>
+  <script defer src="pilot/js/wire.js"></script>
+  <script defer src="pilot/js/hub.js"></script>
+  <script defer src="pilot/js/lobby.js"></script>
+  <script defer src="pilot/js/app.js"></script>
+</head>
+<body>
+  <header id="top">
+    <div class="top-inner">
+      <button type="button" class="brand" id="brand" aria-label="放學遊戲社，回遊戲大廳">
+        <span id="brand-face"></span><span>放學遊戲社</span>
+      </button>
+      <div class="tools">
+        <button type="button" id="gallery" class="tool" aria-label="發現圖鑑"></button>
+        <button type="button" id="records" class="tool" aria-label="我的紀錄"></button>
+        <button type="button" id="sound" class="tool square" aria-label="音效"></button>
+      </div>
+    </div>
+  </header>
+  <p id="storage-warning" role="status" hidden>這個瀏覽器無法儲存進度。可以繼續玩，關閉後可能無法接續。</p>
+  <main id="view" tabindex="-1">
+    <noscript>請用允許執行 JavaScript 的瀏覽器打開放學遊戲社。</noscript>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

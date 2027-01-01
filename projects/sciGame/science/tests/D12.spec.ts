@@ -1,0 +1,21 @@
+import { test } from './game-session'
+import { play } from './play'
+test('D12 · 氣墊修理班', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('D12a')
+  await hit('普通')
+  await slide('推力', 8)
+  await hit('推兩秒', '停車檢查')
+  await won()
+  await start('D12b')
+  await hit('50 cm²')
+  await slide('手把推力', 40)
+  await slide('手把行程', 40)
+  await hit('送往平台')
+  await won()
+  await start('D12c')
+  await hit('山腰')
+  await slide('配重增加壓力', 35)
+  await hit('校準氣墊')
+  await won()
+})

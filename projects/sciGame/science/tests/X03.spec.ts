@@ -1,0 +1,21 @@
+import { test } from './game-session'
+import { play } from './play'
+test('X03 · 一度電的旅程', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('X03a')
+  await hit('2 渦輪', '3 果樹', '3 渦輪', '4 鍋爐', '5 燈泡', '6 發電機', '接通路徑')
+  for (const e of ['化學能', '電能']) await hit(e, '修復接點')
+  await won()
+  await start('X03b')
+  await slide('熱機效率', 50)
+  await slide('發電機效率', 50)
+  await slide('散熱合計', 3)
+  await hit('交收據')
+  await won()
+  await start('X03c')
+  await slide('單燈功率', 60)
+  await hit('封存第一案')
+  await slide('發電效率', 50)
+  await hit('比較收據')
+  await won()
+})

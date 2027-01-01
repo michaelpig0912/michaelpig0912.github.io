@@ -1,0 +1,20 @@
+import { test } from './game-session'
+import { play } from './play'
+test('F04 · 電池研究站', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('F04a')
+  await hit('鋅 → 銅', '往鋅槽', '鋅片')
+  await hit('傳遞一對電子', '接通離子通道', '接續搬運')
+  await won()
+  await start('F04b')
+  await hit('充電')
+  await slide('充電包', 15)
+  await hit('執行一段', '放電', '執行一段', '充電')
+  await slide('充電包', 20)
+  await hit('執行一段', '放電', '執行一段')
+  await won()
+  await start('F04c')
+  await hit('電源 → 右片', '往右片')
+  await hit('傳遞一對電子', '接左片', '電源 → 左片', '往左片', '接續搬運')
+  await won()
+})

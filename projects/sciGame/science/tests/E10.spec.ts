@@ -1,0 +1,21 @@
+import { test, expect } from './game-session'
+import { play } from './play'
+test('E10 · 河谷造景師', async ({ page }) => {
+  const { start, hit, slide, won, scope } = play(page)
+  await start('E10a')
+  await hit('播放水流', '上彎右', '下彎左', '沉積', '上彎左', '下彎右')
+  await expect(scope('再播放')).toBeVisible()
+  await hit('沖洗照片')
+  await won()
+  await start('E10b')
+  await hit('拍攝甲')
+  await slide('坡度', 15)
+  await hit('拍攝乙', '送出相片')
+  await won()
+  await start('E10c')
+  await slide('山地搬運力', 9)
+  await slide('山口搬運力', 6)
+  await slide('平原搬運力', 1)
+  await hit('放流水', '清點砂石')
+  await won()
+})

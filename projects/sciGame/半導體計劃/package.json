@@ -1,0 +1,8 @@
+{
+  "name": "after-school-arcade",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test --test-reporter=spec tests/*.test.cjs"
+  }
+}

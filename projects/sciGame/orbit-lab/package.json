@@ -1,0 +1,11 @@
+{
+  "name": "orbit-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/model.test.mjs tools/serve.test.mjs && node tests/tracker.mjs && node tests/sky.mjs && node tests/camera-ui.mjs && node tests/ui.mjs && node tests/camera-layout.mjs"
+  },
+  "engines": {"node": ">=22"},
+  "devDependencies": {"playwright-core": "1.56.1"}
+}

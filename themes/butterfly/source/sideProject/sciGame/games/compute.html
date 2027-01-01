@@ -114,6 +114,63 @@ button,.seg,#route{-webkit-user-select:none;user-select:none;-webkit-touch-callo
 .lim{font-size:14px;color:var(--mute);background:#f0f2f3;border-radius:5px;padding:8px 12px}
 .held,.seg button.held{background:var(--acc2);color:#fff}
 </style>
+<style>
+
+.touch-panel{margin:.75rem 0;border-radius:8px;background:#eef3f8;padding:0 10px}
+.touch-panel summary{cursor:pointer;font-size:15px;font-weight:700;color:#243c66;padding:12px 0}
+.touch-grid{display:grid;gap:5px;grid-template-columns:repeat(var(--n),minmax(0,1fr));padding:0 0 10px}
+.touch-grid button{background:white;border:1px solid #abbcd0;border-radius:6px;color:#162145;min-height:44px;line-height:1.4;padding:5px 3px;font-size:15px;font-weight:600;touch-action:manipulation;overflow-wrap:anywhere}
+.touch-grid button:enabled:active,.touch-grid .selected{background:#2346d8;color:#fff}
+.touch-grid .dark{background:#283348;color:white;border-color:#25314a}
+.touch-grid .lit{background:#fff1b0;color:#442f0c;border-color:#e1c45f}
+.touch-grid .pink{background:#fce4f1;color:#84324c;border-color:#dc98bb}
+.touch-grid .blue{background:#d5ecff;color:#07579a;border-color:#83b6da}
+.touch-grid button:focus-visible,.touch-panel summary:focus-visible{outline:3px solid #2453cc;outline-offset:2px}
+#touch-pages .touch-grid{grid-template-columns:1fr 1fr}
+#side button[hidden]{display:none}
+#touch-logic button{white-space:pre-line}
+#touch-bank button{padding-inline:0;font-size:14px}
+.touch-grid button:disabled{opacity:.7}
+#touch-pages button{text-align:left;white-space:pre-line;padding-left:8px}
+#touch-rods .touch-grid{gap:4px}
+#touch-rods button{font-size:14px;padding:4px 0;white-space:pre-line}
+#hint{max-width:calc(100% - 24px);pointer-events:none}
+#ana{max-height:calc(100% - 20px);overflow:auto;overscroll-behavior:contain}
+#ana button{position:sticky;top:0}
+#labels span{max-width:calc(100% - 12px);white-space:normal;width:max-content;line-height:1.4}
+#view:has(#ana.mini) #toast{top:58px}
+#toast{width:max-content;max-width:calc(100% - 24px);z-index:4}
+#btnChoose{color:#ffe3a2;border-color:#e6c272;font-weight:700}
+.journey-tools{display:grid;gap:8px;margin:15px 0}
+.journey-tools .go{margin:0;min-height:44px}
+.practice-grid{display:grid;gap:7px;margin:16px auto}
+.practice-row{display:grid;grid-template-columns:1.7em minmax(0,1.3fr) minmax(0,1fr);align-items:stretch;gap:7px}
+.practice-row>b{align-self:center;color:var(--acc);text-align:center}
+.practice-row>strong{color:var(--ink);font-size:15px}
+.practice-row button{background:white;color:#213441;display:flex;align-items:start;flex-direction:column;justify-content:center;min-height:55px;line-height:1.35;border:1px solid #ccd4d2;border-radius:8px;text-align:left;padding:8px 12px;gap:3px;font-size:15px}
+.practice-row button:last-child{background:#eaf4ed}
+.practice-row button:is(:hover,:focus-visible){outline:2px solid #19836f;background:#f1fcfa}
+.practice-row small{color:#526570;font-size:12px}
+#journey-alert,.run-warning{background:#fff0d6;color:#843510;padding:7px 10px;font-size:14px;line-height:1.5;border:1px solid #ae4516;border-radius:6px}
+#journey-alert:not([hidden]){position:fixed;inset:auto 10px max(10px,env(safe-area-inset-bottom)) auto;max-width:min(82vw,350px);z-index:12;pointer-events:none}
+#card .run-good{color:#236a55;font-size:14px;line-height:1.45}
+#card .run-warning{color:#843510}
+#card .seg{flex-wrap:wrap}
+#card .seg button{min-height:42px}
+#card details{margin:10px 0}
+#card summary{padding:7px 0;font-weight:700;color:var(--acc);cursor:pointer}
+#card {overscroll-behavior:contain}
+#card:has(.practice-grid){padding:clamp(15px,2.6vh,24px);max-height:calc(100dvh - 40px)}
+#card:has(.practice-grid) .seg{background:var(--paper);padding:3px 0;margin-top:4px!important}
+#card:has(.practice-grid) .seg button {min-height:42px}
+#card:has(.practice-grid) h3{font-size:25px;line-height:1.25;margin:5px 0}
+#card:has(.practice-grid) p{margin:5px 0;font-size:14px}
+@media(min-width:550px){.practice-grid{gap:5px;margin:12px auto}.practice-row button{min-height:50px;padding:6px 12px}}
+@media(max-width:820px){header{gap:6px;padding:7px 9px}header h1{display:none}header .hb{white-space:nowrap;min-width:48px;padding:5px 7px}
+ #route{min-width:0} #app{min-width:0}#side{min-width:0;max-width:100vw} #modal{padding:9px} #card{padding:16px} .practice-row{grid-template-columns:18px minmax(0,1.35fr) minmax(0,1fr);gap:5px}.practice-row button{padding:6px;font-size:14px}
+}
+@media(max-width:390px){#card .seg button{padding:7px 10px!important}#card .practice-row small{font-size:11px}}
+</style>
 <style>header h1{display:none}</style><meta name="arcade-entry" content="compute"></head>
 <body>
 <div id="loading">正在把機器搬進展廳…</div>
@@ -121,13 +178,15 @@ button,.seg,#route{-webkit-user-select:none;user-select:none;-webkit-touch-callo
   <header>
     <h1>算到盡頭</h1>
     <div id="route"></div>
+    <button class="hb" id="btnChoose">選關</button>
     <button class="hb" id="btnPpl">人物</button>
     <button class="hb" id="btnHist">年表</button>
   </header>
   <div id="view"><div id="labels"></div><div id="toast"></div><div id="ana"></div><div id="hint">拖曳旋轉視角，滾輪縮放</div></div>
   <aside id="side"></aside>
 </div>
-<div id="modal"><div id="card"></div></div>
+<div id="journey-alert" hidden role="status"></div>
+<div id="modal" role="dialog" aria-modal="true"><div id="card"></div></div>
 <script>
 /**
  * @license
@@ -169,7 +228,9 @@ function applyOrb(dt) {
   for (const p of ['x', 'y', 'z', 'r']) orb[p] = lerp(orb[p], orbT[p], k);
   orb.th = lerp(orb.th, orbT.th, k); orb.ph = lerp(orb.ph, orbT.ph, k);
   if (orbT.auto) orbT.th += orbT.auto * dt;
-  cam.position.set(orb.x + orb.r * Math.sin(orb.ph) * Math.sin(orb.th), orb.y + orb.r * Math.cos(orb.ph), orb.z + orb.r * Math.sin(orb.ph) * Math.cos(orb.th));
+  // A narrow viewport otherwise cuts off the leftmost and rightmost controls.
+  const distance = orb.r * clamp(1.21 / cam.aspect, 1, 1.65);
+  cam.position.set(orb.x + distance * Math.sin(orb.ph) * Math.sin(orb.th), orb.y + distance * Math.cos(orb.ph), orb.z + distance * Math.sin(orb.ph) * Math.cos(orb.th));
   cam.lookAt(orb.x, orb.y, orb.z);
 }
 { // 拖曳與縮放
@@ -184,8 +245,20 @@ function applyOrb(dt) {
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('wheel', e => { e.preventDefault(); orbT.r = clamp(orbT.r * (1 + e.deltaY * 0.001), orbT.min, orbT.max); }, { passive: false });
 }
-const resizeObs = new ResizeObserver(() => { const w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); });
+// Keep the scene in CSS units. A display move or browser zoom may change
+// the physical buffer without changing the CSS width.
+function sizeScene() {
+  const w = view.clientWidth, h = view.clientHeight;
+  if (!w || !h) return;
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  if (R.getPixelRatio() !== d) R.setPixelRatio(d);
+  R.setSize(w, h);
+  cam.aspect = w / h;
+  cam.updateProjectionMatrix();
+}
+const resizeObs = new ResizeObserver(sizeScene);
 resizeObs.observe(view);
+window.addEventListener('resize', sizeScene);
 
 // 場景
 const labels = [];
@@ -208,21 +281,7 @@ function label(text, obj, off = [0, 0, 0]) {
   const L = { el, obj, off: new THREE.Vector3(...off) }; labels.push(L); return L;
 }
 const _v = new THREE.Vector3();
-function updLabels() {
-  const w = view.clientWidth, h = view.clientHeight;
-  for (const L of labels) {
-    if (L.obj.isVector3) _v.copy(L.obj); else L.obj.getWorldPosition(_v);
-    _v.add(L.off).project(cam);
-    const vis = _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1 && !L.hidden;
-    L.el.style.display = vis ? '' : 'none';
-    if (vis) {
-      if (L.hwT !== L.el.textContent) { L.hwT = L.el.textContent; L.hw = L.el.offsetWidth / 2; L.hh = L.el.offsetHeight / 2; }
-      // 靠邊的標籤推回畫面內，不被切掉
-      L.el.style.left = clamp((_v.x + 1) / 2 * w, L.hw + 4, Math.max(L.hw + 4, w - L.hw - 4)) + 'px';
-      L.el.style.top = clamp((1 - _v.y) / 2 * h, L.hh + 4, Math.max(L.hh + 4, h - L.hh - 4)) + 'px';
-    }
-  }
-}
+function updLabels() { Journey.layoutLabels(labels,cam,_v); }
 // 簡單光束：從 a 到 b 的細圓柱
 function beam(a, b, rad, mat, parent = scene) {
   const d = new THREE.Vector3().subVectors(b, a), len = d.length();
@@ -256,7 +315,23 @@ function bindSeg(id, cb) {
 }
 function readouts(items) { return `<div class="ro">${items.map(([id, t]) => `<div><small>${t}</small><b id="${id}">–</b></div>`).join('')}</div>`; }
 const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-function hidpi(c) { const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2); if (c.width !== Math.round(r.width * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return [x, r.width, r.height]; }
+function hidpi(c) {
+  // Do not include the CSS border in the bitmap. Recheck each dimension
+  // independently when the controls change height or the phone rotates.
+  const rect = c.getBoundingClientRect(), style = getComputedStyle(c);
+  const l = rect.left + parseFloat(style.borderLeftWidth);
+  const t = rect.top + parseFloat(style.borderTopWidth);
+  const r = rect.right - parseFloat(style.borderRightWidth);
+  const b = rect.bottom - parseFloat(style.borderBottomWidth);
+  const d = window.devicePixelRatio || 1;
+  const W = Math.max(1, Math.round(r * d) - Math.round(l * d));
+  const H = Math.max(1, Math.round(b * d) - Math.round(t * d));
+  if (c.width !== W) c.width = W;
+  if (c.height !== H) c.height = H;
+  const ctx = c.getContext('2d'), width = Math.max(1,r-l), height = Math.max(1,b-t);
+  ctx.setTransform(W / width, 0, 0, H / height, 0, 0);
+  return [ctx, width, height];
+}
 
 // 對話卡
 function modal(html, btns) {
@@ -264,7 +339,8 @@ function modal(html, btns) {
   const m = $('#modal'), c = $('#card');
   c.innerHTML = html + `<div class="seg" style="margin-top:18px">${btns.map((b, i) => `<button data-i="${i}" class="${b.main ? 'on' : ''}" style="flex:0 1 auto;padding:8px 22px">${b.t}</button>`).join('')}</div>`;
   m.classList.add('show'); c.scrollTop = 0;
-  c.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { beep(700, 0.05); m.classList.remove('show'); btns[+b.dataset.i].f && btns[+b.dataset.i].f(); });
+  let handled=false;
+  c.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if(handled||!b.isConnected)return;handled=true;if(document.body.dataset.state==='intro')document.body.dataset.state='playing';beep(700, 0.05); m.classList.remove('show'); btns[+b.dataset.i].f && btns[+b.dataset.i].f(); });
   const first = c.querySelector('.on'); first && first.focus();
 }
 const histHTML = h => `<div class="hist">${h.map(([y, t, d]) => `<div><b>${y}</b><p style="margin:0"><strong>${t}</strong><span>${d}</span></p></div>`).join('')}</div>`;
@@ -275,32 +351,36 @@ function drawRoute() {
   const on = $('#route .on'); on && on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 function startStage(i, skipWarm) {
+  if(!G.stages[i])return;
   G.i = i; G.cur = null; G.key = null; drawRoute(); hideAna();
   const s = G.stages[i], w = s.warm;
   if (!w || skipWarm) return enterReal(i);
-  G.inWarm = true; w.init(); G.cur = w;
+  Journey.begin(i,true);G.inWarm = true; w.init(); G.cur = w;
   $('#hint').textContent = w.hint || '';
   modal(`<div class="k">第 ${i + 1} 章 · 先玩生活版</div><h3>${w.title}</h3>${w.intro}<p class="tease">玩完會告訴你，這跟展廳裡的哪台機器有關。</p>`,
-    [{ t: '跳過，直接進展廳', f: () => enterReal(i) }, { t: '開始玩', main: 1 }]);
+    Journey.practiceOnly ? [{t:'回到選關',f:()=>{Journey.head();Journey.choose()}},{t:'開始玩',main:1}]:    [{ t: '跳過，直接進展廳', f: () => enterReal(i) }, { t: '開始玩', main: 1 }]);
 }
 function warmDone(score, note) {
+  if(!Journey.accept(true))return;
   const i = G.i, s = G.stages[i], w = s.warm; G.key = null;
   score = clamp(score, 0, 1); G.warm = G.warm || {}; G.warm[i] = Math.max(G.warm[i] || 0, score);
+  persist();const saved=Journey.record(true,score);
   const st = score >= .85 ? 3 : score >= .55 ? 2 : score >= .25 ? 1 : 0;
   beep(st >= 2 ? 990 : 520, 0.2, 'triangle');
   modal(`<div class="k">第 ${i + 1} 章</div><div class="stars" aria-label="${st} 顆星">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></div>
-    ${note ? `<p class="note">${note}</p>` : ''}<h3>剛剛那個，就是${w.real || s.name}</h3>
+    ${saved}${note ? `<p class="note">${note}</p>` : ''}<h3>剛剛那個，就是${w.real || s.name}</h3>
     <table class="map"><thead><tr><th>你剛剛玩的</th><th>展廳裡的 ${s.name}</th></tr></thead><tbody>${w.map.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
     <p class="lim"><strong>不一樣的地方：</strong>${w.limit}</p>`,
-    [{ t: '再玩一次', f: () => startStage(i) }, { t: '走進展廳', main: 1, f: () => enterReal(i) }]);
+    Journey.practiceOnly ? Journey.practiceBtns(i,true) : [{ t: '再玩一次', f: () => startStage(i) }, { t: '走進展廳', main: 1, f: () => enterReal(i) }]);
 }
 function enterReal(i) {
+  Journey.begin(i,false);
   G.inWarm = false; G.cur = null; G.key = null; G.i = i; drawRoute();
   const s = G.stages[i];
   s.hist.forEach(h => G.seen.add(h)); typeof persist === 'function' && persist();
   $('#hint').textContent = NAV_HINT;
   s.init(); G.cur = s; showAna(s.warm);
-  modal(`<div class="k">第 ${i + 1} 章 · ${s.place}</div><h3>${s.title}</h3>${s.intro}${histHTML(s.hist)}`, [{ t: '走進展廳', main: 1 }]);
+  modal(`<div class="k">第 ${i + 1} 章 · ${s.place}</div><h3>${s.title}</h3>${Journey.practiceOnly?'<p>單關練習 · 本關可直接重試，旅程進度不變。</p>'+s.intro.replace('這片晶圓的 D₀ 是用你前六站的表現算出來的。','練習晶圓以前六站各 70 分估算。')+'<details><summary>歷史小卡</summary>'+histHTML(s.hist)+'</details>':s.intro+histHTML(s.hist)}`, [{ t: '走進展廳', main: 1 }]);
 }
 // 類比對照小卡
 function showAna(w) {
@@ -308,22 +388,24 @@ function showAna(w) {
   a.innerHTML = `<button id="anaT" aria-expanded="true">類比對照 <span>收起</span></button><div>${w.map.map(([x, y]) => `<p><em>${x}</em>${y}</p>`).join('')}</div>`;
   a.className = 'show';
   $('#anaT').onclick = () => { const c = a.classList.toggle('mini'); $('#anaT').setAttribute('aria-expanded', !c); $('#anaT span').textContent = c ? '展開' : '收起'; };
-  if (innerWidth < 820) a.classList.add('mini');
+  if (Journey.practiceOnly || innerWidth < 820) $('#anaT').click();
   clearTimeout(showAna.t); showAna.t = setTimeout(() => { if (a.classList.contains('show') && !a.classList.contains('mini') && !a.dataset.pinned) $('#anaT').click(); }, 12000);
   $('#anaT').addEventListener('click', e => { if (e.isTrusted) a.dataset.pinned = 1; });
 }
 function hideAna() { const a = $('#ana'); a.className = ''; delete a.dataset.pinned; clearTimeout(showAna.t); }
 function holdBtn(id, cb) { const b = $('#' + id); const on = v => e => { e.preventDefault(); cb(v); b.classList.toggle('held', v); }; b.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => b.addEventListener(k, on(false))); b.addEventListener('contextmenu', e => e.preventDefault()); }
 function finish(score, rows, why, extraHist) {
+  if(!Journey.accept(false))return;
   score = clamp(score, 0, 1);
   G.scores[G.i] = score; G.details[G.i] = rows; G.best = G.best || []; G.best[G.i] = Math.max(G.best[G.i] || 0, score); typeof persist === 'function' && persist(); drawRoute(); G.key = null;
+  const saved=Journey.record(false,score);
   beep(score > 0.7 ? 880 : 440, 0.18, 'triangle');
   const s = G.stages[G.i], last = G.i === G.stages.length - 1;
   const grade = score >= .9 ? '一次就做對' : score >= .7 ? '算對了，多試了幾次' : score >= .45 ? '勉強算出來' : '還沒做好，可以再試一次';
   modal(`<div class="k">第 ${G.i + 1} 章結果 · ${s.name}</div><div class="score"><b>${Math.round(score * 100)}</b><span>${grade}</span></div>
     <div class="bars">${rows.map(([t, v]) => `<div><span>${t}</span><i style="width:${Math.round(clamp(v, 0, 1) * 100)}%"></i><em>${Math.round(clamp(v, 0, 1) * 100)}</em></div>`).join('')}</div>
-    <div class="why"><p><strong style="color:var(--ink)">背後的原理</strong></p>${why}</div>${extraHist ? histHTML(extraHist) : ''}${storyTease(G.i)}`,
-    [{ t: '重玩這章', f: () => startStage(G.i) }, ...storyBtn(G.i), { t: last ? '看最終結果' : '前往下一章', main: 1, f: () => last ? G.end() : startStage(G.i + 1) }]);
+    ${saved}<details><summary>看看原理和故事</summary><div class="why"><p><strong style="color:var(--ink)">背後的原理</strong></p>${why}</div>${extraHist ? histHTML(extraHist) : ''}${storyTease(G.i)}</details>`,
+    Journey.practiceOnly ? [...Journey.practiceBtns(G.i,false),...storyBtn(G.i)] : [{ t: '重玩這章', f: () => startStage(G.i) }, ...storyBtn(G.i), { t: last ? '看最終結果' : '前往下一章', main: 1, f: () => last ? G.end() : startStage(G.i + 1) }]);
 }
 function showArchive() {
   const all = [...G.seen].sort((a, b) => parseInt(a[0]) - parseInt(b[0]));
@@ -344,6 +426,43 @@ function plot(c, o) {
   (o.xt || []).forEach(([v, t]) => x.fillText(t, X(v) - 8, h - 6));
   if (o.xl) { x.textAlign = 'right'; x.fillText(o.xl, w - p.r, h - p.b - 4); x.textAlign = 'left'; }
   return { x, X, Y, w, h, p };
+}
+
+// Accessible controls mirror the same objects and call the same interactions
+// as ray-casting. Keep the buttons mounted when their labels change so that
+// keyboard focus stays on the control currently being adjusted.
+function touchPanel(anchor, key, title, columns, options, after=false) {
+  const target = document.querySelector(anchor);
+  if(!target) return;
+  let panel = document.getElementById('touch-'+key);
+  if(!panel){
+    panel = document.createElement('details');
+    panel.id = 'touch-'+key;
+    panel.className = 'touch-panel';
+    panel.open = matchMedia('(pointer:coarse), (max-width:820px)').matches;
+    const summary = document.createElement('summary');
+    summary.textContent = title;
+    const buttons = document.createElement('div');
+    buttons.className = 'touch-grid';
+    panel.append(summary,buttons);
+    if(after)target.after(panel);else target.before(panel);
+  }
+  const grid=panel.lastElementChild;
+  if(grid.style.getPropertyValue('--n')!==String(columns))grid.style.setProperty('--n',columns);
+  while(grid.childElementCount>options.length)grid.lastChild.remove();
+  options.forEach(([text,click,style='',label],i)=>{
+    let b=grid.children[i];
+    if(!b){
+      b=document.createElement('button');
+      b.type='button';
+      grid.append(b);
+    }
+    if(b.textContent!==text)b.textContent=text;
+    if(b.className!==style)b.className=style;
+    if(b.disabled!==!click)b.disabled=!click;
+    if(label&&b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);
+    b.onclick=click;
+  });
 }
 
 // 點擊拾取
@@ -412,9 +531,18 @@ G.stages.push({
     const val = () => rods.reduce((s, r) => s * 10 + r.h * 5 + r.e, 0);
     function setVal(v) { const ds = String(v).padStart(NR, '0').split('').map(Number); rods.forEach((r, i) => { r.h = ds[i] >= 5 ? 1 : 0; r.e = ds[i] % 5; }); }
     let moves = 0;
-    function moved() { moves++; beep(900 + Math.random() * 200, 0.03, 'triangle', 0.04); setT('abV', val()); setT('abM', moves); }
+    function rodButtons() {
+      const digit=r=>r.h*5+r.e;
+      touchPanel('#abGo','rods','撥天珠、加減地珠',NR,[
+        ...rods.map((r,i)=>[place[i]+'位\n'+digit(r),()=>r.heaven.userData.pick(),r.h?'selected':'',
+          place[i]+'位目前 '+digit(r)+'，'+(r.h?'撥開':'撥入')+'天珠']),
+        ...rods.map((r,i)=>['＋地',r.e<4?()=>r.earth[r.e].userData.pick():null,'',place[i]+'位加一顆地珠']),
+        ...rods.map((r,i)=>['−地',r.e?()=>r.earth[r.e-1].userData.pick():null,'',place[i]+'位減一顆地珠'])
+      ]);
+    }
+    function moved() { rodButtons(); moves++; beep(900 + Math.random() * 200, 0.03, 'triangle', 0.04); setT('abV', val()); setT('abM', moves); }
     const LV = [
-      { t: '把今年 2026 撥上算盤', start: 0, goal: 2026, hint: '千位撥 2，十位撥 2，個位要 6＝一顆天珠（5）加一顆地珠。' },
+      { t: '把 2026 撥上算盤', start: 0, goal: 2026, hint: '千位撥 2，十位撥 2，個位要 6＝一顆天珠（5）加一顆地珠。' },
       { t: '386 + 457', start: 386, goal: 843, hint: '從個位開始：6 + 7 = 13，個位留 3，往十位進 1。算盤上的口訣是「加 7 就是減 3 再進 1」。' },
       { t: '1971 − 1642', start: 1971, goal: 329, hint: '1642 年巴斯卡造出加法機，1971 年 Intel 4004 誕生，中間隔了幾年？個位 1 − 2 不夠減，要向十位借 1。' },
     ];
@@ -427,9 +555,9 @@ G.stages.push({
         <button class="go" id="abGo">核對</button>
         <details style="margin-top:12px"><summary>提示</summary><p>${L.hint}</p></details>
         <div class="why">算盤比較像記憶體，它自己不會算，算的是撥珠子的人。最容易出錯的是記住要進位，下一章的機器就是要把這件事自動化。</div>`;
-      setT('abV', val()); setT('abM', 0);
+      rodButtons();setT('abV', val()); setT('abM', 0);
       $('#abGo').onclick = () => {
-        if (val() === L.goal) { beep(1200, .12); res.push(Math.max(0.3, 1 - wrong * 0.25)); toast('答對了！'); li++; setTimeout(() => li < LV.length ? setup() : end(), 900); }
+        if (val() === L.goal) { beep(1200, .12); res.push(Math.max(0.3, 1 - wrong * 0.25)); toast('答對了！'); Journey.advance($('#abGo'), () => ++li < LV.length ? setup() : end(), 900); }
         else { wrong++; beep(220, .2, 'square'); toast(`算盤上是 ${val()}，不對喔`); }
       };
     }
@@ -512,12 +640,12 @@ G.stages.push({
         <details><summary>提示</summary><p>${L.hint}</p></details>
         <div class="why">機器只會加法，要算什麼全看初始值怎麼設。後來寫程式也差不多，人負責把問題拆成機器會做的步驟。</div>`;
       const read = () => { for (let c = 0; c < 4; c++) S.vals[c] = c < L.cols ? clamp(Math.round(+$('#dv' + c).value || 0), 0, 9999) : 0; };
-      $('#dSet').onclick = () => { read(); S.printed = []; beep(500, .08); show(); };
+      $('#dSet').onclick = () => { if (S.busy) return; read(); S.printed = []; beep(500, .08); show(); };
       $('#dRun').onclick = async () => {
         if (S.busy) return; read(); S.printed = []; show();
         for (let k = 0; k < 6; k++) { S.printed.push(S.vals[0]); show(); await turnAnim(); }
-        const ok = S.printed.every((v, i) => v === target[i]);
-        if (ok) { beep(1200, .15); res.push(Math.max(0.35, 1 - S.wrong * 0.2)); toast('整張表都對了'); li++; setTimeout(() => li < LV.length ? setup() : end(), 1200); }
+        const ok = S.printed.length === target.length && S.printed.every((v, i) => v === target[i]);
+        if (ok) { beep(1200, .15); res.push(Math.max(0.35, 1 - S.wrong * 0.2)); toast('整張表都對了'); Journey.advance($('#dRun'), () => ++li < LV.length ? setup() : end(), 1200); }
         else { S.wrong++; beep(200, .25, 'square'); toast('印出來的表不對，檢查一下差分'); }
       };
       G.key = null; show();
@@ -528,7 +656,7 @@ G.stages.push({
     }
     function step() { const v = S.vals; v[0] = (v[0] + v[1]) % 10000; v[1] = (v[1] + v[2]) % 10000; v[2] = (v[2] + v[3]) % 10000; }
     let crankA = 0, crankT = 0;
-    function turnAnim() { return new Promise(r => { S.busy = 1; crankT += Math.PI * 2; beep(160, .25, 'sawtooth', 0.03); setTimeout(() => { step(); show(); setTimeout(() => { S.busy = 0; r(); }, 280); }, 420); }); }
+    function turnAnim() { return new Promise(r => { S.busy = 1; crankT += Math.PI * 2; beep(160, .25, 'sawtooth', 0.03); laterRound(() => { step(); show(); laterRound(() => { S.busy = 0; r(); }, 280); }, 420); }); }
     async function turn() { if (S.busy) return; await turnAnim(); S.printed.push(S.vals[0]); show(); }
     setup();
     this.update = (dt) => {
@@ -593,7 +721,9 @@ G.stages.push({
       }
       // 閘
       L.slots.forEach((sl, k) => {
-        const b = mesh(new THREE.BoxGeometry(1.7, 0.5, 1.1), M(0xffffff), ...P(k).toArray(), grp);
+        // Only the upward-facing plane carries text. Side faces are plain.
+        const edge=M(0xbfd9e8), top=M(0xffffff);
+        const b = mesh(new THREE.BoxGeometry(1.7, 0.5, 1.1), [edge,edge,top,edge,edge,edge], ...P(k).toArray(), grp);
         b.userData.pick = () => { const gs = L.gates; S.g[k] = gs[(gs.indexOf(S.g[k]) + 1) % gs.length]; beep(600, .04); paint(k); evalAll(); };
         pickables.push(b); S.objs['g' + k] = b; paint(k);
       });
@@ -624,14 +754,14 @@ G.stages.push({
         <div class="why">${li < 2 ? 'NAND 被稱為「萬用閘」：只用 NAND，就能組出任何邏輯電路。今天的晶片裡，大部分邏輯最後都會化成 NAND 或 NOR 這類簡單的 CMOS 電路。' : '把四個全加器的進位一個接一個串起來，就成了 4 位元的漣波進位加法器。最高位要等進位從最低位一路傳過來才算得出，所以現代 CPU 會用「先行進位」電路，提前算出每一位的進位。'}</div>`;
       $('#lgGo').onclick = () => {
         const ok = table();
-        if (ok) { beep(1200, .15); res.push(Math.max(0.35, 1 - S.tries * 0.2)); toast('真值表全對'); li++; setTimeout(() => li < LV.length ? setup() : end(), 1000); }
+        if (ok) { beep(1200, .15); res.push(Math.max(0.35, 1 - S.tries * 0.2)); toast('真值表全對'); Journey.advance($('#lgGo'), () => ++li < LV.length ? setup() : end(), 1000); }
         else { S.tries++; beep(200, .25, 'square'); toast('有幾列不對，看紅色的那幾列'); }
       };
       evalAll();
     }
     function paint(k) {
-      const b = S.objs['g' + k]; if (b.material.map) b.material.map.dispose();
-      b.material.map = textTex(S.g[k], { bg: '#ffffff', fg: '#2346d8', size: 64, w: 256, h: 160 }); b.material.needsUpdate = true;
+      const mat = S.objs['g' + k].material[2]; if (mat.map) mat.map.dispose();
+      mat.map = textTex(S.g[k], { bg: '#ffffff', fg: '#143cb5', size: S.g[k].length>3?82:98, weight:800, w: 256, h: 160 }); mat.needsUpdate = true;
     }
     function run(inp) {
       const L = S.L, v = [];
@@ -651,6 +781,11 @@ G.stages.push({
       $('#tt').innerHTML = html; return all;
     }
     function evalAll() {
+      const src=n=>typeof n==='number'?'閘'+(n+1):n;
+      touchPanel('#tt','logic','切換邏輯閘或扳動開關',2,[
+        ...S.L.slots.map((s,i)=>['閘'+(i+1)+' · '+S.g[i]+'\n'+s.i.map(src).join('、'),()=>S.objs['g'+i].userData.pick()]),
+        ...S.L.ins.map(n=>['輸入 '+n+' · '+S.inp[n],()=>S.objs['in'+n].sw.userData.pick(),S.inp[n]?'lit':''])
+      ]);
       const { v, get } = run(S.inp);
       S.wires.forEach(w => { const on = get(w.src); w.m.material.emissiveIntensity = on ? 1.6 : 0; w.m.material.color.setHex(on ? 0xffb070 : 0x777777); });
       S.L.outs.forEach((o, j) => S.objs['o' + j].material.emissiveIntensity = v[o.s] ? 2.2 : 0);
@@ -714,10 +849,31 @@ G.stages.push({
         ${readouts([['tP', '彈道進度'], ['tT', '剩餘時間'], ['tF', '已更換'], ['tS', '因故障停機']])}
         <button class="go" id="tGo">通電開機</button>
         <div class="why">真空管會壞，主要是燈絲燒斷：開機、關機時的溫度劇烈變化最傷燈絲，所以 ENIAC 的工程師乾脆盡量不關機，還把燈絲的電壓調低，延長壽命。</div>`;
+      tubePanel();
       $('#tGo').onclick = () => { if (!S.run && !S.done) { S.run = true; $('#tGo').disabled = true; beep(120, .4, 'sawtooth'); } };
     }
+    // A bank selector keeps all sixty tubes reachable without sixty tiny buttons.
+    function tubePanel() {
+      const key=(S.row??0)+'/'+tubes.map(t=>t.dead?'1':'0').join('')+S.run;
+      if(key===S.panel)return;
+      S.panel=key;
+      S.row??=0;
+      const bank=r=>Array.from({length:NX},(_,i)=>tubes[i*NY+NY-1-r]);
+      touchPanel('#tGo','bank','選擇真空管列',5,
+        Array.from({length:NY},(_,i)=>['第'+(i+1)+'列',()=>{S.row=i;tubePanel()},S.row===i?'selected':'',
+          '第 '+(i+1)+' 列，'+(bank(i).some(t=>t.dead)?'有管子熄滅':'全亮')]),true);
+      const buttons=$('#touch-bank .touch-grid').children;
+      for(let i=0;i<NY;i++){
+        const off=bank(i).some(t=>t.dead);
+        buttons[i].textContent='第'+(i+1)+'列'+(off?' ▼':'');
+        if(off&&S.row!==i)buttons[i].className='dark';
+      }
+      touchPanel('#touch-bank','tubes','點熄滅的真空管換新',4,
+        bank(S.row).map((tube,i)=>[(i+1)+(tube.dead?' 暗':' 亮'),S.run?()=>{fix(tube);tubePanel()}:null,
+          tube.dead?'dark':'lit','第 '+(S.row+1)+' 列第 '+(i+1)+' 支，'+(tube.dead?'熄滅':'亮')]),true);
+    }
     function fix(t) {
-      if (!t.dead || S.phase !== 'eniac') return;
+      if (!S.run || !t.dead || S.phase !== 'eniac') return;
       t.dead = false; t.fil.material.emissiveIntensity = 1.6; t.glass.color.setHex(0xdde6ee); S.fixed++; beep(880, .05, 'triangle');
     }
     setup();
@@ -726,20 +882,22 @@ G.stages.push({
       if (S.phase === 'tr') { tr.rotation.y += dt; return; }
       if (!S.run) return;
       S.t += dt;
-      const deadN = tubes.filter(t => t.dead).length;
       if (Math.random() < dt * (S.rate + S.t * 0.02)) {
         const alive = tubes.filter(t => !t.dead); const t = alive[Math.floor(Math.random() * alive.length)];
         if (t) { t.dead = true; t.fil.material.emissiveIntensity = 0; t.glass.color.setHex(0x6a6058); beep(90, .2, 'square', 0.04); }
       }
-      if (deadN) S.stall += dt; else S.prog += dt * 3.4;
+      // Count new failures in this tick too. A dark tube must pause the machine
+      // even when the remaining computation would otherwise end this frame.
+      tubePanel();
+      if (tubes.some(t => t.dead)) S.stall += dt; else S.prog += dt * 3.4;
       setT('tP', Math.min(100, S.prog).toFixed(0) + ' %'); setT('tT', Math.max(0, cfg.limit - S.t).toFixed(1) + ' s'); setT('tF', S.fixed); setT('tS', S.stall.toFixed(1) + ' s');
-      if (S.prog >= cfg.need || S.t >= cfg.limit) { S.run = false; S.done = true; phase2(S.prog >= cfg.need); }
+      if (S.prog >= cfg.need || S.t >= cfg.limit) { S.run = false; S.done = true; tubePanel();phase2(S.prog >= cfg.need); }
     };
     function phase2(ok) {
       const sc = ok ? clamp(1 - Math.max(0, S.t - 32) / 26, 0.5, 1) : clamp(S.prog / cfg.need * 0.6, 0.1, 0.6);
       S.score = sc; S.ok = ok;
       toast(ok ? `算完了，花了 ${S.t.toFixed(1)} 秒` : '時間到，彈道還沒算完', 2600);
-      setTimeout(() => {
+      laterRound(() => {
         S.phase = 'tr'; tr.visible = true; trLab.hidden = false; trLab.el.textContent = '一顆點接觸電晶體大小的開關';
         tubes.forEach(t => t.g.visible = false);
         snapOrb({ x: 0, y: 2.4, z: 2.2, r: 5, th: 0.4, ph: 1.2, min: 2, max: 20 });
@@ -885,8 +1043,7 @@ G.stages.push({
           const m = runTest(mem, t), want = L.f(t[0], t[1]);
           if (m.err || m.out.join() !== want.join()) { S.fails++; beep(200, .25, 'square'); toast(`測資 (${t[0]}, ${t[1]})：${m.err || `輸出 ${m.out.join(', ') || '（無）'}，應該是 ${want.join(', ')}`}`, 4200); return; }
         }
-        beep(1200, .15); toast('測資全部通過'); res.push({ sc: Math.max(0.35, 1 - S.fails * 0.15), src: $('#vSrc').value }); li++;
-        setTimeout(() => li < LV.length ? setup() : end(), 1100);
+        beep(1200, .15); toast('測資全部通過'); res.push({ sc: Math.max(0.35, 1 - S.fails * 0.15), src: $('#vSrc').value }); Journey.advance($('#vTest'), () => ++li < LV.length ? setup() : end(), 1100);
       };
       S.loaded = false; refreshAll({});
     }
@@ -978,7 +1135,7 @@ G.stages.push({
       }
       $('#cGo').onclick = () => {
         const ok = table();
-        if (ok) { beep(1200, .15); res.push(Math.max(0.35, 1 - S.tries * 0.2)); toast('每一列都對，而且沒有短路'); li++; setTimeout(() => li < LV.length ? setup() : end(), 1000); }
+        if (ok) { beep(1200, .15); res.push(Math.max(0.35, 1 - S.tries * 0.2)); toast('每一列都對，而且沒有短路'); Journey.advance($('#cGo'), () => ++li < LV.length ? setup() : end(), 1000); }
         else { S.tries++; beep(200, .25, 'square'); toast('有幾列不對，看紅色的那幾列'); }
       };
       G.key = (e, d) => { if (d && e.code === 'Space') { e.preventDefault(); $('#cGo').click(); } };
@@ -1037,6 +1194,13 @@ G.stages.push({
     }
     function paint() {
       const L = S.L, inp = S.inp, u = net('top', inp), d = net('bot', inp), o = outOf(inp);
+      touchPanel('#tt','chips','切換電晶體或輸入',2,[
+        ...S.tr.map(({b,sd,k})=>{
+          const v=S.type[sd][k];
+          return [(sd==='top'?'上':'下')+'層 '+L[sd][k]+' · '+v,()=>b.userData.pick(),v==='N'?'blue':v==='P'?'pink':''];
+        }),
+        ...L.ins.map((n,i)=>['輸入 '+n+' · '+inp[n],()=>pickables[S.tr.length+i].userData.pick(),inp[n]?'lit':''])
+      ]);
       const short = o === 'S';
       for (const sd of ['top', 'bot']) {
         const c = sd === 'top' ? u : d, wm = S.wires[sd];
@@ -1183,7 +1347,7 @@ G.stages.push({
       $('#qGo').onclick = () => {
         const nO = S.circ.filter(k => k === 'OR').length;
         if (L.oracleMax && nO !== L.oracleMax) { S.wrong++; beep(200, .25, 'square'); toast(nO ? '神諭只能呼叫一次' : '還沒呼叫神諭，沒辦法知道寶物在哪'); return; }
-        if (L.ok()) { beep(1200, .15); const extra = Math.max(0, S.circ.length - L.best); res.push({ sc: Math.max(0.35, 1 - S.wrong * 0.2 - extra * 0.03), circ: S.circ.map(k => GATES[k].n).join(' → ') }); toast('電路正確！'); li++; setTimeout(() => li < LV.length ? setup() : end(), 1100); }
+        if (L.ok()) { beep(1200, .15); const extra = Math.max(0, S.circ.length - L.best); res.push({ sc: Math.max(0.35, 1 - S.wrong * 0.2 - extra * 0.03), circ: S.circ.map(k => GATES[k].n).join(' → ') }); toast('電路正確！'); Journey.advance($('#qGo'), () => ++li < LV.length ? setup() : end(), 1100); }
         else { S.wrong++; beep(200, .25, 'square'); toast('狀態還不對，看看機率長條和 Bloch 球'); }
       };
       rebuild();
@@ -1308,7 +1472,7 @@ G.stages[0].warm = {
       if (tot !== r.start + r.pay) { S.fail++; beep(160, 0.25, 'sawtooth'); toast(`抽屜裡是 ${tot} 元，應該要有 ${r.start + r.pay} 元`, 2400); return; }
       beep(1200, 0.15, 'triangle'); toast(r.start === 199 ? '1 元格滿了換 10 元，10 元格又滿了換 100 元，一路進位' : '收好了', 2400);
       res.push(clamp(1 - S.fail * 0.25 - Math.max(0, S.t - 40) / 80, 0.2, 1));
-      ri++; setTimeout(() => ri < ROUNDS.length ? setup() : warmDone(res.reduce((a, b) => a + b, 0) / res.length, '每一格滿 10 個就換一個大一號的，放到左邊那格。199 加 1 要連換兩次，這就是連續進位。'), 1600);
+      Journey.advance($('#wGo'), () => ++ri < ROUNDS.length ? setup() : warmDone(res.reduce((a, b) => a + b, 0) / res.length, '每一格滿 10 個就換一個大一號的，放到左邊那格。199 加 1 要連換兩次，這就是連續進位。'), 1600);
     };
     setup();
     this.update = (dt) => { S.t += dt; };
@@ -1394,14 +1558,14 @@ G.stages[1].warm = {
       toast(ok ? `對！最後一個差是 ${d1[d1.length - 1]}，下一個差是 ${S.ans - vals[vals.length - 1]}` : `答案是 ${S.ans}：上一座 ${vals[vals.length - 1]} 加上下一個差 ${S.ans - vals[vals.length - 1]}`, 2600);
       build(vals, S.ans);
       setT('wScore', res.filter(x => x > 0).length + ' / ' + res.length);
-      setTimeout(next, 2400);
+      laterRound(next, 2400);
     }
     function next() { qi++; if (qi < Q.length) setup(); else warmDone(res.reduce((a, b) => a + b, 0) / Q.length, '平方數的差是 3, 5, 7, 9…，差的差都是 2。立方要做到三階差才固定（都是 6）。只要知道這些差，下一個數用加法就能得到。'); }
     setup(); setT('wScore', '0 / 0');
     this.update = (dt) => {
       if (!S || S.done) return;
       S.t -= dt; setT('wTime', Math.max(0, S.t).toFixed(1) + ' 秒');
-      if (S.t <= 0) { S.done = 1; res.push(0); beep(180, 0.2, 'sawtooth'); toast(`時間到，答案是 ${S.ans}`, 2200); setTimeout(next, 2200); }
+      if (S.t <= 0) { S.done = 1; res.push(0); beep(180, 0.2, 'sawtooth'); toast(`時間到，答案是 ${S.ans}`, 2200); laterRound(next, 2200); }
     };
   },
 };
@@ -1498,6 +1662,7 @@ G.stages[2].warm = {
       setT('wFail', '0'); build();
     }
     $('#wGo').onclick = () => {
+      if ($('#wGo').disabled) return;
       const J = JOBS[ji], f = WIRE[S.w].f;
       const bad = [[0, 0], [0, 1], [1, 0], [1, 1]].find(([a, b]) => f(a, b) !== J.want(a, b));
       if (bad) {
@@ -1506,8 +1671,8 @@ G.stages[2].warm = {
         toast(`屋主試了「${st}」，結果${J.want(...bad) ? '應該要有反應卻沒有' : '不該有反應卻動了'}`, 3000); return;
       }
       beep(1100, 0.15, 'triangle'); toast('四種組合都對，收工', 1800);
-      res.push(clamp(1 - S.fail * 0.3, 0.2, 1)); ji++;
-      setTimeout(() => ji < JOBS.length ? setup() : warmDone(res.reduce((a, b) => a + b, 0) / res.length, '兩個開關串在一起，要兩個都開電才過得去；並排接，任一個開就通；樓梯燈用兩條線交叉，兩個開關不一樣時才通。'), 1800);
+      res.push(clamp(1 - S.fail * 0.3, 0.2, 1));
+      Journey.advance($('#wGo'), () => ++ji < JOBS.length ? setup() : warmDone(res.reduce((a, b) => a + b, 0) / res.length, '兩個開關串在一起，要兩個都開電才過得去；並排接，任一個開就通；樓梯燈用兩條線交叉，兩個開關不一樣時才通。'), 1800);
     };
     setup();
     this.update = (dt, t) => { if (S.ring && S.dev) S.dev.rotation.z = Math.sin(t * 40) * 0.12; else if (S.dev) S.dev.rotation.z = 0; };
@@ -1594,6 +1759,14 @@ G.stages[3].warm = {
         const off = !S.power || dark(st); if (!off) lit++;
         st.bulbs.forEach((b, i) => { b.m.material.color.setHex(b.dead ? 0x111111 : off ? 0x3a3f46 : b.m.userData.hue); b.m.scale.setScalar(b.dead && S.rep && S.rep.st === st ? 1.6 : 1); });
       });
+      const states = S.strs.map(st=>S.rep?.st===st?'維修':!S.power?'關':dark(st)?'暗':'亮');
+      const key=states.join();
+      if(S.indicators!==key){
+        S.indicators=key;
+        touchPanel('#wGo','lights','點暗掉的燈串換燈泡',states.length>4?4:2,
+          states.map((state,i)=>[(i+1)+' '+state,S.power?()=>repair(S.strs[i]):null,
+            state==='亮'?'lit':state==='暗'?'dark':'','第 '+(i+1)+' 串，'+state]),true);
+      }
       setT('wLit', `${lit} / ${S.strs.length} 串`);
       return lit;
     }
@@ -1606,7 +1779,7 @@ G.stages[3].warm = {
       S.ph = 'done'; const N = S.N, up = S.up / Math.max(0.01, S.tt);
       res.push(up);
       toast(ni === 0 ? `平均有 ${Math.round(up * 100)}% 的燈亮著。` : mode === 'off' ? `平均 ${Math.round(up * 100)}%。每次重新開燈，總有幾顆燈泡在那一下燒掉。` : `平均 ${Math.round(up * 100)}%。一直開著，少了開燈那一下的衝擊。`, 3200);
-      ni++; setTimeout(() => ni < NIGHTS.length ? setup() : warmDone(res[0] * 0.4 + res[1] * 0.6, '燈泡越多，平均每秒燒掉的就越多，一個人修不完。開燈那一下最容易燒，所以休息時與其關燈，不如一直開著。'), 3200);
+      ni++; laterRound(() => ni < NIGHTS.length ? setup() : warmDone(res[0] * 0.4 + res[1] * 0.6, '燈泡越多，平均每秒燒掉的就越多，一個人修不完。開燈那一下最容易燒，所以休息時與其關燈，不如一直開著。'), 3200);
     }
     setup();
     this.update = (dt) => {
@@ -1697,11 +1870,17 @@ G.stages[4].warm = {
       S.potL = label('鍋子：0', S.potM, [0, 0.9, 0]);
       $('#wH').textContent = `第 ${pi + 1} 份（${pi + 1}/${PROGS.length}）：${P.t}`;
       $('#wTask').innerHTML = '書籤夾在第 0 頁。按「開始」執行第 0 頁，之後每次點你要把書籤移到的那一頁。';
-      $('#wGo').disabled = false; place(0); show();
+      $('#wGo').disabled = false; $('#wGo').hidden=false; place(0); show();
     }
     function show() {
       setT('wPot', S.pot); setT('wBm', `第 ${S.pc} 頁`); setT('wStep', S.steps); setT('wErr', S.err);
       S.potL.el.textContent = '鍋子：' + S.pot;
+      const active=S.ph==='run';
+      $('#wGo').hidden=active;
+      touchPanel('#wGo','pages','翻筆記本',2,Array.from({length:12},(_,k)=>[
+        '第 '+k+' 頁'+(S.pc===k?' · 書籤':'')+'\n'+(txt(S.mem[k])||'空白'),
+        active?()=>click(k):null,S.pc===k?'selected':''
+      ]),true);
     }
     function place(k) { const nw = $('#wNow'); if (nw) nw.textContent = `第 ${k} 頁：「${txt(S.mem[k]) || '空白'}」`; const [x, , z] = pos(k); S.bm.position.set(x - W / 2 + 0.4, 0.12, z - H / 2 + 0.3); S.cards.forEach((c, i) => { c.material.map.dispose(); c.material.map = tex(i, S.mem[i], i === k); c.material.needsUpdate = true; }); }
     // 照書籤所在的那一頁做事，回傳正確的下一頁（停的話回傳 -1）
@@ -1723,7 +1902,7 @@ G.stages[4].warm = {
         S.ph = 'done'; beep(1200, 0.15, 'triangle');
         const sc = clamp(1 - S.err * 0.2, 0.2, 1); res.push(sc);
         toast(`端出去了，鍋子裡是 ${S.pot}`, 2400); pi++;
-        setTimeout(() => pi < PROGS.length ? setup() : warmDone(res.reduce((a, b) => a + b, 0) / res.length, '你一直在做同一件事：看書籤、照那頁做、移書籤。翻到前面的頁就形成迴圈；第三份筆記還把「停」抄到第 4 頁，做法本身被改掉了。'), 2400);
+        laterRound(() => pi < PROGS.length ? setup() : warmDone(res.reduce((a, b) => a + b, 0) / res.length, '你一直在做同一件事：看書籤、照那頁做、移書籤。翻到前面的頁就形成迴圈；第三份筆記還把「停」抄到第 4 頁，做法本身被改掉了。'), 2400);
       }
     }
     $('#wGo').onclick = () => { if (S.ph !== 'ready') return; S.ph = 'run'; $('#wGo').disabled = true; $('#wTask').innerHTML = '做完了這一頁。點下一步要翻到的那一頁。'; run(); };
@@ -1804,6 +1983,11 @@ G.stages[5].warm = {
       mesh(new THREE.CylinderGeometry(1.6, 1.6, 4, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0xdfe8ee, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide }), 3, 0, 0, grp);
       S.water = mesh(new THREE.CylinderGeometry(1.52, 1.52, 1, 32), M(0x1e6fd9, { roughness: 0.3 }), 3, 0, 0, grp);
       label('水塔', S.water, [0, 2.6, 0]);
+      touchPanel('#wLv','valves','換閥門',S.R.n===1?2:S.R.n,S.valves.map(({w,sd,k})=>{
+        const v=S.ty[sd][k];
+        return [(sd==='top'?'上':'下')+'閥 '+R.ins[k]+' · '+(v==='?'?'？':v==='N'?'藍':'粉紅'),
+          ()=>w.userData.pick(),v==='N'?'blue':v==='P'?'pink':''];
+      }));
       paint();
     }
     const opn = (ty, g) => ty === 'N' ? g === 1 : ty === 'P' ? g === 0 : false;
@@ -1835,8 +2019,7 @@ G.stages[5].warm = {
         }
       }
       beep(1100, 0.15, 'triangle'); toast('每一種扳法都對，也沒有浪費水', 2000);
-      res.push(clamp(1 - S.fail * 0.25, 0.2, 1)); ri++;
-      setTimeout(() => ri < ROUNDS.length ? setup() : warmDone(res.reduce((a, b) => a + b, 0) / res.length, '上下各放一種相反的閥，不管拉桿怎麼扳，總是只有一邊打開：不會漏水，水位也不會卡住。兩根拉桿時，下面要串在一起（都上去才通），上面要並排（任一個下來就通）。'), 2000);
+      res.push(clamp(1 - S.fail * 0.25, 0.2, 1)); Journey.advance($('#wGo'), () => ++ri < ROUNDS.length ? setup() : warmDone(res.reduce((a, b) => a + b, 0) / res.length, '上下各放一種相反的閥，不管拉桿怎麼扳，總是只有一邊打開：不會漏水，水位也不會卡住。兩根拉桿時，下面要串在一起（都上去才通），上面要並排（任一個下來就通）。'), 2000);
     };
     setup();
     this.update = (dt) => {
@@ -1914,7 +2097,7 @@ G.stages[6].warm = {
     $('#wGo').onclick = () => {
       const sc = S.L.score(rel(phi)) / S.best; res.push(clamp(sc, 0, 1));
       beep(sc > 0.9 ? 1100 : 500, 0.15, 'triangle'); toast(sc > 0.9 ? '剛剛好' : sc > 0.6 ? '差一點' : '還差得遠', 1800);
-      li++; setTimeout(() => li < LV.length ? setup() : warmDone(res.reduce((a, b) => a + b, 0) / res.length, '兩道波在鴨子那裡同步時，浪疊得最高；差半拍時，一道的波峰剛好碰上另一道的波谷，鴨子幾乎不動。同一個節拍，可以讓一個地方相消、另一個地方相長。'), 1800);
+      Journey.advance($('#wGo'), () => ++li < LV.length ? setup() : warmDone(res.reduce((a, b) => a + b, 0) / res.length, '兩道波在鴨子那裡同步時，浪疊得最高；差半拍時，一道的波峰剛好碰上另一道的波谷，鴨子幾乎不動。同一個節拍，可以讓一個地方相消、另一個地方相長。'), 1800);
     };
     setup();
     const pos = geo.attributes.position;
@@ -2565,6 +2748,346 @@ story({
 });
 
 </script>
+<script>window.SAVE_KEY = 'compute';</script>
+<script>
+// Preserve v1 personal bests, timelines and characters. The campaign has its own checkpoint.
+const SAVE = {key: window.SAVE_KEY+'-progress-v1'}
+G.best=[];G.warm=[]
+function progressData(){
+ return {v:1,best:G.best.map(v=>v==null?null:Math.round(v*1000)/1000),warm:G.warm.map(v=>v==null?null:Math.round(v*1000)/1000),met:[...STORY.met],seen:[...G.seen].map(h=>h[0]+'|'+h[1])}
+}
+function mergeProgress(d) {
+  if (!d || typeof d !== 'object') return false;
+  let changed = false;
+  (Array.isArray(d.best) ? d.best : []).forEach((v, i) => {
+    if (Number.isFinite(v) && i < G.stages.length && (G.best[i] == null || v > G.best[i])) { G.best[i] = Math.max(0, Math.min(1, v)); changed = true; }
+  });
+  (Array.isArray(d.met) ? d.met : []).forEach(id => { if (STORY.list.some(x => x.id === id) && !STORY.met.has(id)) { STORY.met.add(id); changed = true; } });
+  if(Array.isArray(d.warm))d.warm.slice(0,G.stages.length).forEach((v,i)=>{if(Number.isFinite(v)&&v>=0&&v<=1&&(G.warm[i]==null||v>G.warm[i])){G.warm[i]=v;changed=true}})
+  const all = G.stages.flatMap(s => s.hist || []);
+  (Array.isArray(d.seen) ? d.seen : []).forEach(k => { const h = all.find(h => h[0] + '|' + h[1] === k); if (h && !G.seen.has(h)) { G.seen.add(h); changed = true; } });
+  return changed;
+}
+
+function loadProgress(){try{return JSON.parse(localStorage.getItem(SAVE.key)||'null')}catch{return null}}
+function persist(replace=false){
+ if(replace!==true)mergeProgress(loadProgress())
+ try{
+   const data=JSON.stringify(progressData())
+   localStorage.setItem(SAVE.key,data)
+   if(localStorage.getItem(SAVE.key)!==data)throw Error('storage')
+   Journey.saved(true)
+   return true
+ }catch{Journey.saved(false);return false}
+}
+function resetProgress(){
+  G.best=[];G.scores=[];STORY.met.clear();G.seen.clear()
+  const ok=Journey.reset()&&persist(true)
+  title()
+  toast(ok?'這款遊戲的紀錄已清除':'無法完成清除，請確認瀏覽器的儲存權限。')
+}
+mergeProgress(loadProgress())
+
+</script>
+<script>
+// Both 3D games run in their own document. A campaign checkpoint is independent
+// of stage practice, recent play and the original v1 best scores / collection.
+const Journey = (() => {
+  const id = window.SAVE_KEY, fab = id==='fab', count = fab ? 8 : 7, noun=fab?'站':'章'
+  const prefix=id+'-journey-v2', historyKey=id+'-practice-v1'
+  const owner=window.frameElement?.hasAttribute('data-slot') ? window.frameElement : null
+  let individual=false, ticket=0, settled=true, timers=new Set(), checkpoint=null, historyData={}, saveIssue=false
+  const choices={
+   mono:{id:'mono',n:'單一大晶片',A:8,k:1},
+   c2:{id:'c2',n:'2 顆小晶片',A:4,k:2},
+   c4:{id:'c4',n:'4 顆小晶片',A:2,k:4}
+  }
+  const scoreOk=x=>Number.isFinite(x)&&x>=0&&x<=1
+  const integer=x=>Number.isSafeInteger(x)&&x>=0&&x<=100000
+  function read(key){
+   try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}
+  }
+  function write(key,data){
+   try{
+     const serialized=JSON.stringify(data)
+     localStorage.setItem(key,serialized)
+     return localStorage.getItem(key)===serialized
+   }catch{return false}
+  }
+  const hint=c=>!c?'尚無已保存的旅程':c.next===count?'已保存完整旅程':'已保存至第 '+c.next+' '+noun+'，下次從第 '+(c.next+1)+' '+noun+' 開始'
+  const warning=()=>{
+    const box=$('#journey-alert')
+    if(!box)return
+    box.hidden=false
+    box.textContent='這次未能保存。'+hint(checkpoint)+'。'
+  }
+  function parseCheckpoint(raw){
+    if(raw?.v!==2||raw.id!==id||!integer(raw.next)||raw.next===0||raw.next>count||
+      !Array.isArray(raw.scores)||raw.scores.length!==raw.next||!raw.scores.every(scoreOk))return null
+    const c={v:2,id,next:raw.next,scores:[...raw.scores]}
+    if(fab&&raw.next>=7){
+      const f=raw.final
+      if(!f||!Object.hasOwn(choices,f.opt?.id)||!integer(f.goodN)||!integer(f.total)||f.total===0||
+      f.goodN>f.total||!Number.isFinite(f.prod)||f.prod<0||f.prod>f.total||!scoreOk(f.Y)||!scoreOk(f.D0))return null
+      const D0=.04+c.scores.slice(0,6).reduce((a,s)=>a+.12*(1-s),0)
+      const opt=choices[f.opt.id]
+      if(Math.abs(f.D0-D0)>1e-7||Math.abs(f.Y-f.goodN/f.total)>1e-7||
+        Math.abs(f.prod-Math.floor(f.goodN/opt.k)*(opt.k>1?.97:1))>1e-7)return null
+      c.final={opt:{...opt},D0:f.D0,goodN:f.goodN,total:f.total,prod:f.prod,Y:f.Y}
+    }
+    if(fab&&raw.next===count){
+      const p=raw.pkg
+      if(typeof p?.ok!=='boolean'||!['si','bare','uf'].includes(p.pkg)||
+        !Number.isFinite(p.first)||p.first<0||p.first>1e9||p.ok!==(p.first>=1000))return null
+      c.pkg={ok:p.ok,first:p.first,pkg:p.pkg}
+    }
+    return c
+  }
+  // Project the label anchors into the view and keep complete lines of text.
+  // Try the nearest free row first, without moving the actual 3D click target.
+  function layoutLabels(labels,camera,v){
+    const w=view.clientWidth,h=view.clientHeight
+    if(!w||!h||!labels.length)return
+    camera.updateMatrixWorld()
+    const occupied=[]
+    for(const element of [$('#hint'),$('#ana'),$('#toast')]){
+      if(!element.textContent||element.id==='toast'&&!element.classList.contains('show'))continue
+      const ew=element.offsetWidth,eh=element.offsetHeight
+      if(!ew||!eh)continue
+      const x=element.id==='toast'?(w-ew)/2:element.offsetLeft,y=element.offsetTop
+      occupied.push([x,y,x+ew,y+eh])
+    }
+    const spots=[]
+    for(const L of labels){
+      if(L.obj.isVector3)v.copy(L.obj);else L.obj.getWorldPosition(v)
+      v.add(L.off).project(camera)
+      const vis=v.z<1&&v.z>=-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1&&!L.hidden
+      L.el.style.display=vis?'':'none'
+      if(!vis)continue
+      if(L.hwT!==L.el.textContent||L.viewW!==w){
+        L.hwT=L.el.textContent;L.viewW=w
+        L.hw=L.el.offsetWidth/2;L.hh=L.el.offsetHeight/2
+      }
+      const a=L.hw,b=L.hh
+      const x=clamp((v.x+1)*w/2,a+5,w-a-5),y=clamp((1-v.y)*h/2,b+5,h-b-5)
+      const valid=(px,py)=>px>=a+4&&px<=w-a-4&&py>=b+4&&py<=h-b-4&&
+        !occupied.some(([x1,y1,x2,y2])=>px+a>x1-3&&px-a<x2+3&&py+b>y1-3&&py-b<y2+3)
+      let best=valid(x,y)?[x,y]:null,dist=Infinity
+      if(!best)for(const [x1,y1,x2,y2] of occupied){
+        for(const [px,py] of [[x,y1-b-4],[x,y2+b+4],[x1-a-4,y],[x2+a+4,y]]){
+          const d=(px-x)**2+(py-y)**2
+          if(d<dist&&valid(px,py)){best=[px,py];dist=d}
+        }
+      }
+      if(best)occupied.push([best[0]-a,best[1]-b,best[0]+a,best[1]+b])
+      spots.push([L.el,best])
+    }
+    for(const [el,p] of spots){
+      el.style.visibility=p?'':'hidden'
+      if(p){el.style.left=Math.round(p[0])+'px';el.style.top=Math.round(p[1])+'px'}
+    }
+  }
+  function clearTimers(){
+    ticket++
+    side.inert=false;view.inert=false
+    for(const t of timers)clearTimeout(t)
+    timers.clear()
+    G.key=null;G.ptr=null;G.cur=null;settled=true
+    hideAna()
+    clearTimeout(toastT)
+    $('#toast').classList.remove('show')
+  }
+  function later(fn,delay=0,...args){
+    const round=ticket
+    const schedule=ms=>{
+      const t=setTimeout(()=>{
+        timers.delete(t)
+        if(ticket!==round||settled)return
+        if(STORY.on||$('#modal').classList.contains('show'))return schedule(90)
+        fn(...args)
+      },ms)
+      timers.add(t)
+      return t
+    }
+    return schedule(delay)
+  }
+  // One accepted order per hand-off. Keep the submitted board visible while
+  // the feedback is on screen. A new attempt cancels this hand-off entirely.
+  function advance(button,fn,delay){
+    button.disabled=true
+    side.inert=true;view.inert=true
+    later(()=>{
+      side.inert=false;view.inert=false
+      button.disabled=false
+      fn()
+    },delay)
+  }
+  const slot=(index,warm)=>(warm?'warm-':'main-')+(index+1)
+  function publish(route){
+    if(owner){
+      owner.dispatchEvent(new CustomEvent('arcade-journey',{detail:{slot:id+(route?'/'+route:'')}}))
+    }else if(location.hash||route){
+      try{history.replaceState(null,'',location.pathname+location.search+(route?'#'+route:''))}catch{}
+    }
+  }
+  function begin(index,warm){
+    clearTimers()
+    settled=false
+    const key=slot(index,warm)
+    document.body.dataset.run=individual?'practice':'journey'
+    document.body.dataset.level=key
+    document.body.dataset.state='intro'
+    $('#modal').classList.remove('show')
+    side.scrollTop=0
+    publish(individual?key:'')
+  }
+  function accept(warm){
+    if(settled||!!G.inWarm!==warm||G.i<0||G.i>=count)return false
+    settled=true
+    document.body.dataset.state='complete'
+    for(const t of timers)clearTimeout(t)
+    timers.clear()
+    G.key=null;G.ptr=null
+    return true
+  }
+  function readPractice(){
+    const raw=read(historyKey)
+    const result={v:1,records:{}}
+    if(!raw||raw.v!==1)return result
+    for(let i=0;i<count;i++)for(const warm of [true,false]){
+      const key=slot(i,warm), r=raw.records?.[key]
+      if(scoreOk(r?.best)&&scoreOk(r?.score)&&integer(r?.plays)){
+        result.records[key]={best:r.best,score:r.score,plays:r.plays}
+        if(raw.last===key)result.last=key
+      }
+    }
+    return result
+  }
+  function record(warm,score){
+    let success=true
+    if(individual){
+      const k=slot(G.i,warm)
+      historyData=readPractice()
+      const r=historyData.records[k]
+      historyData.last=k
+      historyData.records[k]={best:Math.max(r?.best||0,score),score,plays:Math.min(100000,(r?.plays||0)+1)}
+      success=write(historyKey,historyData)
+    }else if(!warm){
+      const next=G.i+1
+      const data=parseCheckpoint({v:2,id,next,scores:G.scores.slice(0,next),final:G.final,pkg:G.pkg})
+      success=!!data&&write(prefix,data)
+      if(success)checkpoint=data
+    }
+    if(!success||saveIssue){
+      warning()
+      return '<p class="run-warning" role="alert">這次未能完整保存。'+hint(checkpoint)+'。</p>'
+    }
+    $('#journey-alert').hidden=true
+    return '<p class="run-good">'+(individual?'單關成績已存入這台裝置。旅程進度不變。':warm?'生活挑戰已記錄。':hint(checkpoint)+'。')+'</p>'
+  }
+  function resetStage(){
+    clearTimers();G.scores=[];G.details=[];G.final=null;G.pkg=null
+    $('#modal').classList.remove('show')
+  }
+  function practice(i,warm){
+    if(!Number.isInteger(i)||i<0||i>=count)return
+    resetStage();individual=true
+    startStage(i,!warm)
+  }
+  function resume(c){
+    resetStage()
+    individual=false
+    if(c){
+      G.scores=c.scores.slice()
+      G.final=c.final?structuredClone(c.final):null
+      G.pkg=c.pkg?{...c.pkg}:null
+    }
+    if(c?.next===count)return G.end()
+    startStage(c?.next||0)
+  }
+  function fresh(){
+    if(checkpoint){
+      modal('<h3>從頭開始這趟旅程？</h3><p>第一個正式關結算後，這台裝置的續玩位置就會換到新旅程。歷來最佳與收藏會保留。</p>',
+        [{t:'取消'},{t:'從頭開始',main:1,f:()=>resume(null)}])
+      return
+    }
+    resume(null)
+  }
+  const head=()=>{resetStage();individual=false;title();publish('')}
+  function choose(){
+    publish('stages')
+    const heading=fab?'從沙子到晶片':'計算工具的演變'
+    const rows=G.stages.map((s,i)=>{
+      const option=warm=>{
+        const key=slot(i,warm),best=(warm?G.warm:G.best)?.[i],latest=historyData.last===key
+        return '<button data-round="'+key+'"><span>'+(warm?s.warm.title:s.name)+'</span><small>'+(latest?'最近玩過 · ':'')+(scoreOk(best)?'最佳 '+Math.round(best*100)+' 分':'未玩')+'</small></button>'
+      }
+      return '<div class="practice-row"><b>'+(i+1)+'</b>'+option(true)+option(false)+'</div>'
+    }).join('')
+    modal('<div class="k">'+heading+'</div><h3>單關練習</h3><p>選一格直接玩，完成後可重試。練習成績和旅程分開保存。</p><div class="practice-grid"><div class="practice-row"><b></b><strong>生活挑戰</strong><strong>正式關卡</strong></div>'+rows+'</div>',
+      [{t:'旅程首頁',main:1,f:head},...(G.i>=0&&!settled?[{t:'回到這一關',f:()=>publish(individual?slot(G.i,!!G.inWarm):'')}]:[])])
+    $('#card').querySelectorAll('[data-round]').forEach(button=>{
+       const [kind,k]=button.dataset.round.split('-')
+       button.onclick=()=>practice(Number(k)-1,kind==='warm')
+    })
+    $('#card').querySelector('[data-round]')?.focus({preventScroll:true})
+    $('#card').scrollTop=0
+  }
+  function showMenu(){
+    if(STORY.on)return
+    if(G.i>=0&&!settled&&document.body.dataset.state==='playing'){
+      modal('<h3>要離開這一關嗎？</h3><p>這一局還沒有結算，之前完成的紀錄會保留。</p>',[{t:'回到這一關',main:1},{t:'離開選關',f:()=>{resetStage();title();choose()}}])
+    }else choose()
+  }
+  function titleTools(){
+    const animation=G.cur;clearTimers();G.cur=animation
+    individual=false
+    historyData=readPractice()
+    checkpoint=parseCheckpoint(read(prefix))
+    document.body.dataset.run='menu'
+    document.body.dataset.state='ready'
+    delete document.body.dataset.level
+    const start=$('#start')
+    start.onclick=fresh
+    start.textContent='從頭開始旅程'
+    const tools=document.createElement('div')
+    tools.className='journey-tools'
+    const chooseLabel='自由選關 · '+count*2+' 個挑戰'
+    tools.innerHTML=(checkpoint?'<button class="go" id="continue">'+(checkpoint.next===count?'回看完成報告':'繼續第 '+(checkpoint.next+1)+' '+noun+' · '+G.stages[checkpoint.next].name)+'</button>':'')+
+      '<button class="go '+(checkpoint?'alt':'')+'" id="rounds">'+chooseLabel+'</button>'
+    if(checkpoint)tools.querySelector('#continue').onclick=()=>resume(checkpoint)
+    tools.querySelector('#rounds').onclick=choose
+    const heading=side.querySelector('h2')
+    heading.after(tools);start.classList.add('alt');tools.append(start)
+    if(saveIssue)warning()
+    side.scrollTop=0
+  }
+  const practiceBtns=(i,warm)=>[
+    {t:'重玩本關',f:()=>practice(i,warm)},
+    {t:warm?'試試正式關':'試試生活挑戰',f:()=>practice(i,!warm)},
+    ...(!fab&&warm&&i===2?[{t:'試試水塔',f:()=>practice(5,true)}]:[]),
+    {t:'回到選關',main:1,f:()=>{head();choose()}}
+  ]
+  function setup(){
+    $('#btnChoose').onclick=showMenu
+    const requested=owner?.dataset.slot?.split('/')[1]||location.hash.slice(1)
+    const match=/^(warm|main)-([1-8])$/.exec(requested)
+    if(match&&+match[2]<=count)practice(+match[2]-1,match[1]==='warm')
+    else if(requested==='stages')choose()
+  }
+  function reset(){
+    checkpoint=null;historyData={v:1,records:{}}
+    G.warm=[];G.pkg=null;G.final=null;G.details=[]
+    try{localStorage.removeItem(prefix);localStorage.removeItem(historyKey);return true}catch{warning();return false}
+  }
+  return {practice,layoutLabels,begin,later,advance,accept,record,head,choose,practiceBtns,titleTools,setup,reset,
+    get practiceOnly(){return individual},
+    saved(ok){saveIssue=!ok;if(!ok)warning()}
+  }
+})()
+const laterRound=Journey.later
+
+</script>
 <script>
 // 標題、結局、主迴圈
 const ERAS = [['前 2000', '算盤'], ['1822', '差分機'], ['1937', '邏輯閘'], ['1945', '真空管'], ['1948', '儲存程式'], ['1963', 'CMOS'], ['1981', '量子']];
@@ -2597,22 +3120,24 @@ function title() {
     ${G.best.some(x => x != null) ? '<p style="margin:14px 0 0;font-size:13px;color:var(--mute)">最佳紀錄</p>' : ''}<div class="bars">${G.stages.map((s, i) => `<div><span>${i + 1}. ${s.name}</span><i style="width:${G.best[i] != null ? G.best[i] * 100 : 0}%"></i><em>${G.best[i] != null ? Math.round(G.best[i] * 100) : '–'}</em></div>`).join('')}</div>
     <button class="go" id="start">${G.scores.some(x => x != null) ? '再走一次' : '走進第一個展廳'}</button>
     <p style="font-size:13px;color:var(--mute)">每一章結束會遇到一位跟那台機器有關的人，可以玩一段他們的故事，收在右上角的「人物」。歷史事件收在「年表」。拖曳畫面可以旋轉視角。</p>`;
-  $('#start').onclick = () => { beep(660, .1); G.scores = []; startStage(0); };
-  if (G.best.some(x => x != null) || STORY.met.size || G.seen.size) {
+  Journey.titleTools();
+  if (G.best.some(x => x != null) || G.warm.some(x=>x!=null) || STORY.met.size || G.seen.size) {
     const r = document.createElement('button'); r.textContent = '清除所有進度';
     r.style.cssText = 'background:none;border:0;padding:4px 0;color:var(--mute);text-decoration:underline;font-size:13px;min-height:32px';
-    r.onclick = () => modal('<h3>清除所有進度？</h3><p>最佳分數、年表和人物冊都會清空，沒辦法復原。</p>', [{ t: '取消' }, { t: '清除', main: 1, f: resetProgress }]);
+    r.onclick = () => modal('<h3>清除所有進度？</h3><p>這款遊戲的旅程、練習、最佳分數、年表和人物冊都會清空，沒辦法復原。</p>', [{ t: '取消' }, { t: '清除', main: 1, f: resetProgress }]);
     side.appendChild(r);
   }
 }
 G.end = () => {
+  if(Journey.practiceOnly || G.scores.length!==G.stages.length || !G.scores.every(Number.isFinite))return;
+  document.body.dataset.state='report';
   G.i = G.stages.length; G.key = null; drawRoute(); hideAna(); titleScene(); orbT.auto = 0.2;
   const avg = G.scores.reduce((a, b) => a + (b || 0), 0) / G.stages.length;
   side.innerHTML = `<div class="st">展覽結束</div><h2>你的計算史</h2>
     <div class="ro"><div><small>平均分數</small><b>${Math.round(avg * 100)}</b></div><div><small>解鎖年表</small><b>${G.seen.size} 則</b></div></div>
     <div class="bars">${G.stages.map((s, i) => `<div><span>${s.name}</span><i style="width:${(G.scores[i] || 0) * 100}%"></i><em>${Math.round((G.scores[i] || 0) * 100)}</em></div>`).join('')}</div>
     <button class="go" id="again">再走一次</button><button class="go alt" id="arch">看年表</button>`;
-  $('#again').onclick = () => { G.scores = []; title(); };
+  $('#again').onclick = Journey.head;
   $('#arch').onclick = showArchive;
   modal(`<div class="k">展覽結束</div><h3>${avg > 0.85 ? '七台都順利算完' : avg > 0.6 ? '大部分都算出來了' : '有幾台還可以再試試'}</h3>
     <p>你撥過算盤、設定過差分機、用開關拼出加法器、搶修過 ENIAC、寫過組合語言、用電晶體搭過 CMOS 邏輯閘，最後讓兩顆量子位元糾纏在一起。</p>
@@ -2628,70 +3153,8 @@ function loop(now) {
 }
 $('#loading').remove();
 title();
+Journey.setup();
 requestAnimationFrame(loop);
-
-</script>
-<script>window.SAVE_KEY = 'compute';</script>
-<script>
-// 進度保存：最佳分數、解鎖的年表、收集到的人物
-// 先存在瀏覽器（localStorage），能用帳號的私人資料區時也存一份，換裝置還在。
-const SAVE = { key: (window.SAVE_KEY || 'game') + '-progress-v1', ref: null, dbOK: false, busy: false, again: false };
-G.best = G.best || [];
-
-function progressData() {
-  return { v: 1, best: G.best.map(v => v == null ? null : Math.round(v * 1000) / 1000), met: [...STORY.met], seen: [...G.seen].map(h => h[0] + '|' + h[1]) };
-}
-function mergeProgress(d) {
-  if (!d || typeof d !== 'object') return false;
-  let changed = false;
-  (Array.isArray(d.best) ? d.best : []).forEach((v, i) => {
-    if (typeof v === 'number' && i < G.stages.length && (G.best[i] == null || v > G.best[i])) { G.best[i] = Math.max(0, Math.min(1, v)); changed = true; }
-  });
-  (Array.isArray(d.met) ? d.met : []).forEach(id => { if (STORY.list.some(x => x.id === id) && !STORY.met.has(id)) { STORY.met.add(id); changed = true; } });
-  const all = G.stages.flatMap(s => s.hist || []);
-  (Array.isArray(d.seen) ? d.seen : []).forEach(k => { const h = all.find(h => h[0] + '|' + h[1] === k); if (h && !G.seen.has(h)) { G.seen.add(h); changed = true; } });
-  return changed;
-}
-async function persist() {
-  const data = progressData();
-  try { localStorage.setItem(SAVE.key, JSON.stringify(data)); } catch (e) { }
-  if (!SAVE.dbOK) return;
-  if (SAVE.busy) { SAVE.again = true; return; }
-  SAVE.busy = true;
-  try { await SAVE.ref.set(progressData()); } catch (e) { console.warn('progress save failed', e); }
-  SAVE.busy = false;
-  if (SAVE.again) { SAVE.again = false; persist(); }
-}
-function refreshProgressUI() {
-  if (G.i === -1 && typeof title === 'function' && !$('#modal').classList.contains('show') && !STORY.on) title();
-  else drawRoute();
-}
-function resetProgress() {
-  G.best = []; G.scores = []; STORY.met.clear(); G.seen.clear();
-  persist(); refreshProgressUI(); toast('進度已清除');
-}
-(async () => {
-  let local = null;
-  try { local = JSON.parse(localStorage.getItem(SAVE.key) || 'null'); } catch (e) { }
-  if (mergeProgress(local)) refreshProgressUI();
-  try {
-    if (!window.claude || !claude.use) return;
-    const pick = Promise.all([claude.use('db'), claude.use('user')]);
-    const got = await Promise.race([pick, new Promise(r => setTimeout(() => r(null), 20000))]);
-    if (!got) return;
-    const [db, user] = got;
-    if (!db || !user) return;
-    const id = await user.id(); if (!id) return;
-    SAVE.ref = db.doc('data/users/' + id + '/' + SAVE.key);
-    const snap = await SAVE.ref.get();
-    if (!snap.exists && snap.metadata && snap.metadata.fromCache) return; // 沒真的讀到，不要覆蓋
-    const before = JSON.stringify(progressData());
-    if (snap.exists && mergeProgress(snap.data())) refreshProgressUI();
-    SAVE.dbOK = true;
-    const remote = snap.exists ? JSON.stringify(snap.data()) : '';
-    if (!snap.exists || JSON.stringify(progressData()) !== remote || before !== JSON.stringify(progressData())) persist();
-  } catch (e) { console.warn('progress load failed', e); }
-})();
 
 </script>
 </body>

@@ -1,0 +1,137 @@
+.lab-stats {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  gap: 7px;
+  align-items: stretch;
+}
+.lab-stats .stat {
+  flex: 1 1 auto;
+  font-size: clamp(13px, 1.52vw, 16px);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  border-radius: 12px;
+  background: #fff;
+  padding: 9px 12px;
+  color: #3a5654;
+  font-weight: 650;
+}
+.lab-stats .stat b {
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.lab-guide {
+  font-size: 14px;
+  font-weight: 600;
+  color: #3f5e58;
+  line-height: 1.55;
+  padding: 0 16px 12px;
+}
+.lab-panel .readout {
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 680;
+  background: #ffffffce;
+  padding: 11px 13px;
+  border-radius: 12px;
+  color: #294947;
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+}
+.lab-panel .lab-pick {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.lab-panel .game-btn {
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.lab-panel .game-btn.main {
+  font-size: 17px;
+  min-height: 46px;
+}
+.lab-panel .lab-sequence {
+  display: grid;
+  gap: 7px;
+}
+.lab-sequence .game-btn {
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+}
+.lab-sequence b {
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: #0001;
+  font-variant-numeric: tabular-nums;
+}
+.lab-stage .lab-drag {
+  touch-action: none;
+  cursor: crosshair;
+}
+.lab-stage .lab-tap {
+  cursor: crosshair;
+}
+.lab-stage .hit {
+  touch-action: manipulation;
+  outline: none;
+}
+.lab-stage .hit:focus-visible {
+  outline: 3px dashed #b05810;
+  outline-offset: 2px;
+}
+.lab-stage .drift {
+  animation: lab-float 2.7s ease-in-out infinite alternate;
+}
+.lab-stage .spin {
+  animation: lab-spin 4s linear infinite;
+}
+.lab-stage .flow {
+  animation: lab-flow 1s linear infinite;
+}
+.lab-stage.held * {
+  animation-play-state: paused !important;
+}
+@keyframes lab-float {
+  to {
+    translate: 0 -4px;
+  }
+}
+@keyframes lab-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes lab-flow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-stage * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 660px) {
+  .lab-panel {
+    gap: 12px;
+    padding: 13px;
+  }
+  .lab-stats {
+    padding: 8px;
+  }
+  .lab-stats .stat {
+    padding: 8px 10px;
+  }
+  .lab-guide {
+    font-size: 13px;
+  }
+  .lab-panel .game-btn {
+    min-height: 42px;
+  }
+}

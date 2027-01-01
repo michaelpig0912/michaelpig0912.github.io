@@ -1,0 +1,22 @@
+import { test } from './game-session'
+import { play } from './play'
+test('E09 · 移動中的島', async ({ page }) => {
+  const { start, hit, slide, won, message } = play(page)
+  await start('E09a')
+  await hit('震央', '火山')
+  await slide('北段位置', 4)
+  await slide('中段位置', 6)
+  await slide('南段位置', 5)
+  await hit('繪製航海圖')
+  await won()
+  await start('E09b')
+  await hit('左 向東 →', '右 向西 ←', '右下')
+  await slide('隱沒傾角', 35)
+  await hit('對準震源')
+  await won()
+  await start('E09c')
+  await hit('左 向西 ←', '推動拼圖')
+  await message('新的海床')
+  await hit('右 向西 ←', '推動拼圖', '左 向南 ↓', '右 向北 ↑', '推動拼圖')
+  await won()
+})

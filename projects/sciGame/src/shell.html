@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123a40">
+<meta name="description" content="一把漏光的傘，一隻不肯曬太陽的小蟹，還有一座位置不定的島。">
+<title>未明群島 · 月牙潮池</title>
+<style>/*style*/</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="speaker" viewBox="0 0 32 32"><path d="M4 12l6-1 7-6v22l-7-6-6-1zm18-2q5 6 0 12m4-16q8 10 0 20"/></symbol>
+<symbol id="mute" viewBox="0 0 32 32"><path d="M3 12l6-1 7-6v22l-7-6-6-1zm18 0 8 8m-8 0 8-8"/></symbol>
+<symbol id="cog" viewBox="0 0 32 32"><path d="M13 3h6l1 4 3 1 4-1 3 5-3 3v3l3 3-3 5-4-1-3 1-1 4h-6l-1-4-3-1-4 1-3-5 3-3v-3l-3-3 3-5 4 1 3-1Z"/><circle cx="16" cy="16.5" r="5"/></symbol>
+<symbol id="pause-icon" viewBox="0 0 32 32"><path d="M10 6v20M22 6v20" stroke-width="5"/></symbol>
+<symbol id="next" viewBox="0 0 32 32"><path d="M3 16h24M17 6l11 10-11 10"/></symbol>
+<symbol id="prev" viewBox="0 0 32 32"><path d="M29 16H5M15 6 4 16l11 10"/></symbol>
+<symbol id="close" viewBox="0 0 32 32"><path d="m7 7 18 18M7 25 25 7"/></symbol>
+<symbol id="chevron" viewBox="0 0 32 32"><path d="M11 7l9 9-9 9"/></symbol>
+<symbol id="book" viewBox="0 0 32 32"><path d="M16 8C13 5 6 4 2 6v20c4-2 11-1 14 2 3-3 10-4 14-2V6c-5-2-10-1-14 2v20M7 11l5 1M7 16l4 1M25 11l-5 1M25 16l-4 1"/></symbol>
+<symbol id="umbrella" viewBox="0 0 32 32"><path d="M16 2v2M2 17a14 13 0 0 1 28 0Q27 13 23 17Q20 13 16 17Q13 13 9 17Q6 13 2 17ZM9 16Q9 9 16 4Q23 8 23 16M16 16v10a3 3 0 0 0 6 0"/></symbol>
+<symbol id="cw" viewBox="0 0 32 32"><path d="M27 13A11 11 0 1 0 25 23M27 4v10h-9"/></symbol>
+<symbol id="ccw" viewBox="0 0 32 32"><path d="M5 13A11 11 0 1 1 7 23M5 4v10h9"/></symbol>
+<symbol id="glint" viewBox="0 0 32 32"><path d="M14 5Q13 17 3 17Q14 18 14 29Q16 18 25 17Q16 16 14 5ZM25 2v8m-4-4h8"/></symbol>
+<symbol id="light" viewBox="0 0 32 32"><path d="M11 23C11 19 6 18 6 12a10 10 0 0 1 20 0C26 18 21 19 21 23ZM12 27h8m-6 3h4M16 23v-9m-4-2 4 3 4-3"/></symbol>
+<symbol id="shell" viewBox="0 0 32 32"><path d="M16 26C13 25 3 18 3 12C3 9 5 8 7 8C8 5 10 4 13 5Q16 2 19 5Q24 4 25 8Q30 8 29 13Q28 19 16 26ZM12 24l-1 4h10l-1-4M8 10l6 11M24 10l-6 11M16 7v14"/></symbol>
+</defs>
+</svg>
+<main id="stage" class="cover">
+<canvas id="world" width="1280" height="720" tabindex="0" aria-label="月牙潮池。使用方向鍵移動，空白鍵開合傘，Q 與 E 轉動傘，F 互動，J 翻手帳。"></canvas>
+<div id="lens" aria-hidden="true"><canvas width="852" height="360"></canvas></div>
+<div id="opening">
+  <div class="identity">
+    <h1><canvas id="logotype" role="img" aria-label="未明群島"></canvas></h1>
+    <div class="chapter"><span></span>月牙潮池<span></span></div>
+  </div>
+  <div class="startbar">
+    <button data-do="start" class="brush" id="start" disabled><span>潮水將至</span><svg><use href="#next"/></svg></button>
+    <button id="new" class="quiet" data-do="new" hidden>重新出發</button>
+  </div>
+</div>
+<div id="hud" hidden>
+  <div class="where">
+    <div class="location"><svg><use href="#shell"/></svg><span id="here"></span></div>
+    <span class="goal" id="goal" aria-live="polite"></span>
+    <button id="hint" data-do="hint" class="hint" aria-label="看一個提示（H）" title="看一個提示（H）"><svg><use href="#light"/></svg></button>
+  </div>
+  <div id="actionBar">
+    <button data-do="action" id="action" class="brush" hidden><kbd>F</kbd><span></span><svg><use href="#next"/></svg></button>
+  </div>
+  <div class="walkkeys"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span> 走路　<span id="pointerhelp">或點地面</span></div>
+  <div id="stick" aria-label="拖曳移動"><div></div></div>
+  <div id="parasol">
+    <button class="nudge circle" data-turn="-1" title="往左轉（Q）" aria-label="往左轉"><svg><use href="#ccw"/></svg><kbd>Q</kbd></button>
+    <button class="openbtn" id="open" data-do="open" title="開合傘（空白鍵）"><svg><use href="#umbrella"/></svg><span>撐傘</span><kbd>空白</kbd></button>
+    <button class="nudge circle" data-turn="1" title="往右轉（E）" aria-label="往右轉"><svg><use href="#cw"/></svg><kbd>E</kbd></button>
+  </div>
+  <div id="tune" hidden role="group" aria-label="和海合奏">
+    <button style="left:36.41%" data-do="tune0" aria-label="月牙灘的低音螺，按 1"><span>1</span></button>
+    <button style="left:49.92%" data-do="tune1" aria-label="斜陽隘的中音螺，按 2"><span>2</span></button>
+    <button style="left:63.44%" data-do="tune2" aria-label="迴潮池的高音螺，按 3"><span>3</span></button>
+    <div id="coda"><button data-do="repeat" class="plain">重聽上一段</button><button data-do="music" class="brush">收好海螺</button></div>
+  </div>
+  <div class="whisper" id="msg" aria-live="polite" hidden></div>
+</div>
+<nav id="toolbar" aria-label="遊戲功能">
+  <button class="circle" data-do="journal" title="自然觀察手帳（J）" aria-label="自然觀察手帳（J）" id="journal" hidden><svg><use href="#book"/></svg><i hidden></i></button>
+  <button class="circle" data-do="sound" aria-label="靜音（M）" title="靜音（M）" id="audio"><svg><use href="#speaker"/></svg></button>
+  <button class="circle" data-do="pause" id="pause" aria-label="遊戲設定（Esc）" title="遊戲設定（Esc）"><svg><use href="#cog"/></svg></button>
+</nav>
+<div id="veil" hidden><span></span></div>
+</main>
+<div id="panel" role="dialog" aria-modal="true" aria-label="選單" hidden></div>
+<div id="failure" role="alert" hidden></div>
+<script>const embedded=/*assets*/;</script>
+<script>/*js*/</script>
+</body></html>

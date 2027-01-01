@@ -1,0 +1,20 @@
+import { test } from './game-session'
+import { play } from './play'
+test('D06 · 離子碰碰車', async ({ page }) => {
+  const { start, hit, slide, won, press } = play(page)
+  await start('D06a')
+  await slide('Na⁺ 台數', 2)
+  await slide('Cl⁻ 台數', 2)
+  await hit('啟動車場')
+  await won()
+  await start('D06b')
+  await press('Ca²⁺ ＋', 2)
+  await press('CO₃²⁻ ＋', 2)
+  await hit('送去沉澱')
+  await won()
+  await start('D06c')
+  await press('H⁺ ＋', 2)
+  await press('OH⁻ ＋', 2)
+  await hit('酸性', '組合水滴')
+  await won()
+})

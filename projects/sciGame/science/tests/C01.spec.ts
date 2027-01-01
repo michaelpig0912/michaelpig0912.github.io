@@ -1,0 +1,20 @@
+import { test } from './game-session'
+import { play } from './play'
+test('C01 · 金屬塊鑑識所', async ({ page }) => {
+  const { start, hit, slide, won, message } = play(page)
+  await start('C01a')
+  await hit('放上秤', '浸入水中', '鐵')
+  await message('除以')
+  for (const t of ['鋁', '鐵', '銅']) await hit('放上秤', '浸入水中', t)
+  await won()
+  await start('C01b')
+  await hit('放上秤', '浸入水中', '切半 甲')
+  for (const n of ['甲', '乙', '丙']) await hit(n, '放上秤', '浸入水中')
+  await hit('圈甲', '圈丙', '配對')
+  await won()
+  await start('C01c')
+  await hit('放上秤', '浸入水中')
+  await slide('補入體積', 4)
+  await hit('打開檢查')
+  await won()
+})

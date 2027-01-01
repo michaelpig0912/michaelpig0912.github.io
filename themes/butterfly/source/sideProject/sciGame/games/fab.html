@@ -112,6 +112,44 @@ kbd{font-family:"IBM Plex Mono",monospace;font-size:13px;border:1px solid var(--
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 button,.seg,#route{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 </style>
+<style>
+#hint{max-width:calc(100% - 24px);pointer-events:none}
+#ana{max-height:calc(100% - 20px);overflow:auto;overscroll-behavior:contain}
+#ana button{position:sticky;top:0}
+#labels span{max-width:calc(100% - 12px);white-space:normal;width:max-content;line-height:1.4}
+#view:has(#ana.mini) #toast{top:58px}
+#toast{width:max-content;max-width:calc(100% - 24px);z-index:4}
+#btnChoose{color:#ffe3a2;border-color:#e6c272;font-weight:700}
+.journey-tools{display:grid;gap:8px;margin:15px 0}
+.journey-tools .go{margin:0;min-height:44px}
+.practice-grid{display:grid;gap:7px;margin:16px auto}
+.practice-row{display:grid;grid-template-columns:1.7em minmax(0,1.3fr) minmax(0,1fr);align-items:stretch;gap:7px}
+.practice-row>b{align-self:center;color:var(--acc);text-align:center}
+.practice-row>strong{color:var(--ink);font-size:15px}
+.practice-row button{background:white;color:#213441;display:flex;align-items:start;flex-direction:column;justify-content:center;min-height:55px;line-height:1.35;border:1px solid #ccd4d2;border-radius:8px;text-align:left;padding:8px 12px;gap:3px;font-size:15px}
+.practice-row button:last-child{background:#eaf4ed}
+.practice-row button:is(:hover,:focus-visible){outline:2px solid #19836f;background:#f1fcfa}
+.practice-row small{color:#526570;font-size:12px}
+#journey-alert,.run-warning{background:#fff0d6;color:#843510;padding:7px 10px;font-size:14px;line-height:1.5;border:1px solid #ae4516;border-radius:6px}
+#journey-alert:not([hidden]){position:fixed;inset:auto 10px max(10px,env(safe-area-inset-bottom)) auto;max-width:min(82vw,350px);z-index:12;pointer-events:none}
+#card .run-good{color:#236a55;font-size:14px;line-height:1.45}
+#card .run-warning{color:#843510}
+#card .seg{flex-wrap:wrap}
+#card .seg button{min-height:42px}
+#card details{margin:10px 0}
+#card summary{padding:7px 0;font-weight:700;color:var(--acc);cursor:pointer}
+#card {overscroll-behavior:contain}
+#card:has(.practice-grid){padding:clamp(15px,2.6vh,24px);max-height:calc(100dvh - 40px)}
+#card:has(.practice-grid) .seg{background:var(--paper);padding:3px 0;margin-top:4px!important}
+#card:has(.practice-grid) .seg button {min-height:42px}
+#card:has(.practice-grid) h3{font-size:25px;line-height:1.25;margin:5px 0}
+#card:has(.practice-grid) p{margin:5px 0;font-size:14px}
+@media(min-width:550px){.practice-grid{gap:5px;margin:12px auto}.practice-row button{min-height:50px;padding:6px 12px}}
+@media(max-width:820px){header{gap:6px;padding:7px 9px}header h1{display:none}header .hb{white-space:nowrap;min-width:48px;padding:5px 7px}
+ #route{min-width:0} #app{min-width:0}#side{min-width:0;max-width:100vw} #modal{padding:9px} #card{padding:16px} .practice-row{grid-template-columns:18px minmax(0,1.35fr) minmax(0,1fr);gap:5px}.practice-row button{padding:6px;font-size:14px}
+}
+@media(max-width:390px){#card .seg button{padding:7px 10px!important}#card .practice-row small{font-size:11px}}
+</style>
 <style>header h1{display:none}</style><meta name="arcade-entry" content="fab"></head>
 <body>
 <div id="loading">正在把沙子送進產線…</div>
@@ -119,13 +157,15 @@ button,.seg,#route{-webkit-user-select:none;user-select:none;-webkit-touch-callo
   <header>
     <h1>一粒沙的千層樓</h1>
     <div id="route"></div>
+    <button class="hb" id="btnChoose">選關</button>
     <button class="hb" id="btnPpl">人物</button>
     <button class="hb" id="btnHist">年表</button>
   </header>
   <div id="view"><div id="labels"></div><div id="toast"></div><div id="ana"></div><div id="hint">拖曳旋轉視角，滾輪縮放</div></div>
   <aside id="side"></aside>
 </div>
-<div id="modal"><div id="card"></div></div>
+<div id="journey-alert" hidden role="status"></div>
+<div id="modal" role="dialog" aria-modal="true"><div id="card"></div></div>
 <script>
 /**
  * @license
@@ -222,7 +262,9 @@ function applyOrb(dt) {
   for (const p of ['x', 'y', 'z', 'r']) orb[p] = lerp(orb[p], orbT[p], k);
   orb.th = lerp(orb.th, orbT.th, k); orb.ph = lerp(orb.ph, orbT.ph, k);
   if (orbT.auto) orbT.th += orbT.auto * dt;
-  cam.position.set(orb.x + orb.r * Math.sin(orb.ph) * Math.sin(orb.th), orb.y + orb.r * Math.cos(orb.ph), orb.z + orb.r * Math.sin(orb.ph) * Math.cos(orb.th));
+  // A narrow viewport otherwise cuts off the leftmost and rightmost controls.
+  const distance = orb.r * clamp(1.21 / cam.aspect, 1, 1.65);
+  cam.position.set(orb.x + distance * Math.sin(orb.ph) * Math.sin(orb.th), orb.y + distance * Math.cos(orb.ph), orb.z + distance * Math.sin(orb.ph) * Math.cos(orb.th));
   cam.lookAt(orb.x, orb.y, orb.z);
 }
 { // 拖曳與縮放
@@ -239,8 +281,20 @@ function applyOrb(dt) {
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('wheel', e => { e.preventDefault(); orbT.r = clamp(orbT.r * (1 + e.deltaY * 0.001), orbT.min, orbT.max); }, { passive: false });
 }
-const resizeObs = new ResizeObserver(() => { const w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); });
+// Keep the scene in CSS units. A display move or browser zoom may change
+// the physical buffer without changing the CSS width.
+function sizeScene() {
+  const w = view.clientWidth, h = view.clientHeight;
+  if (!w || !h) return;
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  if (R.getPixelRatio() !== d) R.setPixelRatio(d);
+  R.setSize(w, h);
+  cam.aspect = w / h;
+  cam.updateProjectionMatrix();
+}
+const resizeObs = new ResizeObserver(sizeScene);
 resizeObs.observe(view);
+window.addEventListener('resize', sizeScene);
 
 // 場景
 const labels = [];
@@ -263,21 +317,7 @@ function label(text, obj, off = [0, 0, 0]) {
   const L = { el, obj, off: new THREE.Vector3(...off) }; labels.push(L); return L;
 }
 const _v = new THREE.Vector3();
-function updLabels() {
-  const w = view.clientWidth, h = view.clientHeight;
-  for (const L of labels) {
-    if (L.obj.isVector3) _v.copy(L.obj); else L.obj.getWorldPosition(_v);
-    _v.add(L.off).project(cam);
-    const vis = _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1 && !L.hidden;
-    L.el.style.display = vis ? '' : 'none';
-    if (vis) {
-      if (L.hwT !== L.el.textContent) { L.hwT = L.el.textContent; L.hw = L.el.offsetWidth / 2; L.hh = L.el.offsetHeight / 2; }
-      // 靠邊的標籤推回畫面內，不被切掉
-      L.el.style.left = clamp((_v.x + 1) / 2 * w, L.hw + 4, Math.max(L.hw + 4, w - L.hw - 4)) + 'px';
-      L.el.style.top = clamp((1 - _v.y) / 2 * h, L.hh + 4, Math.max(L.hh + 4, h - L.hh - 4)) + 'px';
-    }
-  }
-}
+function updLabels() { Journey.layoutLabels(labels,cam,_v); }
 // 簡單光束：從 a 到 b 的細圓柱
 function beam(a, b, rad, mat, parent = scene) {
   const d = new THREE.Vector3().subVectors(b, a), len = d.length();
@@ -317,7 +357,23 @@ function bindSeg(id, cb) {
 }
 function readouts(items) { return `<div class="ro">${items.map(([id, t]) => `<div><small>${t}</small><b id="${id}">–</b></div>`).join('')}</div>`; }
 const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-function hidpi(c) { const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2); if (c.width !== Math.round(r.width * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return [x, r.width, r.height]; }
+function hidpi(c) {
+  // Do not include the CSS border in the bitmap. Recheck each dimension
+  // independently when the controls change height or the phone rotates.
+  const rect = c.getBoundingClientRect(), style = getComputedStyle(c);
+  const l = rect.left + parseFloat(style.borderLeftWidth);
+  const t = rect.top + parseFloat(style.borderTopWidth);
+  const r = rect.right - parseFloat(style.borderRightWidth);
+  const b = rect.bottom - parseFloat(style.borderBottomWidth);
+  const d = window.devicePixelRatio || 1;
+  const W = Math.max(1, Math.round(r * d) - Math.round(l * d));
+  const H = Math.max(1, Math.round(b * d) - Math.round(t * d));
+  if (c.width !== W) c.width = W;
+  if (c.height !== H) c.height = H;
+  const ctx = c.getContext('2d'), width = Math.max(1,r-l), height = Math.max(1,b-t);
+  ctx.setTransform(W / width, 0, 0, H / height, 0, 0);
+  return [ctx, width, height];
+}
 
 // 對話卡
 function modal(html, btns) {
@@ -325,7 +381,8 @@ function modal(html, btns) {
   const m = $('#modal'), c = $('#card');
   c.innerHTML = html + `<div class="seg" style="margin-top:18px">${btns.map((b, i) => `<button data-i="${i}" class="${b.main ? 'on' : ''}" style="flex:0 1 auto;padding:8px 22px">${b.t}</button>`).join('')}</div>`;
   m.classList.add('show'); c.scrollTop = 0;
-  c.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { beep(700, 0.05); m.classList.remove('show'); btns[+b.dataset.i].f && btns[+b.dataset.i].f(); });
+  let handled=false;
+  c.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if(handled||!b.isConnected)return;handled=true;if(document.body.dataset.state==='intro')document.body.dataset.state='playing';beep(700, 0.05); m.classList.remove('show'); btns[+b.dataset.i].f && btns[+b.dataset.i].f(); });
   const first = c.querySelector('.on'); first && first.focus();
 }
 const histHTML = h => `<div class="hist">${h.map(([y, t, d]) => `<div><b>${y}</b><p style="margin:0"><strong>${t}</strong><span>${d}</span></p></div>`).join('')}</div>`;
@@ -336,32 +393,36 @@ function drawRoute() {
   const on = $('#route .on'); on && on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 function startStage(i, skipWarm) {
+  if(!G.stages[i])return;
   G.i = i; G.cur = null; G.key = null; drawRoute(); hideAna();
   const s = G.stages[i], w = s.warm;
   if (!w || skipWarm) return enterReal(i);
-  G.inWarm = true; w.init(); G.cur = w;
+  Journey.begin(i,true);G.inWarm = true; w.init(); G.cur = w;
   $('#hint').textContent = w.hint || '';
   modal(`<div class="k">第 ${i + 1} 站 · 先玩生活版</div><h3>${w.title}</h3>${w.intro}<p class="tease">玩完會告訴你，這跟晶圓廠裡的哪一道製程有關。</p>`,
-    [{ t: '跳過，直接進產線', f: () => enterReal(i) }, { t: '開始玩', main: 1 }]);
+    Journey.practiceOnly ? [{t:'回到選關',f:()=>{Journey.head();Journey.choose()}},{t:'開始玩',main:1}]:    [{ t: '跳過，直接進產線', f: () => enterReal(i) }, { t: '開始玩', main: 1 }]);
 }
 function warmDone(score, note) {
+  if(!Journey.accept(true))return;
   const i = G.i, s = G.stages[i], w = s.warm; G.key = null; G.ptr = null;
   score = clamp(score, 0, 1); G.warm[i] = Math.max(G.warm[i] || 0, score);
+  persist();const saved=Journey.record(true,score);
   const st = score >= .85 ? 3 : score >= .55 ? 2 : score >= .25 ? 1 : 0;
   beep(st >= 2 ? 990 : 520, 0.2, 'triangle');
   modal(`<div class="k">第 ${i + 1} 站</div><div class="stars" aria-label="${st} 顆星">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></div>
-    ${note ? `<p class="note">${note}</p>` : ''}<h3>剛剛那個，就是${s.name}</h3>
+    ${saved}${note ? `<p class="note">${note}</p>` : ''}<h3>剛剛那個，就是${s.name}</h3>
     <table class="map"><thead><tr><th>你剛剛玩的</th><th>晶圓廠裡的 ${s.name}</th></tr></thead><tbody>${w.map.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
     <p class="lim"><strong>不一樣的地方：</strong>${w.limit}</p>`,
-    [{ t: '再玩一次', f: () => startStage(i) }, { t: '進機台', main: 1, f: () => enterReal(i) }]);
+    Journey.practiceOnly ? Journey.practiceBtns(i,true) : [{ t: '再玩一次', f: () => startStage(i) }, { t: '進機台', main: 1, f: () => enterReal(i) }]);
 }
 function enterReal(i) {
+  Journey.begin(i,false);
   G.inWarm = false; G.cur = null; G.key = null; G.i = i; drawRoute();
   const s = G.stages[i];
   s.hist.forEach(h => G.seen.add(h)); typeof persist === 'function' && persist();
   $('#hint').textContent = NAV_HINT;
   s.init(); G.cur = s; showAna(s.warm);
-  modal(`<div class="k">第 ${i + 1} 站 · ${s.place}</div><h3>${s.title}</h3>${s.intro}${histHTML(s.hist)}`, [{ t: '進站開工', main: 1 }]);
+  modal(`<div class="k">第 ${i + 1} 站 · ${s.place}</div><h3>${s.title}</h3>${Journey.practiceOnly?'<p>單關練習 · 本關可直接重試，旅程進度不變。</p>'+s.intro.replace('這片晶圓的 D₀ 是用你前六站的表現算出來的。','練習晶圓以前六站各 70 分估算。')+'<details><summary>歷史小卡</summary>'+histHTML(s.hist)+'</details>':s.intro+histHTML(s.hist)}`, [{ t: '進站開工', main: 1 }]);
 }
 // 類比對照小卡：在真正的機台旁邊提醒「這個旋鈕等於剛剛的什麼」
 function showAna(w) {
@@ -369,22 +430,24 @@ function showAna(w) {
   a.innerHTML = `<button id="anaT" aria-expanded="true">類比對照 <span>收起</span></button><div>${w.map.map(([x, y]) => `<p><em>${x}</em>${y}</p>`).join('')}</div>`;
   a.className = 'show';
   $('#anaT').onclick = () => { const c = a.classList.toggle('mini'); $('#anaT').setAttribute('aria-expanded', !c); $('#anaT span').textContent = c ? '展開' : '收起'; };
-  if (innerWidth < 820) a.classList.add('mini');
+  if (Journey.practiceOnly || innerWidth < 820) $('#anaT').click();
   // 一開始展開讓人看一眼，玩一陣子後自動收起，不擋住機台
   clearTimeout(showAna.t); showAna.t = setTimeout(() => { if (a.classList.contains('show') && !a.classList.contains('mini') && !a.dataset.pinned) $('#anaT').click(); }, 12000);
   $('#anaT').addEventListener('click', e => { if (e.isTrusted) a.dataset.pinned = 1; });
 }
 function hideAna() { const a = $('#ana'); a.className = ''; delete a.dataset.pinned; clearTimeout(showAna.t); }
 function finish(score, rows, why, extraHist) {
+  if(!Journey.accept(false))return;
   score = clamp(score, 0, 1);
   G.scores[G.i] = score; G.details[G.i] = rows; G.best = G.best || []; G.best[G.i] = Math.max(G.best[G.i] || 0, score); typeof persist === 'function' && persist(); drawRoute(); G.key = null;
+  const saved=Journey.record(false,score);
   beep(score > 0.7 ? 880 : 440, 0.18, 'triangle');
   const s = G.stages[G.i], last = G.i === G.stages.length - 1;
   const grade = score >= .9 ? '可以直接送下一站' : score >= .7 ? '合格，有點小瑕疵' : score >= .45 ? '勉強放行，缺陷會吃掉良率' : '問題很多，不過還是得往下送';
   modal(`<div class="k">第 ${G.i + 1} 站結果 · ${s.name}</div><div class="score"><b>${Math.round(score * 100)}</b><span>${grade}</span></div>
     <div class="bars">${rows.map(([t, v]) => `<div><span>${t}</span><i style="width:${Math.round(clamp(v, 0, 1) * 100)}%"></i><em>${Math.round(clamp(v, 0, 1) * 100)}</em></div>`).join('')}</div>
-    <div class="why"><p><strong style="color:var(--ink)">原理</strong></p>${why}</div>${extraHist ? histHTML(extraHist) : ''}${storyTease(G.i)}`,
-    [{ t: '重做這站', f: () => startStage(G.i) }, ...storyBtn(G.i), { t: last ? '看最終結果' : '送往下一站', main: 1, f: () => last ? G.end() : startStage(G.i + 1) }]);
+    ${saved}<details><summary>看看原理和故事</summary><div class="why"><p><strong style="color:var(--ink)">原理</strong></p>${why}</div>${extraHist ? histHTML(extraHist) : ''}${storyTease(G.i)}</details>`,
+    Journey.practiceOnly ? [...Journey.practiceBtns(G.i,false),...storyBtn(G.i)] : [{ t: '重做這站', f: () => startStage(G.i) }, ...storyBtn(G.i), { t: last ? '看最終結果' : '送往下一站', main: 1, f: () => last ? G.end() : startStage(G.i + 1) }]);
 }
 function showArchive() {
   const all = [...G.seen].sort((a, b) => parseInt(a[0]) - parseInt(b[0]));
@@ -505,9 +568,9 @@ G.stages.push({
         if (S.L - S.bodyStart > 40) S.errs.push(Math.abs(S.r * 2 - target * 2));
         if (Math.abs(dr) > 16) { S.loss += dt; if (S.loss > 0.5) { S.disl = Math.min(100, S.disl + 20); S.loss = 0; toast('直徑劇烈變動，產生新的差排'); beep(240, .2, 'square'); } }
         if (S.L - S.bodyStart >= bodyLen) { S.phase = 'tail'; task(); toast('等徑完成，開始收尾'); }
-      } else if (S.phase === 'tail' && S.r < 3) { S.done = true; setTimeout(end, 900); }
+      } else if (S.phase === 'tail' && S.r < 3) { S.done = true; laterRound(end, 900); }
       if (S.r > 25) S.grown = true;
-      if (S.grown && S.phase !== 'tail' && S.r < 2.2) { S.done = true; S.broke = true; setTimeout(end, 300); }
+      if (S.grown && S.phase !== 'tail' && S.r < 2.2) { S.done = true; S.broke = true; laterRound(end, 300); }
       const last = S.prof[S.prof.length - 1];
       if (S.L - last[1] > 2.5) S.prof.push([S.r, S.L]);
       if (S.hist.length === 0 || S.L - S.hist[S.hist.length - 1][0] > 2) S.hist.push([S.L, S.r * 2, S.phase]);
@@ -655,7 +718,7 @@ G.stages.push({
       const qual = S.wet === (r.need === 'wet') ? 1 : r.need === 'dry' ? 0.45 : 1;
       res.push({ acc, qual, xn, r, wet: S.wet, T: S.T, t: S.t });
       toast(`橢圓偏光儀量測：${xn.toFixed(0)} nm（目標 ${r.target}）`, 3200);
-      setTimeout(() => { ri++; if (ri < rounds.length) { setupRound(); } else end(); }, 2600);
+      laterRound(() => { ri++; if (ri < rounds.length) { setupRound(); } else end(); }, 2600);
     }
     setupRound();
     let tt = 0;
@@ -861,7 +924,8 @@ G.stages.push({
     // 對焦小遊戲
     let F = null;
     function expose() {
-      if (S.phase === 'focus') { shoot(); return; }
+      if (S.phase === 'done') return;
+      if (S.phase === 'focus') { if (Number.isFinite(F?.pos)) shoot(); return; }
       const j = S.j;
       if (j.img.C < 0.3) { S.fails++; beep(200, .25, 'square'); toast('只有 0 級光進到鏡頭：晶圓上一片均勻的亮光，圖案完全消失', 3200); return; }
       if (j.k1 < S.r.k1) { S.fails++; beep(200, .25, 'square'); toast(`k₁ = ${j.k1.toFixed(2)}，低於 ${S.r.y} 年製程能控制的 ${S.r.k1}，線寬變異太大`, 3200); return; }
@@ -876,8 +940,8 @@ G.stages.push({
       const p = F.pos;
       if (Math.abs(p) <= F.w) {
         F.left--; beep(990, .08); toast(F.left ? '曝光成功，換第二張光罩並對準' : '曝光完成'); flash = 1;
-        if (!F.left) { S.phase = 'done'; const sc = clamp(0.55 + 0.45 * S.min / S.j.cost - 0.12 * S.fails - 0.07 * S.miss, 0.1, 1); res.push({ sc, r: S.r, tool: S.tool, pat: S.pat, oai: S.oai, NA: S.NA, cost: S.j.cost, min: S.min }); setTimeout(next, 1300); }
-        else $('#lGo').textContent = `對焦並曝光（剩 ${F.left} 次）`;
+        if (!F.left) { S.phase = 'done'; $('#lGo').disabled = true; const sc = clamp(0.55 + 0.45 * S.min / S.j.cost - 0.12 * S.fails - 0.07 * S.miss, 0.1, 1); res.push({ sc, r: S.r, tool: S.tool, pat: S.pat, oai: S.oai, NA: S.NA, cost: S.j.cost, min: S.min }); laterRound(next, 1300); }
+        else { F.pos = null; $('#lGo').textContent = `對焦並曝光（剩 ${F.left} 次）`; }
       } else { S.miss++; beep(180, .2, 'sawtooth'); toast('失焦！影像糊掉了，重新曝光'); }
     }
     function next() { ri++; if (ri < ROUNDS.length) setupRound(); else end(); }
@@ -1034,7 +1098,7 @@ G.stages.push({
       const over = g.b / (1.06 * g.h) - 1;
       res.push({ cd, clear, dmg, lost, punch, botCD, over, wet: S.wet, bias: S.bias, r, resid });
       toast(lost ? '線條被掏空，光阻剝落了！' : punch ? `挖穿了${r.under}！` : resid > 0.02 ? '還有地方沒蝕穿，留下殘留' : `底部線寬 ${botCD.toFixed(r.W < 1 ? 3 : 2)} µm`, 3000);
-      setTimeout(() => { ri++; if (ri < ROUNDS.length) setup(); else end(); }, 2600);
+      laterRound(() => { ri++; if (ri < ROUNDS.length) setup(); else end(); }, 2600);
     }
     setup();
     let rb = 0;
@@ -1211,7 +1275,7 @@ G.stages.push({
       res.push({ sc, fit, dose, typeOK, act, xj: b.xj, st: { ...S }, ch: S.tilt === 0 });
       const msg = !typeOK ? '硼是 p 型，打進 p 型基板做不出 pn 接面' : !act ? '沒退火，摻雜原子卡在晶格縫隙裡，晶格也被撞亂了，幾乎不導電' : `接面深度 ${b.xj.toFixed(0)} nm（目標 ${r.xj[0]}–${r.xj[1]}）`;
       toast(msg, 3400);
-      setTimeout(() => { ri++; if (ri < ROUNDS.length) setup(); else end(); }, 3000);
+      laterRound(() => { ri++; if (ri < ROUNDS.length) setup(); else end(); }, 3000);
     }
     setup();
     const tmp = new THREE.Vector3();
@@ -1369,7 +1433,7 @@ G.stages.push({
       const lost = m.cuThick < 0.12;
       const score = lost ? 0.15 : 0.4 * sRes + 0.25 * sDish + 0.2 * sEro + 0.15 * sScr;
       toast(short ? '還有殘銅，相鄰導線會短路' : lost ? '磨過頭了，細導線的銅快被磨光' : `完成：凹陷 ${(m.dish * 1000).toFixed(0)} nm、侵蝕 ${(m.ero * 1000).toFixed(0)} nm`, 3000);
-      setTimeout(() => finish(score, [['無殘銅', sRes], ['寬線凹陷', sDish], ['密集區侵蝕', sEro], ['無刮傷', sScr]],
+      laterRound(() => finish(score, [['無殘銅', sRes], ['寬線凹陷', sDish], ['密集區侵蝕', sEro], ['無刮傷', sScr]],
         `<p>研磨 ${S.t.toFixed(1)} 秒，下壓力 ${S.P.toFixed(1)} psi、轉速 ${S.rpm} rpm。碟形凹陷 ${(m.dish * 1000).toFixed(0)} nm，侵蝕 ${(m.ero * 1000).toFixed(0)} nm，細導線剩下 ${(m.cuThick * 1000).toFixed(0)} nm 厚的銅（原本 300 nm）。${S.scr ? `壓力過大，造成 ${S.scr} 道刮傷。` : ''}</p>
         <p>磨墊是有彈性的：圖案比磨墊能「跨過」的距離（平坦化長度，約幾 µm 到幾 mm）還寬的話，磨墊就會壓進去。所以設計規則會要求金屬密度要均勻，空曠的地方要補上不接電的假圖案（dummy fill），讓研磨更平均。</p>
         <p>要磨得這麼平，是因為先進微影的焦深只剩一百奈米上下，表面高低差一大，曝光就會失焦。</p>`,
@@ -1479,7 +1543,7 @@ G.stages.push({
     }
     function panel() {
       side.innerHTML = `<div class="st">第 7 站 · 測試廠</div><h2>針測與良率</h2>
-        <div class="task">你的晶圓缺陷密度 <b>D₀ = ${D0.toFixed(3)} /cm²</b>。要做一顆 800 mm² 的 AI 加速器，選一個切法，讓每片晶圓賣到最多錢。小晶片要多一道先進封裝（良率 97%），效能也會打一點折扣。</div>
+        <div class="task">${Journey.practiceOnly?"練習晶圓（前六站各 70 分）":"本批晶圓"}缺陷密度 <b>D₀ = ${D0.toFixed(3)} /cm²</b>。要做一顆 800 mm² 的 AI 加速器，選一個切法，讓每片晶圓賣到最多錢。小晶片要多一道先進封裝（良率 97%），效能也會打一點折扣。</div>
         <div class="bars">${names.map((n, i) => `<div><span>${n}</span><i style="width:${Math.min(100, contrib[i] / 0.12 * 100)}%;background:var(--bad)"></i><em>${contrib[i].toFixed(3)}</em></div>`).join('')}</div>
         <p style="font-size:13px;color:var(--mute);margin-top:0">紅條是各站貢獻的缺陷密度（基線 0.04 再加上這些）</p>
         <div class="ctl"><label>產品切法</label>${seg('tO', OPTS.map(o => [o.id, `${o.n}<br><small>${o.d}</small>`]), S.opt.id)}</div>
@@ -1501,7 +1565,7 @@ G.stages.push({
           if (S.k % 6 === 0) beep(p.good ? 1200 : 300, 0.02, 'square', 0.02);
         }
         dies.instanceColor.needsUpdate = true;
-        if (S.k >= list.length) { S.phase = 'done'; setTimeout(end, 900); }
+        if (S.k >= list.length) { S.phase = 'done'; laterRound(end, 900); }
       } else probe.position.y = Math.sin(performance.now() / 500) * 0.1;
     };
     const end = () => {
@@ -1579,7 +1643,7 @@ G.stages.push({
     // ── 面板一：回焊 ──
     function panelA() {
       side.innerHTML = `<div class="st">第 8 站 · 封裝廠</div><h2>回焊爐</h2>
-        <div class="task">晶粒放歪了一點，沒關係，錫熔化後會自己對正。用爐溫設定把板子的溫度帶過這條曲線：升溫不超過 <b>3°C/秒</b>，150～200°C 待 <b>60～120 秒</b>，超過 217°C 的時間 <b>60～150 秒</b>，最高溫 <b>235～250°C</b>，不要超過 260°C。</div>
+        <div class="task">${Journey.practiceOnly?"練習材料是":"這批沿用第 7 站的"}<b>${f.n}</b>。${G.final?"針測得到 "+G.final.goodN+" 顆良品，來自同一批 "+G.final.total+" 顆晶粒。":""}晶粒放歪了一點，沒關係，錫熔化後會自己對正。用爐溫設定把板子的溫度帶過這條曲線：升溫不超過 <b>3°C/秒</b>，150～200°C 待 <b>60～120 秒</b>，超過 217°C 的時間 <b>60～150 秒</b>，最高溫 <b>235～250°C</b>，不要超過 260°C。</div>
         ${sl('rSet', '爐溫設定', 25, 300, 1, 25, '°C')}
         <canvas class="ch" id="rC"></canvas>
         ${readouts([['rT', '板子溫度'], ['rR', '升溫速度'], ['rS', '150～200°C 時間'], ['rL', '217°C 以上時間']])}
@@ -1620,7 +1684,7 @@ G.stages.push({
     const valOf = p => (lifeCorner(p) >= 1000 ? 1 : 0.15) * bw(p) / COST[p];
     function panelB() {
       side.innerHTML = `<div class="st">第 8 站 · 封裝廠</div><h2>撐過冷熱</h2>
-        <div class="task">你在第 7 站選的是<b>${f.n}</b>，每顆晶粒邊長約 ${side_mm.toFixed(0)} mm。封裝要通過 −40～125°C 的冷熱循環，<b>1,000 次</b>內不能有錫球裂開。${f.k > 1 ? '小晶片之間要拉上千條很密的線，有機基板的線寬做不到那麼細，傳輸頻寬會打折。' : ''}選一種封裝方式。</div>
+        <div class="task">${Journey.practiceOnly?"練習材料是":"這批在第 7 站選的是"}<b>${f.n}</b>，每顆晶粒邊長約 ${side_mm.toFixed(0)} mm。封裝要通過 −40～125°C 的冷熱循環，<b>1,000 次</b>內不能有錫球裂開。${f.k > 1 ? '小晶片之間要拉上千條很密的線，有機基板的線寬做不到那麼細，傳輸頻寬會打折。' : ''}選一種封裝方式。</div>
         <div class="ctl"><label>封裝方式</label>${seg('pP', PK, S.pkg)}</div>
         ${readouts([['pG', '角落錫球剪應變'], ['pN', '預估壽命（次）'], ['pB', '頻寬'], ['pC', '相對成本']])}
         <button class="go" id="pGo">開始冷熱循環</button>
@@ -1680,7 +1744,7 @@ G.stages.push({
         S.fails.forEach((n, k) => { if (n <= S.cyc && !S.fails[k + 'd']) { S.fails[k + 'd'] = 1; bumps.setColorAt(k, cBad); changed = 1; } });
         if (changed) { bumps.instanceColor.needsUpdate = true; beep(220, 0.04, 'sawtooth', 0.03); }
         setT('pN', Math.round(S.cyc).toLocaleString() + ' 次');
-        if (S.cyc >= 3000 || S.fails.filter((n, k) => S.fails[k + 'd']).length > 12) { S.ph = 'end'; sub.scale.set(1, 1, 1); layBumps(); setTimeout(endB, 900); }
+        if (S.cyc >= 3000 || S.fails.filter((n, k) => S.fails[k + 'd']).length > 12) { S.ph = 'end'; sub.scale.set(1, 1, 1); layBumps(); laterRound(endB, 900); }
       } else if (S.ph === 'ready') {
         chip.position.y = H0 + 0.13 + Math.sin(t * 2) * 0.01;
       }
@@ -1710,7 +1774,7 @@ G.stages.push({
         if (S.align > 0.9) msgs.push('錫一熔化，晶粒就被表面張力拉回焊墊正上方，錫球也塌成固定高度。');
       }
       toast(msgs[0] || '曲線漂亮。', 3600); S.msgA = msgs;
-      setTimeout(() => { S.ph = 'pick'; panelB(); snapOrb({ x: 0, y: 0, z: 0, r: 9, th: 0.25, ph: 1.15, min: 5, max: 20 }); }, 1400);
+      laterRound(() => { S.ph = 'pick'; panelB(); snapOrb({ x: 0, y: 0, z: 0, r: 9, th: 0.25, ph: 1.15, min: 5, max: 20 }); }, 1400);
       S.ph = 'wait';
     }
     function endB() {
@@ -1815,7 +1879,7 @@ G.stages[0].warm = {
       S.done = true; G.key = null;
       const fit = S.tot ? S.ok / S.tot : 0, neck = S.neckOK ? 1 : 0;
       const sc = S.broke ? fit * 0.3 : 0.25 * neck + 0.75 * fit;
-      setTimeout(() => warmDone(sc, why || `貼合程度 ${Math.round(fit * 100)}%${neck ? '，細頸也拉得夠細。' : '，不過開頭的細頸不夠細。'}`), 700);
+      laterRound(() => warmDone(sc, why || `貼合程度 ${Math.round(fit * 100)}%${neck ? '，細頸也拉得夠細。' : '，不過開頭的細頸不夠細。'}`), 700);
     };
     this.update = (dt, t) => {
       if (S.done) return;
@@ -1910,7 +1974,7 @@ G.stages[1].warm = {
       flash = 1; next();
     }
     let flash = 0;
-    const next = () => setTimeout(() => { ri++; if (ri < rounds.length) setup(); else { const avg = res.reduce((a, b) => a + b, 0) / rounds.length; warmDone(avg, `三張照片平均準確度 ${Math.round(avg * 100)}%。`); } }, 1300);
+    const next = () => laterRound(() => { ri++; if (ri < rounds.length) setup(); else { const avg = res.reduce((a, b) => a + b, 0) / rounds.length; warmDone(avg, `三張照片平均準確度 ${Math.round(avg * 100)}%。`); } }, 1300);
     $('#wShot').onclick = shoot;
     G.ptr = { down: shoot };
     G.key = (e, d) => { if (d && e.code === 'Space') { e.preventDefault(); shoot(); } };
@@ -2066,16 +2130,16 @@ G.stages[2].warm = {
       S.phase = 'reveal'; boardLab.hidden = true; S.peel = 0;
       const C = contrastOf(noz[2], NA, two ? 2 * ROUNDS[ri].p : ROUNDS[ri].p), ok = C >= 0.3;
       draw();
-      setTimeout(() => {
+      laterRound(() => {
         const mc = minCost(ROUNDS[ri].p), cost = costOf(noz, two);
         if (ok) {
           const sc = (0.55 + 0.45 * mc / cost) * Math.pow(0.85, S.fails); res.push(sc);
           beep(880, 0.15); toast(cost === mc ? '條紋很清楚，花的錢也最少' : `條紋清楚。其實 $${mc} 就做得到`, 2600);
-          setTimeout(() => { ri++; if (ri < ROUNDS.length) setup(); else { const a = res.reduce((x, y) => x + y, 0) / ROUNDS.length; warmDone(a, `四張工單平均 ${Math.round(a * 100)} 分。最後那張一定要拆成兩張模板才噴得出來。`); } }, 2400);
+          laterRound(() => { ri++; if (ri < ROUNDS.length) setup(); else { const a = res.reduce((x, y) => x + y, 0) / ROUNDS.length; warmDone(a, `四張工單平均 ${Math.round(a * 100)} 分。最後那張一定要拆成兩張模板才噴得出來。`); } }, 2400);
         } else {
           S.fails++; beep(260, 0.25, 'sawtooth');
           toast(C < 0.1 ? '糊成一片，完全看不出條紋。噴嘴太粗或離太遠' : '條紋斷斷續續，對比不夠', 2600);
-          setTimeout(() => { S.phase = 'spray'; reset(); }, 2600);
+          laterRound(() => { S.phase = 'spray'; reset(); }, 2600);
         }
       }, 1100);
     }
@@ -2233,7 +2297,7 @@ G.stages[3].warm = {
       const msg = clear < 0.6 ? '紅沙還沒挖穿' : S.under > S.r.w ? '木板底下被掏空太多，坑比縫寬很多' : S.clayD > 3 ? '挖太深，黏土被挖壞了' : '坑挖得剛好';
       res.push(sc); msgs.push(`${S.r.y}：${msg}`);
       beep(sc > 0.7 ? 880 : 330, 0.15); toast(`${msg}（${Math.round(sc * 100)} 分）`, 2400);
-      setTimeout(() => { ri++; if (ri < ROUNDS.length) setup(); else { const a = res.reduce((x, y) => x + y, 0) / ROUNDS.length; warmDone(a, msgs.join('；') + '。' + (a > 0.8 ? '' : '寬縫用水沒關係，窄縫要用噴砂，看到砂花變褐色再多打一下就停。')); } }, 2500);
+      laterRound(() => { ri++; if (ri < ROUNDS.length) setup(); else { const a = res.reduce((x, y) => x + y, 0) / ROUNDS.length; warmDone(a, msgs.join('；') + '。' + (a > 0.8 ? '' : '寬縫用水沒關係，窄縫要用噴砂，看到砂花變褐色再多打一下就停。')); } }, 2500);
     }
     setup();
     let acc = 0;
@@ -2375,7 +2439,7 @@ G.stages[4].warm = {
       const sc = Math.min(1, frac / 0.6) * act; res.push(sc);
       toast(`${Math.round(frac * 100)}% 的球停在深度帶裡${bake ? '' : '，但沒搖桌子，球都沒落進格子'}`, 2600);
       beep(sc > 0.7 ? 880 : 330, 0.15);
-      setTimeout(() => { ri++; if (ri < ROUNDS.length) setup(); else { const a = res.reduce((x, y) => x + y, 0) / ROUNDS.length; warmDone(a, a > 0.7 ? '深的用輕球大力丟，淺的用重球輕輕丟，兩次都斜著丟，最後輕搖一下。' : '正對走道丟，會有球一路滾到底。淺的那一關要用重球、小力，輕搖就好。'); } }, 2800);
+      laterRound(() => { ri++; if (ri < ROUNDS.length) setup(); else { const a = res.reduce((x, y) => x + y, 0) / ROUNDS.length; warmDone(a, a > 0.7 ? '深的用輕球大力丟，淺的用重球輕輕丟，兩次都斜著丟，最後輕搖一下。' : '正對走道丟，會有球一路滾到底。淺的那一關要用重球、小力，輕搖就好。'); } }, 2800);
     }
     setup();
     this.update = (dt, t) => {
@@ -2632,7 +2696,7 @@ G.stages[6].warm = {
       const sc = exp / best; res.push(sc);
       beep(sc > 0.95 ? 880 : 440, 0.15);
       toast(`${S.hair.length} 根頭髮，${ps.length - good} 塊不能賣。${bestK === opt ? '這個頭髮量，這樣切最划算' : `平均來說，切${OPT[bestK].n}會更划算`}`, 3200);
-      setTimeout(() => { ri++; if (ri < ROUNDS.length) setup(); else { const a = res.reduce((x, y) => x + y, 0) / ROUNDS.length; warmDone(a, '頭髮少就切大塊。頭髮一多，大塊幾乎每塊都會中，切小塊再拼起來反而賣得多。'); } }, 3600);
+      laterRound(() => { ri++; if (ri < ROUNDS.length) setup(); else { const a = res.reduce((x, y) => x + y, 0) / ROUNDS.length; warmDone(a, '頭髮少就切大塊。頭髮一多，大塊幾乎每塊都會中，切小塊再拼起來反而賣得多。'); } }, 3600);
     }
     setup();
     this.update = (dt, t) => {
@@ -2712,11 +2776,11 @@ G.stages[7].warm = {
     $('#wGo').onclick = () => {
       if (S.ph !== 'play') return;
       if (gap() >= GAP) { S.ph = 'open'; S.spin = 0; beep(880, 0.15, 'triangle'); toast(`蓋子撐開了 ${gap().toFixed(0)} µm，轉開了！`, 2200); }
-      else { S.fail++; beep(160, 0.2, 'sawtooth'); lid.rotation.y = 0.04; setTimeout(() => lid.rotation.y = 0, 120); toast(gap() < 2 ? '紋風不動。' : `還差一點，現在只撐開 ${Math.max(0, gap()).toFixed(0)} µm。`, 1800); }
+      else { S.fail++; beep(160, 0.2, 'sawtooth'); lid.rotation.y = 0.04; laterRound(() => lid.rotation.y = 0, 120); toast(gap() < 2 ? '紋風不動。' : `還差一點，現在只撐開 ${Math.max(0, gap()).toFixed(0)} µm。`, 1800); }
     };
     function next(sc, why) {
       res.push(sc);
-      setTimeout(() => { ji++; if (ji < JARS.length) setup(); else warmDone(res.reduce((a, b) => a + b, 0) / JARS.length, why); }, 2400);
+      laterRound(() => { ji++; if (ji < JARS.length) setup(); else warmDone(res.reduce((a, b) => a + b, 0) / JARS.length, why); }, 2400);
     }
     setup();
     this.update = (dt, t) => {
@@ -2728,7 +2792,7 @@ G.stages[7].warm = {
           S.Tg += (water - S.Tg) * Math.min(1, dt / 7); S.Tl += (water - S.Tl) * Math.min(1, dt / 10);
           // 熱衝擊：水和玻璃溫差太大
           const dT = water - S.Tg; if (dT > 55) S.stress += (dT - 55) * dt * 0.06; else S.stress = Math.max(0, S.stress - dt * 0.3);
-          if (S.stress > 1) { S.ph = 'crack'; crack.visible = true; beep(1400, 0.05, 'square'); setTimeout(() => beep(900, 0.08, 'square'), 60); toast('啪！滾燙的水沖在冷玻璃上，瓶身裂了。', 2600); next(0, '金屬蓋薄、膨脹得多，熱水只淋蓋子就夠了。淋到玻璃，它也跟著脹大，間隙反而變小；冰過的玻璃碰到滾水還會裂。'); }
+          if (S.stress > 1) { S.ph = 'crack'; crack.visible = true; beep(1400, 0.05, 'square'); laterRound(() => beep(900, 0.08, 'square'), 60); toast('啪！滾燙的水沖在冷玻璃上，瓶身裂了。', 2600); next(0, '金屬蓋薄、膨脹得多，熱水只淋蓋子就夠了。淋到玻璃，它也跟著脹大，間隙反而變小；冰過的玻璃碰到滾水還會裂。'); }
         }
         S.Tl += (22 - S.Tl) * dt / 25; S.Tg += (22 - S.Tg) * dt / 90;
         // 熱也會慢慢傳進玻璃
@@ -3523,6 +3587,346 @@ story({
 });
 
 </script>
+<script>window.SAVE_KEY = 'fab';</script>
+<script>
+// Preserve v1 personal bests, timelines and characters. The campaign has its own checkpoint.
+const SAVE = {key: window.SAVE_KEY+'-progress-v1'}
+G.best=[];G.warm=[]
+function progressData(){
+ return {v:1,best:G.best.map(v=>v==null?null:Math.round(v*1000)/1000),warm:G.warm.map(v=>v==null?null:Math.round(v*1000)/1000),met:[...STORY.met],seen:[...G.seen].map(h=>h[0]+'|'+h[1])}
+}
+function mergeProgress(d) {
+  if (!d || typeof d !== 'object') return false;
+  let changed = false;
+  (Array.isArray(d.best) ? d.best : []).forEach((v, i) => {
+    if (Number.isFinite(v) && i < G.stages.length && (G.best[i] == null || v > G.best[i])) { G.best[i] = Math.max(0, Math.min(1, v)); changed = true; }
+  });
+  (Array.isArray(d.met) ? d.met : []).forEach(id => { if (STORY.list.some(x => x.id === id) && !STORY.met.has(id)) { STORY.met.add(id); changed = true; } });
+  if(Array.isArray(d.warm))d.warm.slice(0,G.stages.length).forEach((v,i)=>{if(Number.isFinite(v)&&v>=0&&v<=1&&(G.warm[i]==null||v>G.warm[i])){G.warm[i]=v;changed=true}})
+  const all = G.stages.flatMap(s => s.hist || []);
+  (Array.isArray(d.seen) ? d.seen : []).forEach(k => { const h = all.find(h => h[0] + '|' + h[1] === k); if (h && !G.seen.has(h)) { G.seen.add(h); changed = true; } });
+  return changed;
+}
+
+function loadProgress(){try{return JSON.parse(localStorage.getItem(SAVE.key)||'null')}catch{return null}}
+function persist(replace=false){
+ if(replace!==true)mergeProgress(loadProgress())
+ try{
+   const data=JSON.stringify(progressData())
+   localStorage.setItem(SAVE.key,data)
+   if(localStorage.getItem(SAVE.key)!==data)throw Error('storage')
+   Journey.saved(true)
+   return true
+ }catch{Journey.saved(false);return false}
+}
+function resetProgress(){
+  G.best=[];G.scores=[];STORY.met.clear();G.seen.clear()
+  const ok=Journey.reset()&&persist(true)
+  title()
+  toast(ok?'這款遊戲的紀錄已清除':'無法完成清除，請確認瀏覽器的儲存權限。')
+}
+mergeProgress(loadProgress())
+
+</script>
+<script>
+// Both 3D games run in their own document. A campaign checkpoint is independent
+// of stage practice, recent play and the original v1 best scores / collection.
+const Journey = (() => {
+  const id = window.SAVE_KEY, fab = id==='fab', count = fab ? 8 : 7, noun=fab?'站':'章'
+  const prefix=id+'-journey-v2', historyKey=id+'-practice-v1'
+  const owner=window.frameElement?.hasAttribute('data-slot') ? window.frameElement : null
+  let individual=false, ticket=0, settled=true, timers=new Set(), checkpoint=null, historyData={}, saveIssue=false
+  const choices={
+   mono:{id:'mono',n:'單一大晶片',A:8,k:1},
+   c2:{id:'c2',n:'2 顆小晶片',A:4,k:2},
+   c4:{id:'c4',n:'4 顆小晶片',A:2,k:4}
+  }
+  const scoreOk=x=>Number.isFinite(x)&&x>=0&&x<=1
+  const integer=x=>Number.isSafeInteger(x)&&x>=0&&x<=100000
+  function read(key){
+   try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}
+  }
+  function write(key,data){
+   try{
+     const serialized=JSON.stringify(data)
+     localStorage.setItem(key,serialized)
+     return localStorage.getItem(key)===serialized
+   }catch{return false}
+  }
+  const hint=c=>!c?'尚無已保存的旅程':c.next===count?'已保存完整旅程':'已保存至第 '+c.next+' '+noun+'，下次從第 '+(c.next+1)+' '+noun+' 開始'
+  const warning=()=>{
+    const box=$('#journey-alert')
+    if(!box)return
+    box.hidden=false
+    box.textContent='這次未能保存。'+hint(checkpoint)+'。'
+  }
+  function parseCheckpoint(raw){
+    if(raw?.v!==2||raw.id!==id||!integer(raw.next)||raw.next===0||raw.next>count||
+      !Array.isArray(raw.scores)||raw.scores.length!==raw.next||!raw.scores.every(scoreOk))return null
+    const c={v:2,id,next:raw.next,scores:[...raw.scores]}
+    if(fab&&raw.next>=7){
+      const f=raw.final
+      if(!f||!Object.hasOwn(choices,f.opt?.id)||!integer(f.goodN)||!integer(f.total)||f.total===0||
+      f.goodN>f.total||!Number.isFinite(f.prod)||f.prod<0||f.prod>f.total||!scoreOk(f.Y)||!scoreOk(f.D0))return null
+      const D0=.04+c.scores.slice(0,6).reduce((a,s)=>a+.12*(1-s),0)
+      const opt=choices[f.opt.id]
+      if(Math.abs(f.D0-D0)>1e-7||Math.abs(f.Y-f.goodN/f.total)>1e-7||
+        Math.abs(f.prod-Math.floor(f.goodN/opt.k)*(opt.k>1?.97:1))>1e-7)return null
+      c.final={opt:{...opt},D0:f.D0,goodN:f.goodN,total:f.total,prod:f.prod,Y:f.Y}
+    }
+    if(fab&&raw.next===count){
+      const p=raw.pkg
+      if(typeof p?.ok!=='boolean'||!['si','bare','uf'].includes(p.pkg)||
+        !Number.isFinite(p.first)||p.first<0||p.first>1e9||p.ok!==(p.first>=1000))return null
+      c.pkg={ok:p.ok,first:p.first,pkg:p.pkg}
+    }
+    return c
+  }
+  // Project the label anchors into the view and keep complete lines of text.
+  // Try the nearest free row first, without moving the actual 3D click target.
+  function layoutLabels(labels,camera,v){
+    const w=view.clientWidth,h=view.clientHeight
+    if(!w||!h||!labels.length)return
+    camera.updateMatrixWorld()
+    const occupied=[]
+    for(const element of [$('#hint'),$('#ana'),$('#toast')]){
+      if(!element.textContent||element.id==='toast'&&!element.classList.contains('show'))continue
+      const ew=element.offsetWidth,eh=element.offsetHeight
+      if(!ew||!eh)continue
+      const x=element.id==='toast'?(w-ew)/2:element.offsetLeft,y=element.offsetTop
+      occupied.push([x,y,x+ew,y+eh])
+    }
+    const spots=[]
+    for(const L of labels){
+      if(L.obj.isVector3)v.copy(L.obj);else L.obj.getWorldPosition(v)
+      v.add(L.off).project(camera)
+      const vis=v.z<1&&v.z>=-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1&&!L.hidden
+      L.el.style.display=vis?'':'none'
+      if(!vis)continue
+      if(L.hwT!==L.el.textContent||L.viewW!==w){
+        L.hwT=L.el.textContent;L.viewW=w
+        L.hw=L.el.offsetWidth/2;L.hh=L.el.offsetHeight/2
+      }
+      const a=L.hw,b=L.hh
+      const x=clamp((v.x+1)*w/2,a+5,w-a-5),y=clamp((1-v.y)*h/2,b+5,h-b-5)
+      const valid=(px,py)=>px>=a+4&&px<=w-a-4&&py>=b+4&&py<=h-b-4&&
+        !occupied.some(([x1,y1,x2,y2])=>px+a>x1-3&&px-a<x2+3&&py+b>y1-3&&py-b<y2+3)
+      let best=valid(x,y)?[x,y]:null,dist=Infinity
+      if(!best)for(const [x1,y1,x2,y2] of occupied){
+        for(const [px,py] of [[x,y1-b-4],[x,y2+b+4],[x1-a-4,y],[x2+a+4,y]]){
+          const d=(px-x)**2+(py-y)**2
+          if(d<dist&&valid(px,py)){best=[px,py];dist=d}
+        }
+      }
+      if(best)occupied.push([best[0]-a,best[1]-b,best[0]+a,best[1]+b])
+      spots.push([L.el,best])
+    }
+    for(const [el,p] of spots){
+      el.style.visibility=p?'':'hidden'
+      if(p){el.style.left=Math.round(p[0])+'px';el.style.top=Math.round(p[1])+'px'}
+    }
+  }
+  function clearTimers(){
+    ticket++
+    side.inert=false;view.inert=false
+    for(const t of timers)clearTimeout(t)
+    timers.clear()
+    G.key=null;G.ptr=null;G.cur=null;settled=true
+    hideAna()
+    clearTimeout(toastT)
+    $('#toast').classList.remove('show')
+  }
+  function later(fn,delay=0,...args){
+    const round=ticket
+    const schedule=ms=>{
+      const t=setTimeout(()=>{
+        timers.delete(t)
+        if(ticket!==round||settled)return
+        if(STORY.on||$('#modal').classList.contains('show'))return schedule(90)
+        fn(...args)
+      },ms)
+      timers.add(t)
+      return t
+    }
+    return schedule(delay)
+  }
+  // One accepted order per hand-off. Keep the submitted board visible while
+  // the feedback is on screen. A new attempt cancels this hand-off entirely.
+  function advance(button,fn,delay){
+    button.disabled=true
+    side.inert=true;view.inert=true
+    later(()=>{
+      side.inert=false;view.inert=false
+      button.disabled=false
+      fn()
+    },delay)
+  }
+  const slot=(index,warm)=>(warm?'warm-':'main-')+(index+1)
+  function publish(route){
+    if(owner){
+      owner.dispatchEvent(new CustomEvent('arcade-journey',{detail:{slot:id+(route?'/'+route:'')}}))
+    }else if(location.hash||route){
+      try{history.replaceState(null,'',location.pathname+location.search+(route?'#'+route:''))}catch{}
+    }
+  }
+  function begin(index,warm){
+    clearTimers()
+    settled=false
+    const key=slot(index,warm)
+    document.body.dataset.run=individual?'practice':'journey'
+    document.body.dataset.level=key
+    document.body.dataset.state='intro'
+    $('#modal').classList.remove('show')
+    side.scrollTop=0
+    publish(individual?key:'')
+  }
+  function accept(warm){
+    if(settled||!!G.inWarm!==warm||G.i<0||G.i>=count)return false
+    settled=true
+    document.body.dataset.state='complete'
+    for(const t of timers)clearTimeout(t)
+    timers.clear()
+    G.key=null;G.ptr=null
+    return true
+  }
+  function readPractice(){
+    const raw=read(historyKey)
+    const result={v:1,records:{}}
+    if(!raw||raw.v!==1)return result
+    for(let i=0;i<count;i++)for(const warm of [true,false]){
+      const key=slot(i,warm), r=raw.records?.[key]
+      if(scoreOk(r?.best)&&scoreOk(r?.score)&&integer(r?.plays)){
+        result.records[key]={best:r.best,score:r.score,plays:r.plays}
+        if(raw.last===key)result.last=key
+      }
+    }
+    return result
+  }
+  function record(warm,score){
+    let success=true
+    if(individual){
+      const k=slot(G.i,warm)
+      historyData=readPractice()
+      const r=historyData.records[k]
+      historyData.last=k
+      historyData.records[k]={best:Math.max(r?.best||0,score),score,plays:Math.min(100000,(r?.plays||0)+1)}
+      success=write(historyKey,historyData)
+    }else if(!warm){
+      const next=G.i+1
+      const data=parseCheckpoint({v:2,id,next,scores:G.scores.slice(0,next),final:G.final,pkg:G.pkg})
+      success=!!data&&write(prefix,data)
+      if(success)checkpoint=data
+    }
+    if(!success||saveIssue){
+      warning()
+      return '<p class="run-warning" role="alert">這次未能完整保存。'+hint(checkpoint)+'。</p>'
+    }
+    $('#journey-alert').hidden=true
+    return '<p class="run-good">'+(individual?'單關成績已存入這台裝置。旅程進度不變。':warm?'生活挑戰已記錄。':hint(checkpoint)+'。')+'</p>'
+  }
+  function resetStage(){
+    clearTimers();G.scores=[];G.details=[];G.final=null;G.pkg=null
+    $('#modal').classList.remove('show')
+  }
+  function practice(i,warm){
+    if(!Number.isInteger(i)||i<0||i>=count)return
+    resetStage();individual=true
+    startStage(i,!warm)
+  }
+  function resume(c){
+    resetStage()
+    individual=false
+    if(c){
+      G.scores=c.scores.slice()
+      G.final=c.final?structuredClone(c.final):null
+      G.pkg=c.pkg?{...c.pkg}:null
+    }
+    if(c?.next===count)return G.end()
+    startStage(c?.next||0)
+  }
+  function fresh(){
+    if(checkpoint){
+      modal('<h3>從頭開始這趟旅程？</h3><p>第一個正式關結算後，這台裝置的續玩位置就會換到新旅程。歷來最佳與收藏會保留。</p>',
+        [{t:'取消'},{t:'從頭開始',main:1,f:()=>resume(null)}])
+      return
+    }
+    resume(null)
+  }
+  const head=()=>{resetStage();individual=false;title();publish('')}
+  function choose(){
+    publish('stages')
+    const heading=fab?'從沙子到晶片':'計算工具的演變'
+    const rows=G.stages.map((s,i)=>{
+      const option=warm=>{
+        const key=slot(i,warm),best=(warm?G.warm:G.best)?.[i],latest=historyData.last===key
+        return '<button data-round="'+key+'"><span>'+(warm?s.warm.title:s.name)+'</span><small>'+(latest?'最近玩過 · ':'')+(scoreOk(best)?'最佳 '+Math.round(best*100)+' 分':'未玩')+'</small></button>'
+      }
+      return '<div class="practice-row"><b>'+(i+1)+'</b>'+option(true)+option(false)+'</div>'
+    }).join('')
+    modal('<div class="k">'+heading+'</div><h3>單關練習</h3><p>選一格直接玩，完成後可重試。練習成績和旅程分開保存。</p><div class="practice-grid"><div class="practice-row"><b></b><strong>生活挑戰</strong><strong>正式關卡</strong></div>'+rows+'</div>',
+      [{t:'旅程首頁',main:1,f:head},...(G.i>=0&&!settled?[{t:'回到這一關',f:()=>publish(individual?slot(G.i,!!G.inWarm):'')}]:[])])
+    $('#card').querySelectorAll('[data-round]').forEach(button=>{
+       const [kind,k]=button.dataset.round.split('-')
+       button.onclick=()=>practice(Number(k)-1,kind==='warm')
+    })
+    $('#card').querySelector('[data-round]')?.focus({preventScroll:true})
+    $('#card').scrollTop=0
+  }
+  function showMenu(){
+    if(STORY.on)return
+    if(G.i>=0&&!settled&&document.body.dataset.state==='playing'){
+      modal('<h3>要離開這一關嗎？</h3><p>這一局還沒有結算，之前完成的紀錄會保留。</p>',[{t:'回到這一關',main:1},{t:'離開選關',f:()=>{resetStage();title();choose()}}])
+    }else choose()
+  }
+  function titleTools(){
+    const animation=G.cur;clearTimers();G.cur=animation
+    individual=false
+    historyData=readPractice()
+    checkpoint=parseCheckpoint(read(prefix))
+    document.body.dataset.run='menu'
+    document.body.dataset.state='ready'
+    delete document.body.dataset.level
+    const start=$('#start')
+    start.onclick=fresh
+    start.textContent='從頭開始旅程'
+    const tools=document.createElement('div')
+    tools.className='journey-tools'
+    const chooseLabel='自由選關 · '+count*2+' 個挑戰'
+    tools.innerHTML=(checkpoint?'<button class="go" id="continue">'+(checkpoint.next===count?'回看完成報告':'繼續第 '+(checkpoint.next+1)+' '+noun+' · '+G.stages[checkpoint.next].name)+'</button>':'')+
+      '<button class="go '+(checkpoint?'alt':'')+'" id="rounds">'+chooseLabel+'</button>'
+    if(checkpoint)tools.querySelector('#continue').onclick=()=>resume(checkpoint)
+    tools.querySelector('#rounds').onclick=choose
+    const heading=side.querySelector('h2')
+    heading.after(tools);start.classList.add('alt');tools.append(start)
+    if(saveIssue)warning()
+    side.scrollTop=0
+  }
+  const practiceBtns=(i,warm)=>[
+    {t:'重玩本關',f:()=>practice(i,warm)},
+    {t:warm?'試試正式關':'試試生活挑戰',f:()=>practice(i,!warm)},
+    ...(!fab&&warm&&i===2?[{t:'試試水塔',f:()=>practice(5,true)}]:[]),
+    {t:'回到選關',main:1,f:()=>{head();choose()}}
+  ]
+  function setup(){
+    $('#btnChoose').onclick=showMenu
+    const requested=owner?.dataset.slot?.split('/')[1]||location.hash.slice(1)
+    const match=/^(warm|main)-([1-8])$/.exec(requested)
+    if(match&&+match[2]<=count)practice(+match[2]-1,match[1]==='warm')
+    else if(requested==='stages')choose()
+  }
+  function reset(){
+    checkpoint=null;historyData={v:1,records:{}}
+    G.warm=[];G.pkg=null;G.final=null;G.details=[]
+    try{localStorage.removeItem(prefix);localStorage.removeItem(historyKey);return true}catch{warning();return false}
+  }
+  return {practice,layoutLabels,begin,later,advance,accept,record,head,choose,practiceBtns,titleTools,setup,reset,
+    get practiceOnly(){return individual},
+    saved(ok){saveIssue=!ok;if(!ok)warning()}
+  }
+})()
+const laterRound=Journey.later
+
+</script>
 <script>
 // 標題、結局、主迴圈
 function titleScene() {
@@ -3556,15 +3960,17 @@ function title() {
     ${G.best.some(x => x != null) ? '<p style="margin:14px 0 0;font-size:13px;color:var(--mute)">最佳紀錄</p>' : ''}<div class="bars">${G.stages.map((s, i) => `<div><span>${i + 1}. ${s.name}</span><i style="width:${G.best[i] != null ? G.best[i] * 100 : 0}%"></i><em>${G.best[i] != null ? Math.round(G.best[i] * 100) : '–'}</em></div>`).join('')}</div>
     <button class="go" id="start">${G.scores.some(x => x != null) ? '再跑一批' : '拿起晶圓，開始'}</button>
     <p style="font-size:13px;color:var(--mute)">每站都會給分數，最後換算成良率。每過一站會遇到一位跟那一站有關的人，可以玩一段他的故事，收在右上角的「人物」。歷史事件收在「年表」。</p>`;
-  $('#start').onclick = () => { beep(660, .1); G.scores = []; startStage(0); };
-  if (G.best.some(x => x != null) || STORY.met.size || G.seen.size) {
+  Journey.titleTools();
+  if (G.best.some(x => x != null) || G.warm.some(x=>x!=null) || STORY.met.size || G.seen.size) {
     const r = document.createElement('button'); r.textContent = '清除所有進度';
     r.style.cssText = 'background:none;border:0;padding:4px 0;color:var(--mute);text-decoration:underline;font-size:13px;min-height:32px';
-    r.onclick = () => modal('<h3>清除所有進度？</h3><p>最佳分數、年表和人物冊都會清空，沒辦法復原。</p>', [{ t: '取消' }, { t: '清除', main: 1, f: resetProgress }]);
+    r.onclick = () => modal('<h3>清除所有進度？</h3><p>這款遊戲的旅程、練習、最佳分數、年表和人物冊都會清空，沒辦法復原。</p>', [{ t: '取消' }, { t: '清除', main: 1, f: resetProgress }]);
     side.appendChild(r);
   }
 }
 G.end = () => {
+  if(Journey.practiceOnly || G.scores.length!==G.stages.length || !G.scores.every(Number.isFinite))return;
+  document.body.dataset.state='report';
   G.i = G.stages.length; G.key = null; drawRoute(); hideAna();
   newScene(0x1b1e22); scene.fog = null;
   snapOrb({ x: 0, y: 0.2, z: 0, r: 13, th: 0.5, ph: 0.9, min: 5, max: 24, auto: 0.15 });
@@ -3582,7 +3988,7 @@ G.end = () => {
     <div class="ro"><div><small>平均站點分數</small><b>${Math.round(avg * 100)}</b></div><div><small>缺陷密度 D₀</small><b>${f.D0.toFixed(3)}</b></div><div><small>針測良率</small><b>${(f.Y * 100).toFixed(1)}%</b></div><div><small>可賣產品</small><b>${Math.round(f.prod)}</b></div></div>
     <div class="bars">${G.stages.map((s, i) => `<div><span>${s.name}</span><i style="width:${(G.scores[i] || 0) * 100}%"></i><em>${Math.round((G.scores[i] || 0) * 100)}</em></div>`).join('')}</div>
     <button class="go" id="again">再跑一批</button><button class="go alt" id="arch">看年表（${G.seen.size} 則）</button>`;
-  $('#again').onclick = () => { G.scores = []; title(); };
+  $('#again').onclick = Journey.head;
   $('#arch').onclick = showArchive;
   modal(`<div class="k">出貨報告</div><h3>${f.Y > 0.6 ? '這批良率不錯' : f.Y > 0.3 ? '能賣，但老闆在皺眉' : '這批大概要報廢一大半'}</h3>
     <p>你把一把沙子變成了 ${f.total} 顆晶粒，其中 ${f.goodN} 顆通過測試（${f.opt.n}）。${G.pkg ? (G.pkg.ok ? '封裝後也撐過了 1,000 次冷熱循環，可以出貨。' : '可惜封裝在冷熱循環裡沒撐住，這批要先回去改封裝。') : ''}真正的晶圓廠每個月要做幾萬片，每道製程還有幾十個參數要顧。</p>
@@ -3603,70 +4009,8 @@ function loop(now) {
 }
 $('#loading').remove();
 title();
+Journey.setup();
 requestAnimationFrame(loop);
-
-</script>
-<script>window.SAVE_KEY = 'fab';</script>
-<script>
-// 進度保存：最佳分數、解鎖的年表、收集到的人物
-// 先存在瀏覽器（localStorage），能用帳號的私人資料區時也存一份，換裝置還在。
-const SAVE = { key: (window.SAVE_KEY || 'game') + '-progress-v1', ref: null, dbOK: false, busy: false, again: false };
-G.best = G.best || [];
-
-function progressData() {
-  return { v: 1, best: G.best.map(v => v == null ? null : Math.round(v * 1000) / 1000), met: [...STORY.met], seen: [...G.seen].map(h => h[0] + '|' + h[1]) };
-}
-function mergeProgress(d) {
-  if (!d || typeof d !== 'object') return false;
-  let changed = false;
-  (Array.isArray(d.best) ? d.best : []).forEach((v, i) => {
-    if (typeof v === 'number' && i < G.stages.length && (G.best[i] == null || v > G.best[i])) { G.best[i] = Math.max(0, Math.min(1, v)); changed = true; }
-  });
-  (Array.isArray(d.met) ? d.met : []).forEach(id => { if (STORY.list.some(x => x.id === id) && !STORY.met.has(id)) { STORY.met.add(id); changed = true; } });
-  const all = G.stages.flatMap(s => s.hist || []);
-  (Array.isArray(d.seen) ? d.seen : []).forEach(k => { const h = all.find(h => h[0] + '|' + h[1] === k); if (h && !G.seen.has(h)) { G.seen.add(h); changed = true; } });
-  return changed;
-}
-async function persist() {
-  const data = progressData();
-  try { localStorage.setItem(SAVE.key, JSON.stringify(data)); } catch (e) { }
-  if (!SAVE.dbOK) return;
-  if (SAVE.busy) { SAVE.again = true; return; }
-  SAVE.busy = true;
-  try { await SAVE.ref.set(progressData()); } catch (e) { console.warn('progress save failed', e); }
-  SAVE.busy = false;
-  if (SAVE.again) { SAVE.again = false; persist(); }
-}
-function refreshProgressUI() {
-  if (G.i === -1 && typeof title === 'function' && !$('#modal').classList.contains('show') && !STORY.on) title();
-  else drawRoute();
-}
-function resetProgress() {
-  G.best = []; G.scores = []; STORY.met.clear(); G.seen.clear();
-  persist(); refreshProgressUI(); toast('進度已清除');
-}
-(async () => {
-  let local = null;
-  try { local = JSON.parse(localStorage.getItem(SAVE.key) || 'null'); } catch (e) { }
-  if (mergeProgress(local)) refreshProgressUI();
-  try {
-    if (!window.claude || !claude.use) return;
-    const pick = Promise.all([claude.use('db'), claude.use('user')]);
-    const got = await Promise.race([pick, new Promise(r => setTimeout(() => r(null), 20000))]);
-    if (!got) return;
-    const [db, user] = got;
-    if (!db || !user) return;
-    const id = await user.id(); if (!id) return;
-    SAVE.ref = db.doc('data/users/' + id + '/' + SAVE.key);
-    const snap = await SAVE.ref.get();
-    if (!snap.exists && snap.metadata && snap.metadata.fromCache) return; // 沒真的讀到，不要覆蓋
-    const before = JSON.stringify(progressData());
-    if (snap.exists && mergeProgress(snap.data())) refreshProgressUI();
-    SAVE.dbOK = true;
-    const remote = snap.exists ? JSON.stringify(snap.data()) : '';
-    if (!snap.exists || JSON.stringify(progressData()) !== remote || before !== JSON.stringify(progressData())) persist();
-  } catch (e) { console.warn('progress load failed', e); }
-})();
 
 </script>
 </body>

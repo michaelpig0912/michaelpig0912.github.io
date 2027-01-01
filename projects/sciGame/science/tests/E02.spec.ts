@@ -1,0 +1,22 @@
+import { test } from './game-session'
+import { play } from './play'
+test('E02 · 旋轉太空城', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('E02a')
+  await slide('釋放角度', 300)
+  await hit('釋放纜繩', '回收太空艙')
+  await won()
+  await start('E02b')
+  await slide('質量標籤', 8)
+  await slide('彈簧秤', 80)
+  await hit('校準這一站')
+  await slide('質量標籤', 8)
+  await slide('彈簧秤', 40)
+  await hit('校準這一站')
+  await won()
+  await start('E02c')
+  await slide('起始半徑', 4)
+  await slide('切向初速', 6)
+  await hit('預覽軌道', '進入環道')
+  await won()
+})

@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function valid(x) {
+      return x.keys().hasOnly(['schema','generation','found','badges'])
+        && x.keys().hasAll(['schema','generation','found','badges'])
+        && x.schema == 1 && x.generation is string
+        && x.generation.matches('^[a-f0-9]{32}$')
+        && x.found is list && x.found.size() <= 274
+        && x.found.toSet().size() == x.found.size()
+        && x.found.hasOnly(['A01a','A01b','A01c','A02a','A02b','A02c','A02d','A03a','A03b','A03c','A04a','A04b','A05a','A05b','A05c','A06a','A06b','A07a','A07b','A08a','A08b','A08c','A09a','A09b','A09c','A10a','A10b','A10c','A11a','A11b','A11c','A11d','A12a','A12b','A13a','A13b','A13c','A14a','A14b','A14c','A15a','A15b','A15c','A16a','A16b','A16c','A17a','A17b','A18a','A18b','A18c','B01a','B01b','B02a','B02b','B02c','B03a','B03b','B03c','B04a','B04b','B05a','B05b','B05c','B06a','B06b','B06c','B07a','B07b','B08a','B08b','B08c','B09a','B09b','B09c','B10a','B10b','B10c','B10d','B11a','B11b','B12a','B12b','B12c','B13a','B13b','B13c','B14a','B14b','B14c','B14d','B15a','B15b','B15c','B15d','B16a','B16b','B16c','B17a','B17b','B18a','B18b','B18c','B19a','B19b','B20a','B20b','C01a','C01b','C01c','C02a','C02b','C02c','C03a','C03b','C03c','C04a','C04b','C04c','C05a','C05b','C05c','C06a','C06b','C06c','C07a','C07b','C07c','C08a','C08b','C08c','C09a','C09b','C09c','C10a','C10b','C10c','C11a','C11b','C11c','C12a','C12b','C12c','D01a','D01b','D01c','D02a','D02b','D02c','D03a','D03b','D03c','D04a','D04b','D04c','D05a','D05b','D05c','D06a','D06b','D06c','D07a','D07b','D07c','D08a','D08b','D08c','D09a','D09b','D09c','D10a','D10b','D10c','D11a','D11b','D11c','D12a','D12b','D12c','E01a','E01b','E01c','E02a','E02b','E02c','E03a','E03b','E03c','E04a','E04b','E04c','E05a','E05b','E05c','E06a','E06b','E06c','E07a','E07b','E07c','E08a','E08b','E08c','E09a','E09b','E09c','E10a','E10b','E10c','E11a','E11b','E11c','E12a','E12b','E12c','F01a','F01b','F01c','F02a','F02b','F02c','F03a','F03b','F03c','F04a','F04b','F04c','F05a','F05b','F05c','F06a','F06b','F06c','F07a','F07b','F07c','F08a','F08b','F08c','F09a','F09b','F09c','F10a','F10b','F10c','F11a','F11b','F11c','F12a','F12b','F12c','X01a','X01b','X01c','X02a','X02b','X02c','X03a','X03b','X03c','X04a','X04b','X04c','X05a','X05b','X05c','X06a','X06b','X06c','calm','corners','precise','branch','feeding'])
+        && x.badges is list && x.badges.size() <= 27
+        && x.badges.toSet().size() == x.badges.size()
+        && x.badges.hasOnly(['hello','again','still','turn','focus','contrast','complete','heart','plant','evidence','earth','page','first','second','archivist','all','routeC','routeD','routeE','routeF','routeX','lens','route','current','climate','archive3','master3']);
+    }
+    match /saves/{uid} {
+      allow get, delete: if owner(uid);
+      allow list: if false;
+      allow create: if owner(uid) && valid(request.resource.data)
+        && request.resource.data.found.size() == 0 && request.resource.data.badges.size() == 0;
+      allow update: if owner(uid) && valid(request.resource.data)
+        && request.resource.data.generation == resource.data.generation
+        && request.resource.data.found.hasAll(resource.data.found)
+        && request.resource.data.badges.hasAll(resource.data.badges);
+    }
+  }
+}

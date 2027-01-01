@@ -1,0 +1,21 @@
+import { test } from './game-session'
+import { play } from './play'
+test('C11 · 原子拼圖店', async ({ page }) => {
+  const { start, hit, slide, won } = play(page)
+  await start('C11a')
+  for (const name of ['質子', '中子', '電子']) await slide(name, 6)
+  await hit('送進元素櫃')
+  await won()
+  await start('C11b')
+  await hit('推一把', '出貨', '立體連結', '推一把', '出貨')
+  await won()
+  await start('C11c')
+  await slide('左邊補氫', 3)
+  await slide('中邊補氫', 2)
+  await slide('右邊補氫', 1)
+  await hit('收藏作品', '中央')
+  await slide('左邊補氫', 3)
+  await slide('右邊補氫', 3)
+  await hit('收藏作品')
+  await won()
+})
