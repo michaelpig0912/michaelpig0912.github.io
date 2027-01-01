@@ -2330,3 +2330,60 @@ main:focus:not(:focus-visible) {
     width: 16px;
   }
 }
+
+.backup-block {
+  border-top: 1px solid #dfe7dc;
+}
+.backup-block summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+  padding: 12px 0;
+  min-height: 44px;
+}
+.backup-block .flex-list {
+  gap: 10px;
+}
+.backup-block p {
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 0;
+}
+.backup-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.backup-buttons .btn {
+  flex: 1 1 110px;
+  min-height: 44px;
+  padding: 8px;
+}
+.backup-block .line {
+  flex-wrap: wrap;
+}
+
+.backup-block textarea {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #adc4b6;
+  padding: 9px 12px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: #fbfcf7;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+.backup-block textarea:read-only {
+  color: #346154;
+}
+.backup-buttons .text-link {
+  flex: 1 1 110px;
+  min-height: 40px;
+  padding: 5px 2px;
+  font-size: 15px;
+}
+.backup-block summary {
+  list-style-position: inside;
+}

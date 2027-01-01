@@ -1,3 +1,4 @@
+import { mergeGuestFile, type GuestBackup } from './visitorBackup'
 import { portable } from './paths'
 import { useSyncExternalStore } from 'react'
 import { classroom } from './environment'
@@ -222,6 +223,19 @@ export async function recordTask(id: string, extra: string[] = [], epoch = snap.
     later()
   }
 }
+export async function restoreGuestFile(backup: GuestBackup, epoch: string) {
+  if (snap.busy || !snap.loaded || snap.locked || snap.uid || snap.v.shared || snap.v.epoch !== epoch) {
+    throw Error('玩家狀態已改變，請重新選擇備份檔。')
+  }
+  let applied = false
+  await mutate((v) => {
+    mergeGuestFile(v, backup)
+    applied = true
+  }, epoch)
+  if (!applied) throw Error('已換人，請重新選擇備份檔。')
+  return Boolean(db)
+}
+
 export async function markSeen() {
   const uid = snap.uid
   const prefix = (uid || 'local') + ':'

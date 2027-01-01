@@ -1,3 +1,4 @@
+import VisitorBackup from './VisitorBackup'
 import { portable } from '../lib/paths'
 import { useState, useEffect } from 'react'
 import { Cloud, RefreshCw, Users, UserRound, LogOut } from 'lucide-react'
@@ -200,7 +201,7 @@ export default function Account({ close }: { close: () => void }) {
               <p>共用裝置只開放訪客遊玩。每次交給下一位同學前，請先清除這一位的紀錄。</p>
             ) : (
               <>
-                <p>不用登入也能全部玩。清除瀏覽器資料會移除本機進度。登入後可以自行決定是否合併訪客紀錄。</p>
+                <p>所有遊戲都能玩。清除瀏覽器資料前，記得先備份進度。</p>
                 {portable ? (
                   <div className="inset">離線分享包使用訪客模式，無須連線或輸入密碼。</div>
                 ) : classroom ? (
@@ -223,12 +224,13 @@ export default function Account({ close }: { close: () => void }) {
                 ) : (
                   <div className="inset">
                     <h3>Google 登入尚未開通</h3>
-                    <p>這個版本尚未連接雲端。現在可以用訪客身分玩，等網站啟用 Google 登入後再合併。</p>
+                    <p>目前進度留在裝置上。開通後可自行選擇是否合併。</p>
                   </div>
                 )}
-                {!portable && !net.online && <small>登入需要連線。已下載的遊戲仍然能玩。</small>}
+                {hasCloud && !net.online && <small>登入需要連線。已下載的遊戲仍然能玩。</small>}
               </>
             )}
+            {!shared && !s.uid && <VisitorBackup key={s.v.epoch} busy={busy} />}
             <hr />
             <div className="line">
               {shared ? (

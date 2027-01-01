@@ -37,6 +37,12 @@
 - **共用裝置**　進入自然探險島的「訪客」，選「設為共用裝置」。交接時用「換下一位」。進度清除與帳號切換有確認步驟，保留已下載的遊戲。
 - **紀錄**　遊客進度自動保存在目前瀏覽器。清除資料、私密模式、空間不足、檔案位置或網站來源變更都可能影響保存。大廳收藏、快玩版和獨立遊戲有自己的存檔。自然探險島收錄 93 張圖鑑和 27 項成就。此公開版本未連接 Google 專案。可選用的 Google 登入、訪客合併與自動同步只涵蓋探險島的發現和成就，詳見[設定與測試](science/docs/帳號與同步.md)。
 
+### 換手機時帶走訪客進度
+
+在[自然探險島](https://michaelpig0912.github.io/sideProject/sciGame/science/)按「訪客」→「備份與帶回進度」→「下載備份」。在另一台裝置開啟同一選單，按「讀取備份」，確認新增的圖鑑、成就和愛心收藏，再按「確認合併」。也可在舊裝置「顯示備份文字」，複製全文到另一台的「貼上文字」。兩個裝置之間無須帳號或伺服器。
+
+只包含探險島的訪客發現及收藏，重複項目不會多算。請保留下載成功的檔案到確認復原為止。舊版快玩與獨立遊戲有各自的存檔。切成共用平板後無法備份，請先在個人模式保存。[手機確認畫面](preview/guest-transfer.png)
+
 ## 獨立玩法
 
 - [拉麥芽糖](https://michaelpig0912.github.io/sideProject/sciGame/#malt)在結算後可按「量糖棒」，拉斷也能量。選前、中、後段，讀到紅線並估讀到 0.1 毫米。量測不影響分數。
@@ -67,7 +73,7 @@ npm start
 | `npm test`、`npm run verify --prefix science` | 原有玩法、資料和模型，探險島型別、內容規則、單元測試和獨立站建置 |
 | `npm run test:e2e --prefix science`、`npm run test:offline --prefix science` | 探險島正常與斷線通關 |
 | `npm run test:restart --prefix science`、`npm run test:classroom --prefix science` | 關閉再開與多人各自掃碼 |
-| `npm run verify:portal`、`npm run verify:classroom` | 大廳、課堂版、網址、QR Code、訪客與返回 |
+| `npm run verify:portal`、`npm run verify:classroom` | 大廳、課堂版、網址、QR Code、訪客備份換機與返回 |
 | `npm run verify:lessons`、`npm run verify:layout` | 原有課程介面的 188 關與 5 種版面。加 `PHONE=1` 改測觸控 |
 | `npm run verify:links`、`npm run verify:journeys` | 索引、自由探索、兩條旅程的分站操作和返回 |
 | `npm run verify:pixels` | 原始筆畫、實體像素、整張封面、圖鑑與單檔畫面 |

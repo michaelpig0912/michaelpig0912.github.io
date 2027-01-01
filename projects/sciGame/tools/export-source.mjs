@@ -9,7 +9,7 @@ const base='build-cache/source-'+Date.now()
 const paths=[
   '.gitignore','README.md','package.json','package-lock.json','tsconfig.json',
   'src','art','portal','tools','tests','docs',
-  ...["courses-cross","courses-desktop","courses-grade7","courses-grade8","courses-grade9","courses-home","courses-icons","courses-journal","courses-landscape","courses-phone-grade9","courses-phone","courses-tall","courses-wide","pixel-comparison","pixels-old-desktop","pixels-old-phone","science-play","science-hub"].map(x=>'preview/'+x+'.png'),
+  ...["courses-cross","courses-desktop","courses-grade7","courses-grade8","courses-grade9","courses-home","courses-icons","courses-journal","courses-landscape","courses-phone-grade9","courses-phone","courses-tall","courses-wide","pixel-comparison","pixels-old-desktop","pixels-old-phone","science-play","science-hub","guest-transfer"].map(x=>'preview/'+x+'.png'),
   'release/PLAY.txt','release/放學遊戲社-98款遊戲.zip',
   ...['web','tools','package.json','tests','README.md'].map(x=>'orbit-lab/'+x),
   ...['.env.example','.prettierrc.json','.gitignore','src','public','artwork','tools','tests','docs',
