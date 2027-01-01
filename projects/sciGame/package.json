@@ -21,7 +21,8 @@
     "verify": "npm run build && npm test && npm run verify:portal && node tests/walk.mjs",
     "pack:offline": "npm run build && node tools/package.mjs",
     "verify:classroom": "node tests/portal-classroom.mjs --both && node tests/portal-transfer.mjs",
-    "verify:journeys": "node tests/journeys.mjs && node tests/journey-controls.mjs && node tests/journey-controls.mjs --phone --file --seed=451"
+    "verify:journeys": "node tests/journeys.mjs && node tests/journey-controls.mjs && node tests/journey-controls.mjs --phone --file --seed=451",
+    "verify:canvas": "node tests/render-loss.mjs && node tests/journey-controls.mjs --canvas && node tests/journey-controls.mjs --canvas --phone --file --seed=451"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",

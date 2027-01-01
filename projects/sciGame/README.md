@@ -47,7 +47,7 @@
 
 - [拉麥芽糖](https://michaelpig0912.github.io/sideProject/sciGame/#malt)在結算後可按「量糖棒」，拉斷也能量。選前、中、後段，讀到紅線並估讀到 0.1 毫米。量測不影響分數。
 - [水電師傅的工單](https://michaelpig0912.github.io/sideProject/sciGame/#wire/lamp)可以從樓梯燈開始試接電路。[日地月實驗室](https://michaelpig0912.github.io/sideProject/sciGame/#orbit)可以拖天體，或依照[定位卡和桌面實驗](docs/日地月公開說明.md)用相機辨識。辨識在裝置上進行。
-- [一粒沙的千層樓](https://michaelpig0912.github.io/sideProject/sciGame/#fab/stages)與[算到盡頭](https://michaelpig0912.github.io/sideProject/sciGame/#compute/stages)需要 WebGL。可從選關畫面單獨練習，完整旅程依過關點續玩。[未明群島](https://michaelpig0912.github.io/sideProject/sciGame/#tide)會記錄落腳處，詳細操作見本文下半部。
+- [一粒沙的千層樓](https://michaelpig0912.github.io/sideProject/sciGame/#fab/stages)與[算到盡頭](https://michaelpig0912.github.io/sideProject/sciGame/#compute/stages)優先使用 WebGL。遇到無法啟用或中途失去繪圖環境，會切換為 [Canvas 繪製](半導體計劃/renderer.js)。部分光影細節與更新頻率會不同，操作和過關條件一致。可從選關畫面單獨練習，完整旅程依過關點續玩。[未明群島](https://michaelpig0912.github.io/sideProject/sciGame/#tide)會記錄落腳處，詳細操作見本文下半部。
 
 ## 重建及驗收
 
@@ -75,7 +75,7 @@ npm start
 | `npm run test:restart --prefix science`、`npm run test:classroom --prefix science` | 關閉再開與多人各自掃碼 |
 | `npm run verify:portal`、`npm run verify:classroom` | 大廳、課堂版、網址、QR Code、訪客備份換機與返回 |
 | `npm run verify:lessons`、`npm run verify:layout` | 原有課程介面的 188 關與 5 種版面。加 `PHONE=1` 改測觸控 |
-| `npm run verify:links`、`npm run verify:journeys` | 索引、自由探索、兩條旅程的分站操作和返回 |
+| `npm run verify:links`、`npm run verify:journeys` | 索引、自由探索、兩條旅程的分站操作和返回。另跑 `npm run verify:canvas` 檢查沒有 WebGL、遊戲中斷圖形加速和旋轉螢幕 |
 | `npm run verify:pixels` | 原始筆畫、實體像素、整張封面、圖鑑與單檔畫面 |
 | `node tests/pages.mjs https://michaelpig0912.github.io/sideProject/sciGame/` | 正式站部落格入口、課程、相機模擬與觸控 |
 

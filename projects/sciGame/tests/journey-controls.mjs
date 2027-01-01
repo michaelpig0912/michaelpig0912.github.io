@@ -9,17 +9,19 @@ import {resolve} from 'node:path'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {staticHandler} from '../orbit-lab/tools/serve.mjs'
 const portable=process.argv.includes('--file'), mobile=process.argv.includes('--phone')
-const baseDir=portable?'file':'web'
+const software=process.argv.includes('--canvas')
+const live=process.argv.includes('--live')&&!portable
+const baseDir=(portable?'file':live?'live':'web')+(software?'-canvas':'')
 const out='build-cache/journey-play/'+baseDir+(mobile?'-phone':'')
 const filter=new RegExp(process.argv.find(a=>a.startsWith('--filter='))?.slice(9)||'.')
 await mkdir(out,{recursive:true})
 const server=createServer(staticHandler('build-cache/pages/sideProject/sciGame')).listen(0,'127.0.0.1')
 await once(server,'listening')
-const base=portable?pathToFileURL(resolve('index.html')).href:'http://127.0.0.1:'+server.address().port+'/'
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const base=portable?pathToFileURL(resolve('index.html')).href:live?'https://michaelpig0912.github.io/sideProject/sciGame/':'http://127.0.0.1:'+server.address().port+'/'
+const browser=await chromium.launch({args:software?['--disable-webgl']:['--enable-unsafe-swiftshader']})
 const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1210,height:850},isMobile:mobile,
  hasTouch:mobile,deviceScaleFactor:mobile?2:1,locale:'zh-TW',reducedMotion:'reduce'})
-page.setDefaultTimeout(12500)
+page.setDefaultTimeout(live?45000:12500)
 const errors=[],results=[]
 page.on('pageerror',e=>{errors.push(e.message+' '+e.stack?.slice(0,320));console.log(errors.at(-1))})
 page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text().slice(0,300))})
@@ -57,9 +59,22 @@ try{
   await page.goto(base+'#'+game+'/stages',{waitUntil:'domcontentloaded'})
   await page.frameLocator('#screen iframe').locator('[data-round]').first().waitFor()
   const f=page.frames().find(f=>f.parentFrame())
+  const mode=await f.evaluate(()=>R.domElement.dataset.renderer)
+  assert.equal(mode,software?'canvas':'webgl',game+' required renderer')
   await f.addScriptTag({path:'tests/journey-players.js'})
   const shot=async name=>{
     await f.evaluate(()=>{present();present()})
+    if(software&&/^[wsvc][1-8]$/.test(name)){
+      const report=await f.evaluate(()=>{
+        const c=R.domElement, ctx=c.getContext('2d')
+        const data=new Uint32Array(ctx.getImageData(0,0,c.width,c.height).data.buffer)
+        const counts=new Map()
+        for(let i=0;i<data.length;i+=11)counts.set(data[i],(counts.get(data[i])||0)+1)
+        const first=Math.max(...counts.values())
+        return {colors:counts.size,foreground:1-first/(data.length/11)}
+      })
+      assert(report.colors>3&&report.foreground>.001,name+' '+JSON.stringify(report))
+    }
     await page.screenshot({path:out+'/'+name+'.png',scale:'css'})
   }
   await shot(game+'-menu')
@@ -76,6 +91,17 @@ try{
       })
       await f.evaluate(()=>{for(let n=0;n<5;n++)simulateStep(.05)})
       await shot(code)
+      if(code==='w5'){
+        const extent=await f.evaluate(()=>{
+          const values=[]
+          for(const x of [-2,36])for(const y of [-.2,.7])for(const z of [-7,7]){
+            const pt=new THREE.Vector3(x,y,z).project(cam)
+            values.push(Math.abs(pt.x),Math.abs(pt.y))
+          }
+          return Math.max(...values)
+        })
+        assert(extent<.972,code+' start view clipped: '+extent)
+      }
       dims.labels=await f.evaluate(()=>{
        const valid=[...document.querySelectorAll('#hint,#ana.show,#labels span')].filter(e=>e.offsetWidth&&e.textContent&&getComputedStyle(e).visibility!=='hidden')
        const conflicts=[]

@@ -15,7 +15,7 @@ const paths=[
   ...['.env.example','.prettierrc.json','.gitignore','src','public','artwork','tools','tests','docs',
       'firebase.json','firestore.rules','index.html','package.json','package-lock.json',
       'playwright.config.ts','playwright.dev.config.ts','playwright.offline.config.ts','tsconfig.json','vite.config.ts'].map(x=>'science/'+x),
-  ...['一粒沙的千層樓','算到盡頭','journey.js','pilot','scripts/build.cjs','tests','index.html','package.json',
+  ...['一粒沙的千層樓','算到盡頭','journey.js','renderer.js','pilot','scripts/build.cjs','tests','index.html','package.json',
       'biology/build.mjs','biology/src','biology/package.json','biology/package-lock.json','biology/tsconfig.json',
       '規劃/自然科課程對照.json'].map(x=>'半導體計劃/'+x)
 ]

@@ -11,7 +11,7 @@ G.best = [];
 const NAV_HINT = matchMedia('(pointer: coarse)').matches ? '拖曳旋轉視角，雙指縮放' : '拖曳旋轉視角，滾輪縮放';
 const view = $('#view'), side = $('#side'), labelsEl = $('#labels');
 
-const R = new THREE.WebGLRenderer({ antialias: true });
+const R = makeJourneyRenderer();
 R.setPixelRatio(Math.min(devicePixelRatio, 2));
 R.outputEncoding = THREE.sRGBEncoding;
 R.toneMapping = THREE.ACESFilmicToneMapping;

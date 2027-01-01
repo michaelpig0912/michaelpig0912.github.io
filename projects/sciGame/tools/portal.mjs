@@ -17,7 +17,7 @@ function journey(name) {
   // Use the local system fonts and the game's own version of Three.js.
   const page = read(root+'index.html')
     .replace(/<link [^>]*>/g,'')
-    .replace(/<script src="((?:js|vendor)\/[\w.-]+\.js|\.\.\/journey\.js)"><\/script>/g, (_,path) => script(read(root+path)))
+    .replace(/<script src="((?:js|vendor)\/[\w.-]+\.js|\.\.\/(?:journey|renderer)\.js)"><\/script>/g, (_,path) => script(read(root+path)))
     .replace('</head>', '<style>header h1{display:none}</style></head>')
   if (page.includes('<script src=')) throw Error(name + ' 有未封裝的腳本')
   return page

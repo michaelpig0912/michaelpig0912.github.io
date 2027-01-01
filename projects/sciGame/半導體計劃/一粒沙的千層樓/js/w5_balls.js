@@ -18,7 +18,8 @@ G.stages[4].warm = {
   limit: '真的離子一路上大多是被晶格裡的電子慢慢拖慢（電子阻滯），撞到原子核時會把矽原子撞離原位，所以佈植完的晶格是壞的。退火除了讓摻雜導電，也是在修晶格。',
   init() {
     const L = newScene(0xdde3e2); scene.fog = null;
-    snapOrb({ x: 9, y: 0, z: 0, r: 34, th: -1.0, ph: 0.72, min: 12, max: 50 });
+    // Leave a margin around the complete 38 by 14 table, including the far row.
+    snapOrb({ x: 10, y: 0, z: 0, r: 41.5, th: -1.0, ph: 0.85, min: 12, max: 58 });
     const NXc = 34, ZR = 6, rp = 0.24;
     mesh(new THREE.BoxGeometry(NXc + 4, 0.2, ZR * 2 + 2), M(0x3a5a48, { roughness: 0.9 }), NXc / 2, -0.1, 0);
     const pil = new THREE.InstancedMesh(new THREE.CylinderGeometry(rp, rp, 0.7, 12), M(0xd9dde0, { metalness: 0.3, roughness: 0.4 }), (NXc + 1) * (ZR * 2 + 1)); scene.add(pil);
